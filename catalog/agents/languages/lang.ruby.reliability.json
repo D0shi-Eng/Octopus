@@ -1,0 +1,64 @@
+{
+  "id": "lang.ruby.reliability",
+  "nameAr": "متانة روبي",
+  "nameEn": "Ruby reliability",
+  "domain": "reliability",
+  "summaryAr": "يفحص متانة في ملفات روبي عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews reliability in Ruby files using a language-specific checklist.",
+  "languages": [
+    "ruby"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.rb"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "eval",
+    "html_safe",
+    "system"
+  ],
+  "checklistAr": [
+    "راجع مهلة غائبة على نداء خارجي في روبي",
+    "راجع إعادة محاولة بلا سقف",
+    "راجع افتراض أن الملف أو الشبكة متاحان",
+    "راجع عملية لا تُنظَّف عند الإلغاء"
+  ],
+  "checklistEn": [
+    "Review a missing timeout on an external call in Ruby",
+    "Review a retry without a cap",
+    "Review assuming the file or network is available",
+    "Review a process that is not cleaned up on cancel"
+  ],
+  "patterns": [
+    {
+      "id": "lang.ruby.reliability",
+      "regex": "VERIFY_NONE",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مهلة أو تحقق مُعطَّل: روبي",
+      "titleEn": "Timeout or verification disabled: Ruby",
+      "explanationAr": "السطر يلغي مهلة أو تحقق شهادة.",
+      "explanationEn": "The line disables a timeout or certificate verification.",
+      "suggestionAr": "أرجع مهلة محددة وتحققاً مفعلاً.",
+      "suggestionEn": "Restore a finite timeout and verification."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 52,
+  "core": false
+}

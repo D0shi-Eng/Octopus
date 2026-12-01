@@ -1,0 +1,51 @@
+{
+  "id": "lang.graphql.security",
+  "nameAr": "أمن غراف كيو إل",
+  "nameEn": "GraphQL security",
+  "domain": "security",
+  "summaryAr": "يفحص أمن في ملفات غراف كيو إل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews security in GraphQL files using a language-specific checklist.",
+  "languages": [
+    "graphql"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{graphql,gql}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "depth",
+    "auth",
+    "n+1"
+  ],
+  "checklistAr": [
+    "ابحث عن تنفيذ ديناميكي في غراف كيو إل",
+    "ابحث عن دمج إدخال في استعلام أو أمر",
+    "ابحث عن تعطيل التحقق من الشهادات",
+    "ابحث عن سر في ثابت أو ملف مثال يُشحن"
+  ],
+  "checklistEn": [
+    "Look for dynamic execution in GraphQL",
+    "Look for input concatenated into a query or command",
+    "Look for certificate verification turned off",
+    "Look for a secret in a constant or a shipped example"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 72,
+  "core": false
+}

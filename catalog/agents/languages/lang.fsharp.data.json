@@ -1,0 +1,64 @@
+{
+  "id": "lang.fsharp.data",
+  "nameAr": "بيانات إف شارب",
+  "nameEn": "F# data",
+  "domain": "data",
+  "summaryAr": "يفحص بيانات في ملفات إف شارب عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews data in F# files using a language-specific checklist.",
+  "languages": [
+    "fsharp"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.fs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "null",
+    "async",
+    "partial"
+  ],
+  "checklistAr": [
+    "راجع تمثيل المال والزمن في إف شارب",
+    "راجع تحليلاً لبنية خارجية بلا تحقق",
+    "راجع ترميزاً يفترض ASCII",
+    "راجع معرفاً كبيراً يمر عبر عدد عائم"
+  ],
+  "checklistEn": [
+    "Review how money and time are represented in F#",
+    "Review parsing an external structure without validation",
+    "Review an encoding that assumes ASCII",
+    "Review a large identifier passed through a float"
+  ],
+  "patterns": [
+    {
+      "id": "lang.fsharp.data",
+      "regex": "\\bdouble\\s+\\w*(?:Price|Amount|Total|Cost)|DateTime\\.Now\\b",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تمثيل مال أو زمن هش: إف شارب",
+      "titleEn": "Fragile money or time representation: F#",
+      "explanationAr": "عدد عائم لمبلغ، أو زمن بلا منطقة ظاهرة في السطر.",
+      "explanationEn": "A float for an amount, or a clock read without a zone on the same line.",
+      "suggestionAr": "استخدم نوعاً عشرياً أو زمناً بمنطقة.",
+      "suggestionEn": "Use a decimal type or a zoned time."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 42,
+  "core": false
+}

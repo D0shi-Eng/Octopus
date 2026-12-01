@@ -1,0 +1,64 @@
+{
+  "id": "fw.docker.reliability",
+  "nameAr": "متانة دوكر",
+  "nameEn": "Docker reliability",
+  "domain": "reliability",
+  "summaryAr": "قائمة فحص متانة خاصة بـدوكر، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "reliability checklist for Docker, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "docker"
+  ],
+  "globs": [
+    "**/Dockerfile*"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "FROM",
+    "USER",
+    "COPY"
+  ],
+  "checklistAr": [
+    "راجع الإلغاء والمهلة في نداءات دوكر",
+    "راجع إعادة المحاولة: متى تتوقف في Docker؟",
+    "راجع تنظيف الموارد عند فشل منتصف العملية",
+    "راجع السلوك عند إعادة تشغيل العملية أو تكرار الطلب"
+  ],
+  "checklistEn": [
+    "Review cancellation and timeouts on Docker calls",
+    "Review retries: when does Docker stop?",
+    "Review resource cleanup when Docker fails midway",
+    "Review behavior when the process restarts or the request is repeated"
+  ],
+  "patterns": [
+    {
+      "id": "fw.docker.reliability",
+      "regex": "HEALTHCHECK",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز متانة لـدوكر: HEALTHCHECK",
+      "titleEn": "Docker reliability token: HEALTHCHECK",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 54,
+  "core": false
+}

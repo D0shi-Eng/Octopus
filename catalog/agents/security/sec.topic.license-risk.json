@@ -1,0 +1,62 @@
+{
+  "id": "sec.topic.license-risk",
+  "nameAr": "مخاطر الترخيص",
+  "nameEn": "License risk",
+  "domain": "security",
+  "summaryAr": "مهارة مخاطر الترخيص: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. ترخيص غير معروف، نسخ بلا إسناد، عدوى GPL غير مقصودة، ملف ترخيص غائب.",
+  "summaryEn": "License risk skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "license",
+    "risk"
+  ],
+  "checklistAr": [
+    "ترخيص غير معروف",
+    "نسخ بلا إسناد",
+    "عدوى GPL غير مقصودة",
+    "ملف ترخيص غائب"
+  ],
+  "checklistEn": [
+    "Look for License risk where untrusted data crosses a trust boundary",
+    "Report a file and line for License risk only after reading them",
+    "Name the missing License risk control instead of a vague warning",
+    "If a fix for License risk would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.license-risk",
+      "regex": "GPL-3\\.0|AGPL-3\\.0",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع مخاطر الترخيص",
+      "titleEn": "License risk token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

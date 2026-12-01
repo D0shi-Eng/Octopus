@@ -1,0 +1,51 @@
+{
+  "id": "lang.docker.security",
+  "nameAr": "أمن دوكر",
+  "nameEn": "Dockerfile security",
+  "domain": "security",
+  "summaryAr": "يفحص أمن في ملفات دوكر عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews security in Dockerfile files using a language-specific checklist.",
+  "languages": [],
+  "frameworks": [
+    "docker"
+  ],
+  "globs": [
+    "**/Dockerfile*"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "latest",
+    "root",
+    "secret"
+  ],
+  "checklistAr": [
+    "ابحث عن تنفيذ ديناميكي في دوكر",
+    "ابحث عن دمج إدخال في استعلام أو أمر",
+    "ابحث عن تعطيل التحقق من الشهادات",
+    "ابحث عن سر في ثابت أو ملف مثال يُشحن"
+  ],
+  "checklistEn": [
+    "Look for dynamic execution in Dockerfile",
+    "Look for input concatenated into a query or command",
+    "Look for certificate verification turned off",
+    "Look for a secret in a constant or a shipped example"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 72,
+  "core": false
+}

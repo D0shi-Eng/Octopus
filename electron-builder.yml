@@ -1,0 +1,37 @@
+appId: dev.octopus.desktop
+productName: Octopus
+# الإصدار المعلن ثابت ويطابق package.json.
+electronVersion: 45.2.3
+directories:
+  output: release-next
+  buildResources: build
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: catalog
+    to: catalog
+  - from: examples
+    to: examples
+  - from: scripts/win-safe-file.ps1
+    to: win-safe-file.ps1
+asar: true
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - dmg
+  icon: build/icon.png
+# التوقيع لا يعمل بلا CSC_LINK أو WIN_CSC_LINK. بلا شهادة يبقى المثبّت غير موقّع.
+forceCodeSigning: false
+win:
+  target:
+    - nsis
+  icon: build/icon.ico
+linux:
+  target:
+    - AppImage
+  category: Development
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true

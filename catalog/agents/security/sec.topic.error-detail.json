@@ -1,0 +1,62 @@
+{
+  "id": "sec.topic.error-detail",
+  "nameAr": "تفاصيل الخطأ",
+  "nameEn": "Verbose errors",
+  "domain": "security",
+  "summaryAr": "مهارة تفاصيل الخطأ: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. مكدس للمستخدم، استعلام في الرد، مسار داخلي، وضع التصحيح.",
+  "summaryEn": "Verbose errors skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "error",
+    "detail"
+  ],
+  "checklistAr": [
+    "مكدس للمستخدم",
+    "استعلام في الرد",
+    "مسار داخلي",
+    "وضع التصحيح"
+  ],
+  "checklistEn": [
+    "Look for Verbose errors where untrusted data crosses a trust boundary",
+    "Report a file and line for Verbose errors only after reading them",
+    "Name the missing Verbose errors control instead of a vague warning",
+    "If a fix for Verbose errors would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.error-detail",
+      "regex": "stack\\s*:|err\\.stack|DEBUG\\s*=\\s*true",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع تفاصيل الخطأ",
+      "titleEn": "Verbose errors token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <radialGradient id="glow" cx="85%" cy="0%" r="70%">
+      <stop offset="0" stop-color="#ef6d4a" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#101614" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tentacle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ef6d4a"/>
+      <stop offset="1" stop-color="#e4c27a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="#101614"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <g stroke="#314037" stroke-width="1" opacity="0.6">
+    <path d="M0 160H1280M0 320H1280M0 480H1280M320 0V640M640 0V640M960 0V640" fill="none"/>
+  </g>
+  <!-- الأخطبوط: رأس وثمانية أذرع تتصل ببوابات التحقق -->
+  <g transform="translate(1085 250) scale(0.8)">
+    <g fill="none" stroke="url(#tentacle)" stroke-width="10" stroke-linecap="round">
+      <path d="M-40 40 C -90 120, -170 120, -210 190"/>
+      <path d="M-20 55 C -40 140, -100 170, -110 240"/>
+      <path d="M0 60 C 0 150, -20 190, 10 250"/>
+      <path d="M20 55 C 50 140, 90 170, 120 230"/>
+      <path d="M40 40 C 100 110, 170 110, 210 170"/>
+      <path d="M-50 20 C -120 40, -170 10, -220 50"/>
+      <path d="M50 20 C 120 40, 170 10, 220 40"/>
+      <path d="M-30 50 C -60 120, -60 170, -40 220"/>
+    </g>
+    <ellipse cx="0" cy="-20" rx="95" ry="105" fill="#ef6d4a"/>
+    <ellipse cx="-32" cy="-30" rx="14" ry="18" fill="#101614"/>
+    <ellipse cx="32" cy="-30" rx="14" ry="18" fill="#101614"/>
+    <circle cx="-27" cy="-36" r="5" fill="#e8f2ec"/>
+    <circle cx="37" cy="-36" r="5" fill="#e8f2ec"/>
+  </g>
+  <g font-family="Segoe UI, IBM Plex Sans Arabic, Arial, sans-serif" fill="#e8f2ec">
+    <text x="80" y="170" font-size="84" font-weight="700">Octopus</text>
+    <text x="80" y="255" font-size="64" font-weight="700" fill="#e4c27a">أخطبوط</text>
+    <text x="80" y="330" font-size="30" fill="#93a89c">Evidence-based audit desk for AI-written code</text>
+    <text x="80" y="375" font-size="28" fill="#93a89c">منظومة تدقيق تراجع الكود بالأدلة لا بالانطباعات</text>
+  </g>
+  <g font-family="Consolas, monospace" font-size="22">
+    <g transform="translate(80 440)">
+      <rect width="150" height="44" rx="22" fill="#18211c" stroke="#8fbfa2"/>
+      <text x="75" y="29" text-anchor="middle" fill="#8fbfa2">1 · Source</text>
+    </g>
+    <g transform="translate(245 440)">
+      <rect width="130" height="44" rx="22" fill="#18211c" stroke="#8fbfa2"/>
+      <text x="65" y="29" text-anchor="middle" fill="#8fbfa2">2 · Flow</text>
+    </g>
+    <g transform="translate(390 440)">
+      <rect width="210" height="44" rx="22" fill="#18211c" stroke="#8fbfa2"/>
+      <text x="105" y="29" text-anchor="middle" fill="#8fbfa2">3 · Two engines</text>
+    </g>
+    <g transform="translate(615 440)">
+      <rect width="180" height="44" rx="22" fill="#18211c" stroke="#e4c27a"/>
+      <text x="90" y="29" text-anchor="middle" fill="#e4c27a">4 · Sandbox</text>
+    </g>
+    <text x="80" y="540" fill="#93a89c" font-size="20">SARIF 2.1.0 · CycloneDX SBOM · Semgrep · gitleaks · OSV · Docker</text>
+  </g>
+</svg>

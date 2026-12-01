@@ -1,0 +1,64 @@
+{
+  "id": "fw.gin.security",
+  "nameAr": "أمن جن",
+  "nameEn": "Gin security",
+  "domain": "security",
+  "summaryAr": "قائمة فحص أمن خاصة بـجن، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "security checklist for Gin, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "gin"
+  ],
+  "globs": [
+    "**/*.go"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "Context",
+    "Bind",
+    "middleware"
+  ],
+  "checklistAr": [
+    "راجع حدود الثقة في جن: من يصل إلى هذا المسار؟",
+    "راجع الأسرار والإعدادات الافتراضية الخطرة في Gin",
+    "راجع التحقق من الإدخال قبل أن يبلغ المخزن أو القالب",
+    "راجع الصلاحيات الزائدة في الأدوار أو الترويسات"
+  ],
+  "checklistEn": [
+    "Review the trust boundary in Gin: who can reach this path?",
+    "Review secrets and dangerous defaults in Gin",
+    "Review input checks before Gin stores or renders data",
+    "Review excess privileges in Gin roles or headers"
+  ],
+  "patterns": [
+    {
+      "id": "fw.gin.security",
+      "regex": "ctx\\.Data\\(",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أمن لـجن: ctx.Data(",
+      "titleEn": "Gin security token: ctx.Data(",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 68,
+  "core": false
+}

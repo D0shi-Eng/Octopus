@@ -1,0 +1,49 @@
+{
+  "id": "lang.rust.performance",
+  "nameAr": "أداء رست",
+  "nameEn": "Rust performance",
+  "domain": "performance",
+  "summaryAr": "يفحص أداء في ملفات رست عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews performance in Rust files using a language-specific checklist.",
+  "languages": [
+    "rust"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.rs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "unsafe",
+    "unwrap",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع clone داخل حلقة",
+    "راجع String حيث تكفي &str",
+    "راجع قفل Mutex على قسم طويل"
+  ],
+  "checklistEn": [
+    "Review clone inside a loop",
+    "Review String where &str is enough",
+    "Review a Mutex held across a long section"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 48,
+  "core": false
+}

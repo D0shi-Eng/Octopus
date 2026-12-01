@@ -1,0 +1,63 @@
+{
+  "id": "lang.javascript.reliability",
+  "nameAr": "متانة جافاسكربت",
+  "nameEn": "JavaScript reliability",
+  "domain": "reliability",
+  "summaryAr": "يفحص متانة في ملفات جافاسكربت عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews reliability in JavaScript files using a language-specific checklist.",
+  "languages": [
+    "javascript"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,mjs,cjs}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "Promise",
+    "prototype"
+  ],
+  "checklistAr": [
+    "راجع مهلة الطلبات الشبكية",
+    "راجع إعادة المحاولة بلا سقف",
+    "راجع process.exit داخل مكتبة",
+    "راجع افتراض أن JSON الخارجي صالح"
+  ],
+  "checklistEn": [
+    "Review missing timeouts on network calls",
+    "Review retries without a cap",
+    "Review process.exit inside a library",
+    "Review assuming external JSON is valid"
+  ],
+  "patterns": [
+    {
+      "id": "lang.javascript.reliability",
+      "regex": "rejectUnauthorized\\s*:\\s*false|\\btimeout\\s*:\\s*0\\b",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مهلة أو تحقق مُعطَّل: جافاسكربت",
+      "titleEn": "Timeout or verification disabled: JavaScript",
+      "explanationAr": "السطر يلغي مهلة أو تحقق شهادة.",
+      "explanationEn": "The line disables a timeout or certificate verification.",
+      "suggestionAr": "أرجع مهلة محددة وتحققاً مفعلاً.",
+      "suggestionEn": "Restore a finite timeout and verification."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 52,
+  "core": false
+}

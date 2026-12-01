@@ -1,0 +1,64 @@
+{
+  "id": "lang.kotlin.performance",
+  "nameAr": "أداء كوتلن",
+  "nameEn": "Kotlin performance",
+  "domain": "performance",
+  "summaryAr": "يفحص أداء في ملفات كوتلن عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews performance in Kotlin files using a language-specific checklist.",
+  "languages": [
+    "kotlin"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.kt"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "!!",
+    "lateinit",
+    "coroutine"
+  ],
+  "checklistAr": [
+    "راجع عملاً متكرراً داخل حلقة في كوتلن",
+    "راجع قراءة كاملة حيث يكفي جزء",
+    "راجع قفلاً أو انتظاراً على المسار الساخن",
+    "راجع إعادة حساب لا تتغير مدخلاته"
+  ],
+  "checklistEn": [
+    "Review repeated work inside a Kotlin loop",
+    "Review a full read where a slice is enough",
+    "Review a lock or wait on the hot path",
+    "Review a recomputation whose inputs do not change"
+  ],
+  "patterns": [
+    {
+      "id": "lang.kotlin.performance",
+      "regex": "\\bSELECT\\s+\\*\\s+FROM\\b",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "عمل متكرر أو قراءة واسعة: كوتلن",
+      "titleEn": "Repeated work or an unbounded read: Kotlin",
+      "explanationAr": "تحليل متكرر أو تحديد كل الأعمدة أو حلقات متداخلة على المسار نفسه.",
+      "explanationEn": "Repeated parsing, selecting every column, or nested loops on the same path.",
+      "suggestionAr": "احسب مرة واحدة أو ضيّق القراءة.",
+      "suggestionEn": "Compute once or narrow the read."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 48,
+  "core": false
+}

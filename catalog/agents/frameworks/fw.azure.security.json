@@ -1,0 +1,64 @@
+{
+  "id": "fw.azure.security",
+  "nameAr": "أمن أزور",
+  "nameEn": "Azure security",
+  "domain": "security",
+  "summaryAr": "قائمة فحص أمن خاصة بـأزور، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "security checklist for Azure, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "azure"
+  ],
+  "globs": [
+    "**/*.{tf,bicep,json}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "nsg",
+    "public",
+    "identity"
+  ],
+  "checklistAr": [
+    "راجع حدود الثقة في أزور: من يصل إلى هذا المسار؟",
+    "راجع الأسرار والإعدادات الافتراضية الخطرة في Azure",
+    "راجع التحقق من الإدخال قبل أن يبلغ المخزن أو القالب",
+    "راجع الصلاحيات الزائدة في الأدوار أو الترويسات"
+  ],
+  "checklistEn": [
+    "Review the trust boundary in Azure: who can reach this path?",
+    "Review secrets and dangerous defaults in Azure",
+    "Review input checks before Azure stores or renders data",
+    "Review excess privileges in Azure roles or headers"
+  ],
+  "patterns": [
+    {
+      "id": "fw.azure.security",
+      "regex": "0\\.0\\.0\\.0/0",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أمن لـأزور: 0.0.0.0/0",
+      "titleEn": "Azure security token: 0.0.0.0/0",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 68,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "lang.fsharp.concurrency",
+  "nameAr": "تزامن إف شارب",
+  "nameEn": "F# concurrency",
+  "domain": "concurrency",
+  "summaryAr": "يفحص تزامن في ملفات إف شارب عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews concurrency in F# files using a language-specific checklist.",
+  "languages": [
+    "fsharp"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.fs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "null",
+    "async",
+    "partial"
+  ],
+  "checklistAr": [
+    "راجع حالة مشتركة بلا مزامنة في إف شارب",
+    "راجع مهمة تُطلق بلا إلغاء",
+    "راجع قفلاً يُمسك أثناء انتظار خارجي",
+    "راجع ترتيباً غير ثابت للأقفال"
+  ],
+  "checklistEn": [
+    "Review shared state without synchronization in F#",
+    "Review a task started with no cancellation",
+    "Review a lock held during an external wait",
+    "Review an unstable lock order"
+  ],
+  "patterns": [
+    {
+      "id": "lang.fsharp.concurrency",
+      "regex": "new\\s+Thread\\s*\\(|Task\\.Run\\s*\\(",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مهمة بلا حد إلغاء ظاهر: إف شارب",
+      "titleEn": "Task without a visible cancellation limit: F#",
+      "explanationAr": "انطلاق مهمة متكررة أو متزامنة بلا أثر إلغاء في السطر نفسه.",
+      "explanationEn": "A repeated or concurrent task starts without a cancellation mark on the same line.",
+      "suggestionAr": "اربط المهمة بإلغاء أو مهلة.",
+      "suggestionEn": "Tie the task to cancellation or a timeout."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 56,
+  "core": false
+}

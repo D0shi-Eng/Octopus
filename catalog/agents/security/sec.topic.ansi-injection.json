@@ -1,0 +1,62 @@
+{
+  "id": "sec.topic.ansi-injection",
+  "nameAr": "حقن محارف التحكم",
+  "nameEn": "ANSI injection",
+  "domain": "security",
+  "summaryAr": "مهارة حقن محارف التحكم: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. سجل طرفية من إدخال، عنوان نافذة، إخفاء نص، واجهة إدارة.",
+  "summaryEn": "ANSI injection skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "ansi",
+    "injection"
+  ],
+  "checklistAr": [
+    "سجل طرفية من إدخال",
+    "عنوان نافذة",
+    "إخفاء نص",
+    "واجهة إدارة"
+  ],
+  "checklistEn": [
+    "Look for ANSI injection where untrusted data crosses a trust boundary",
+    "Report a file and line for ANSI injection only after reading them",
+    "Name the missing ANSI injection control instead of a vague warning",
+    "If a fix for ANSI injection would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.ansi-injection",
+      "regex": "\\\\x1b|\\\\u001b|ansi",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع حقن محارف التحكم",
+      "titleEn": "ANSI injection token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

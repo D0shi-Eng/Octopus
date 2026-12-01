@@ -1,0 +1,51 @@
+{
+  "id": "lang.html.testing",
+  "nameAr": "اختبار إتش تي إم إل",
+  "nameEn": "HTML testing",
+  "domain": "testing",
+  "summaryAr": "يفحص اختبار في ملفات إتش تي إم إل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews testing in HTML files using a language-specific checklist.",
+  "languages": [
+    "html"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{html,htm}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "script",
+    "iframe",
+    "target"
+  ],
+  "checklistAr": [
+    "راجع سلوك الفشل لا النجاح فقط في إتش تي إم إل",
+    "راجع اختباراً يتصل بشبكة حقيقية",
+    "راجع حالة مشتركة بين الاختبارات",
+    "راجع تأكيداً غائباً يمر صامتاً"
+  ],
+  "checklistEn": [
+    "Review failure behavior, not only success, in HTML",
+    "Review a test that calls a real network",
+    "Review state shared between tests",
+    "Review a missing assertion that passes silently"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 44,
+  "core": false
+}

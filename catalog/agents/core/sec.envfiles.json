@@ -1,0 +1,48 @@
+{
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "frameworks": [],
+  "keywords": [
+    ".env"
+  ],
+  "fixPrinciplesAr": [
+    "أبقِ الفرق صغيراً",
+    "لا تُصلح ما لم يُشاهد في الملف",
+    "إن لم يكن الإصلاح آمناً فاكتفِ بالاقتراح"
+  ],
+  "fixPrinciplesEn": [
+    "Keep the diff small",
+    "Do not fix what was not seen in the file",
+    "If a fix is unsafe, suggest only"
+  ],
+  "core": true,
+  "id": "sec.envfiles",
+  "nameAr": "ملفات البيئة",
+  "nameEn": "Environment files",
+  "domain": "security",
+  "summaryAr": "يرصد وجود .env داخل الشجرة دون قراءة محتواه.",
+  "summaryEn": "Detects a .env file in the tree without reading its contents.",
+  "languages": [],
+  "globs": [
+    "**/.env",
+    "**/.env.*"
+  ],
+  "checklistAr": [
+    "هل الملف مُتتبَّع؟",
+    "هل المثال منفصل عن القيم الحقيقية؟",
+    "هل .gitignore يذكر .env؟"
+  ],
+  "checklistEn": [
+    "Is the file present in the tree?",
+    "Is the example separate from real values?",
+    "Does .gitignore mention .env?"
+  ],
+  "priority": 90,
+  "projectRules": [
+    "tracked-env"
+  ]
+}

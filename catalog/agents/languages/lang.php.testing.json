@@ -1,0 +1,64 @@
+{
+  "id": "lang.php.testing",
+  "nameAr": "اختبار بي إتش بي",
+  "nameEn": "PHP testing",
+  "domain": "testing",
+  "summaryAr": "يفحص اختبار في ملفات بي إتش بي عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews testing in PHP files using a language-specific checklist.",
+  "languages": [
+    "php"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.php"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "eval",
+    "mysqli",
+    "$_GET"
+  ],
+  "checklistAr": [
+    "راجع سلوك الفشل لا النجاح فقط في بي إتش بي",
+    "راجع اختباراً يتصل بشبكة حقيقية",
+    "راجع حالة مشتركة بين الاختبارات",
+    "راجع تأكيداً غائباً يمر صامتاً"
+  ],
+  "checklistEn": [
+    "Review failure behavior, not only success, in PHP",
+    "Review a test that calls a real network",
+    "Review state shared between tests",
+    "Review a missing assertion that passes silently"
+  ],
+  "patterns": [
+    {
+      "id": "lang.php.testing",
+      "regex": "markTestSkipped\\s*\\(",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "اختبار متوقف: بي إتش بي",
+      "titleEn": "Skipped test: PHP",
+      "explanationAr": "اختبار مُعلَّم بالتخطي لا يثبت السلوك.",
+      "explanationEn": "A test marked skip does not lock the behavior.",
+      "suggestionAr": "أزل التخطي أو اذكر السبب في التقرير.",
+      "suggestionEn": "Remove the skip or record why it remains."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 44,
+  "core": false
+}

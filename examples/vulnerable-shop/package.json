@@ -1,0 +1,12 @@
+{
+  "name": "vulnerable-shop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "lint": "node scripts/lint-check.js"
+  },
+  "dependencies": {
+    "left-pad": "*"
+  }
+}

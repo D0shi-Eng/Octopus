@@ -1,0 +1,51 @@
+{
+  "id": "lang.yaml.bugs",
+  "nameAr": "أعطال يامل",
+  "nameEn": "YAML defects",
+  "domain": "bugs",
+  "summaryAr": "يفحص أعطال في ملفات يامل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews defects in YAML files using a language-specific checklist.",
+  "languages": [
+    "yaml"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{yml,yaml}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "anchor",
+    "secret",
+    "tag"
+  ],
+  "checklistAr": [
+    "راجع القيم الفارغة قبل الاستخدام في يامل",
+    "راجع أخطاء الحدود في الحلقات",
+    "راجع الموارد التي لا تُغلق عند الاستثناء",
+    "راجع المقارنات التي تخلط النوع"
+  ],
+  "checklistEn": [
+    "Review empty values before use in YAML",
+    "Review bounds errors in loops",
+    "Review resources that stay open on an exception",
+    "Review comparisons that mix types"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 64,
+  "core": false
+}

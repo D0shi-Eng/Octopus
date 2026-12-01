@@ -1,0 +1,51 @@
+{
+  "id": "lang.xml.testing",
+  "nameAr": "اختبار إكس إم إل",
+  "nameEn": "XML testing",
+  "domain": "testing",
+  "summaryAr": "يفحص اختبار في ملفات إكس إم إل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews testing in XML files using a language-specific checklist.",
+  "languages": [
+    "xml"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.xml"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "dtd",
+    "entity",
+    "xxe"
+  ],
+  "checklistAr": [
+    "راجع سلوك الفشل لا النجاح فقط في إكس إم إل",
+    "راجع اختباراً يتصل بشبكة حقيقية",
+    "راجع حالة مشتركة بين الاختبارات",
+    "راجع تأكيداً غائباً يمر صامتاً"
+  ],
+  "checklistEn": [
+    "Review failure behavior, not only success, in XML",
+    "Review a test that calls a real network",
+    "Review state shared between tests",
+    "Review a missing assertion that passes silently"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 44,
+  "core": false
+}

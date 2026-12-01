@@ -1,0 +1,101 @@
+{
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "frameworks": [],
+  "keywords": [
+    "eval",
+    "exec",
+    "SELECT",
+    "Function"
+  ],
+  "fixPrinciplesAr": [
+    "أبقِ الفرق صغيراً",
+    "لا تُصلح ما لم يُشاهد في الملف",
+    "إن لم يكن الإصلاح آمناً فاكتفِ بالاقتراح"
+  ],
+  "fixPrinciplesEn": [
+    "Keep the diff small",
+    "Do not fix what was not seen in the file",
+    "If a fix is unsafe, suggest only"
+  ],
+  "core": true,
+  "id": "sec.injection",
+  "nameAr": "الحقن والتنفيذ الديناميكي",
+  "nameEn": "Injection and dynamic execution",
+  "domain": "security",
+  "summaryAr": "يبحث عن eval ودمج SQL وتنفيذ أوامر بقالب.",
+  "summaryEn": "Looks for eval, SQL concatenation, and templated command execution.",
+  "languages": [
+    "javascript",
+    "typescript"
+  ],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,mjs,cjs}"
+  ],
+  "checklistAr": [
+    "eval أو Function على نص خارجي",
+    "بناء SQL بالجمع",
+    "exec على قالب فيه متغير",
+    "عدم وجود استعلام مُعامل"
+  ],
+  "checklistEn": [
+    "eval or Function on external text",
+    "SQL built by concatenation",
+    "exec of a template with a variable",
+    "Missing parameterized query"
+  ],
+  "priority": 94,
+  "patterns": [
+    {
+      "id": "js-eval",
+      "regex": "\\beval\\s*\\(",
+      "severity": "critical",
+      "titleAr": "تنفيذ نص عبر eval",
+      "titleEn": "eval executes text",
+      "explanationAr": "eval يشغّل سلسلة كنص برمجي. الرقعة تعطّل الاستدعاء الواحد بمعرّف فقط، ولا تفسّر النص.",
+      "explanationEn": "eval runs a string as code. The patch disables a single identifier call and does not interpret the text.",
+      "suggestionAr": "استبدله بدالة محددة أو بمحلل صريح للصيغة المتوقعة.",
+      "suggestionEn": "Replace it with a specific function or an explicit parser for the expected format.",
+      "confidence": "high",
+      "fix": {
+        "kind": "disable-eval"
+      }
+    },
+    {
+      "id": "sql-concat",
+      "regex": "(?:SELECT|INSERT|UPDATE|DELETE)[^\\n]{0,140}\\+\\s*[A-Za-z_]",
+      "flags": "i",
+      "severity": "high",
+      "titleAr": "استعلام مبني بالجمع",
+      "titleEn": "Query built by concatenation",
+      "explanationAr": "دمج إدخال في نص SQL يسمح بتغيير بنية الاستعلام. الرقعة تضع ? مكان معرّف واحد فقط.",
+      "explanationEn": "Concatenating input into SQL lets it change the query shape. The patch inserts ? for a single identifier only.",
+      "suggestionAr": "استخدم معاملات مرتبطة أو منشئ استعلام. لا تُبدّل النص يدوياً بلا معرفة المخطط.",
+      "suggestionEn": "Use bound parameters or a query builder. Do not rewrite the SQL without the schema.",
+      "confidence": "medium",
+      "fix": {
+        "kind": "sql-placeholder"
+      }
+    },
+    {
+      "id": "tls-disable",
+      "regex": "rejectUnauthorized\\s*:\\s*false",
+      "severity": "high",
+      "titleAr": "تعطيل التحقق من الشهادة",
+      "titleEn": "Certificate check disabled",
+      "explanationAr": "rejectUnauthorized: false يقبل أي شهادة، فيمكن اعتراض الاتصال.",
+      "explanationEn": "rejectUnauthorized: false accepts any certificate, so the connection can be intercepted.",
+      "suggestionAr": "أزل التعطيل. إن كان السبب شهادة داخلية فأضفها إلى المتجر الموثوق.",
+      "suggestionEn": "Remove the bypass. If the cause is an internal certificate, add it to the trust store.",
+      "confidence": "high",
+      "fix": {
+        "kind": "replace",
+        "to": "rejectUnauthorized: true"
+      }
+    }
+  ]
+}

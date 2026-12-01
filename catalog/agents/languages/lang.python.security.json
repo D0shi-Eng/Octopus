@@ -1,0 +1,64 @@
+{
+  "id": "lang.python.security",
+  "nameAr": "أمن بايثون",
+  "nameEn": "Python security",
+  "domain": "security",
+  "summaryAr": "يفحص أمن في ملفات بايثون عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews security in Python files using a language-specific checklist.",
+  "languages": [
+    "python"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.py"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "pickle",
+    "except",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع pickle وyaml.load",
+    "راجع shell=True",
+    "راجع verify=False",
+    "راجع تنسيق SQL بالنص"
+  ],
+  "checklistEn": [
+    "Review pickle and yaml.load",
+    "Review shell=True",
+    "Review verify=False",
+    "Review SQL built by string formatting"
+  ],
+  "patterns": [
+    {
+      "id": "lang.python.security",
+      "regex": "\\b(?:eval|exec)\\s*\\(|pickle\\.loads?\\s*\\(|\\byaml\\.load\\s*\\((?![^)]*SafeLoader)|shell\\s*=\\s*True|os\\.system\\s*\\(",
+      "severity": "medium",
+      "confidence": "low",
+      "titleAr": "حوض أمن في ملف اللغة: بايثون",
+      "titleEn": "Security sink in a language file: Python",
+      "explanationAr": "السطر يطابق تنفيذاً ديناميكياً أو HTML خاماً أو إلغاء تحقق.",
+      "explanationEn": "The line matches dynamic execution, raw HTML, or disabled verification.",
+      "suggestionAr": "أبعد الإدخال غير الموثوق عن هذا الاستدعاء.",
+      "suggestionEn": "Keep untrusted input away from this call."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 72,
+  "core": false
+}

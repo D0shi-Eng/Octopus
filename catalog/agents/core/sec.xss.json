@@ -1,0 +1,81 @@
+{
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "frameworks": [],
+  "keywords": [
+    "innerHTML",
+    "dangerouslySetInnerHTML",
+    "document.write"
+  ],
+  "fixPrinciplesAr": [
+    "أبقِ الفرق صغيراً",
+    "لا تُصلح ما لم يُشاهد في الملف",
+    "إن لم يكن الإصلاح آمناً فاكتفِ بالاقتراح"
+  ],
+  "fixPrinciplesEn": [
+    "Keep the diff small",
+    "Do not fix what was not seen in the file",
+    "If a fix is unsafe, suggest only"
+  ],
+  "core": true,
+  "id": "sec.xss",
+  "nameAr": "حقن الواجهة",
+  "nameEn": "DOM injection",
+  "domain": "security",
+  "summaryAr": "يرصد كتابة HTML خام من قيم قد تكون إدخال مستخدم.",
+  "summaryEn": "Flags raw HTML writes that may carry user input.",
+  "languages": [
+    "javascript",
+    "typescript",
+    "html"
+  ],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,mjs,cjs,html}"
+  ],
+  "checklistAr": [
+    "innerHTML مع قيمة غير ثابتة",
+    "dangerouslySetInnerHTML",
+    "document.write",
+    "روابط javascript:"
+  ],
+  "checklistEn": [
+    "innerHTML with a non-constant value",
+    "dangerouslySetInnerHTML",
+    "document.write",
+    "javascript: links"
+  ],
+  "priority": 96,
+  "patterns": [
+    {
+      "id": "dom-innerhtml",
+      "regex": "\\.innerHTML\\s*=",
+      "severity": "high",
+      "titleAr": "كتابة HTML خام في الصفحة",
+      "titleEn": "Raw HTML write",
+      "explanationAr": "innerHTML يفسر النص كشيفرة. إن وصل إليه إدخال، صار حقن سكربت ممكناً.",
+      "explanationEn": "innerHTML parses text as markup. User input here can become script injection.",
+      "suggestionAr": "استخدم textContent إن كان المقصود نصاً. إن لزم HTML فطهّره بمكتبة معروفة.",
+      "suggestionEn": "Use textContent for plain text. If HTML is required, sanitize with a known library.",
+      "confidence": "medium",
+      "fix": {
+        "kind": "innerhtml-to-text"
+      }
+    },
+    {
+      "id": "react-raw-html",
+      "regex": "dangerouslySetInnerHTML",
+      "severity": "high",
+      "titleAr": "HTML خام في رياكت",
+      "titleEn": "Raw HTML in React",
+      "explanationAr": "الخاصية تتجاوز تهريب رياكت. يجب أن يكون المصدر موثوقاً ومطهراً.",
+      "explanationEn": "This prop bypasses React escaping. The source must be trusted and sanitized.",
+      "suggestionAr": "أزل الخاصية أو مرّر الناتج عبر مطهّر HTML قبل الإسناد.",
+      "suggestionEn": "Remove the prop or pass output through an HTML sanitizer first.",
+      "confidence": "high"
+    }
+  ]
+}

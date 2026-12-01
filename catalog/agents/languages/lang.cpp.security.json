@@ -1,0 +1,64 @@
+{
+  "id": "lang.cpp.security",
+  "nameAr": "أمن سي بلس بلس",
+  "nameEn": "C++ security",
+  "domain": "security",
+  "summaryAr": "يفحص أمن في ملفات سي بلس بلس عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews security in C++ files using a language-specific checklist.",
+  "languages": [
+    "cpp"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{cpp,cc,hpp}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "new",
+    "string_view",
+    "mutex"
+  ],
+  "checklistAr": [
+    "ابحث عن تنفيذ ديناميكي في سي بلس بلس",
+    "ابحث عن دمج إدخال في استعلام أو أمر",
+    "ابحث عن تعطيل التحقق من الشهادات",
+    "ابحث عن سر في ثابت أو ملف مثال يُشحن"
+  ],
+  "checklistEn": [
+    "Look for dynamic execution in C++",
+    "Look for input concatenated into a query or command",
+    "Look for certificate verification turned off",
+    "Look for a secret in a constant or a shipped example"
+  ],
+  "patterns": [
+    {
+      "id": "lang.cpp.security",
+      "regex": "\\b(?:gets|strcpy|strcat|sprintf|system)\\s*\\(",
+      "severity": "medium",
+      "confidence": "low",
+      "titleAr": "حوض أمن في ملف اللغة: سي بلس بلس",
+      "titleEn": "Security sink in a language file: C++",
+      "explanationAr": "السطر يطابق تنفيذاً ديناميكياً أو HTML خاماً أو إلغاء تحقق.",
+      "explanationEn": "The line matches dynamic execution, raw HTML, or disabled verification.",
+      "suggestionAr": "أبعد الإدخال غير الموثوق عن هذا الاستدعاء.",
+      "suggestionEn": "Keep untrusted input away from this call."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 72,
+  "core": false
+}

@@ -1,0 +1,51 @@
+{
+  "id": "lang.css.security",
+  "nameAr": "أمن سي إس إس",
+  "nameEn": "CSS security",
+  "domain": "security",
+  "summaryAr": "يفحص أمن في ملفات سي إس إس عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews security in CSS files using a language-specific checklist.",
+  "languages": [
+    "css"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{css,scss}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "expression",
+    "url",
+    "important"
+  ],
+  "checklistAr": [
+    "ابحث عن تنفيذ ديناميكي في سي إس إس",
+    "ابحث عن دمج إدخال في استعلام أو أمر",
+    "ابحث عن تعطيل التحقق من الشهادات",
+    "ابحث عن سر في ثابت أو ملف مثال يُشحن"
+  ],
+  "checklistEn": [
+    "Look for dynamic execution in CSS",
+    "Look for input concatenated into a query or command",
+    "Look for certificate verification turned off",
+    "Look for a secret in a constant or a shipped example"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 72,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "fw.laravel.performance",
+  "nameAr": "أداء لارافيل",
+  "nameEn": "Laravel performance",
+  "domain": "performance",
+  "summaryAr": "قائمة فحص أداء خاصة بـلارافيل، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "performance checklist for Laravel, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "laravel"
+  ],
+  "globs": [
+    "**/*.php"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "Eloquent",
+    "csrf",
+    "request"
+  ],
+  "checklistAr": [
+    "راجع العمل المتكرر لكل طلب في لارافيل",
+    "راجع الاستعلامات أو التصيير بلا حد في Laravel",
+    "راجع الحمولة المنقولة كاملة بلا حاجة",
+    "راجع قفلاً أو حالة عامة على المسار الساخن"
+  ],
+  "checklistEn": [
+    "Review work repeated on every Laravel request",
+    "Review unbounded queries or rendering in Laravel",
+    "Review full payloads copied when a slice would do",
+    "Review a lock or global state on the Laravel hot path"
+  ],
+  "patterns": [
+    {
+      "id": "fw.laravel.performance",
+      "regex": "with\\(",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أداء لـلارافيل: with(",
+      "titleEn": "Laravel performance token: with(",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 46,
+  "core": false
+}

@@ -1,0 +1,50 @@
+{
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "frameworks": [],
+  "keywords": [
+    "tsconfig",
+    "strict"
+  ],
+  "fixPrinciplesAr": [
+    "أبقِ الفرق صغيراً",
+    "لا تُصلح ما لم يُشاهد في الملف",
+    "إن لم يكن الإصلاح آمناً فاكتفِ بالاقتراح"
+  ],
+  "fixPrinciplesEn": [
+    "Keep the diff small",
+    "Do not fix what was not seen in the file",
+    "If a fix is unsafe, suggest only"
+  ],
+  "core": true,
+  "id": "lang.typescript.tooling",
+  "nameAr": "تجهيز تايب سكربت",
+  "nameEn": "TypeScript tooling",
+  "domain": "tooling",
+  "summaryAr": "يلاحظ ملفات تايب سكربت بلا tsconfig فلا يمكن ادعاء فحص أنواع.",
+  "summaryEn": "Notices TypeScript files without tsconfig, so no typecheck is claimed.",
+  "languages": [
+    "typescript"
+  ],
+  "globs": [
+    "**/*.{ts,tsx}"
+  ],
+  "checklistAr": [
+    "وجود tsconfig",
+    "strict مفعّل",
+    "سكربت typecheck في البيان"
+  ],
+  "checklistEn": [
+    "tsconfig exists",
+    "strict is on",
+    "a typecheck script exists"
+  ],
+  "priority": 40,
+  "projectRules": [
+    "typescript-without-config"
+  ]
+}

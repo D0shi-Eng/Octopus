@@ -1,0 +1,63 @@
+{
+  "id": "lang.javascript.data",
+  "nameAr": "بيانات جافاسكربت",
+  "nameEn": "JavaScript data",
+  "domain": "data",
+  "summaryAr": "يفحص بيانات في ملفات جافاسكربت عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews data in JavaScript files using a language-specific checklist.",
+  "languages": [
+    "javascript"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,mjs,cjs}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "Promise",
+    "prototype"
+  ],
+  "checklistAr": [
+    "راجع تحويل التاريخ بنص محلي",
+    "راجع الأعداد المالية عبر float",
+    "راجع دمج كائنات بلا نسخ",
+    "راجع undefined الذي يصبح حقلاً في JSON"
+  ],
+  "checklistEn": [
+    "Review dates formatted with a local string",
+    "Review money stored in a float",
+    "Review merging objects without a copy",
+    "Review undefined becoming a JSON field"
+  ],
+  "patterns": [
+    {
+      "id": "lang.javascript.data",
+      "regex": "parseFloat\\s*\\([^)]*(?:price|amount|total|cost)",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تمثيل مال أو زمن هش: جافاسكربت",
+      "titleEn": "Fragile money or time representation: JavaScript",
+      "explanationAr": "عدد عائم لمبلغ، أو زمن بلا منطقة ظاهرة في السطر.",
+      "explanationEn": "A float for an amount, or a clock read without a zone on the same line.",
+      "suggestionAr": "استخدم نوعاً عشرياً أو زمناً بمنطقة.",
+      "suggestionEn": "Use a decimal type or a zoned time."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 42,
+  "core": false
+}

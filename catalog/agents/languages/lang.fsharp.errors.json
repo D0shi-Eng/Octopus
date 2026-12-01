@@ -1,0 +1,64 @@
+{
+  "id": "lang.fsharp.errors",
+  "nameAr": "أخطاء إف شارب",
+  "nameEn": "F# errors",
+  "domain": "errors",
+  "summaryAr": "يفحص أخطاء في ملفات إف شارب عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews errors in F# files using a language-specific checklist.",
+  "languages": [
+    "fsharp"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.fs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "null",
+    "async",
+    "partial"
+  ],
+  "checklistAr": [
+    "راجع التقاطاً يبتلع الخطأ في إف شارب",
+    "راجع رسالة خطأ تكشف سراً أو مساراً داخلياً",
+    "راجع فقدان سبب الخطأ عند التغليف",
+    "راجع استمرار التنفيذ بعد فشل حرج"
+  ],
+  "checklistEn": [
+    "Review a handler that swallows the error in F#",
+    "Review an error message that reveals a secret or an internal path",
+    "Review a lost cause when wrapping",
+    "Review continuing after a critical failure"
+  ],
+  "patterns": [
+    {
+      "id": "lang.fsharp.errors",
+      "regex": "catch\\s*(?:\\([^)]*\\))?\\s*\\{\\s*\\}",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "خطأ مبتلع: إف شارب",
+      "titleEn": "Swallowed error: F#",
+      "explanationAr": "الالتقاط فارغ أو يمر بصمت.",
+      "explanationEn": "The handler is empty or continues silently.",
+      "suggestionAr": "أعد رمي الخطأ أو سجّله مع سببه.",
+      "suggestionEn": "Rethrow the error or log it with its cause."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 50,
+  "core": false
+}

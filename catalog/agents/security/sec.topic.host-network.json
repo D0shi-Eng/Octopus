@@ -1,0 +1,62 @@
+{
+  "id": "sec.topic.host-network",
+  "nameAr": "شبكة المضيف",
+  "nameEn": "Host network",
+  "domain": "security",
+  "summaryAr": "مهارة شبكة المضيف: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. hostNetwork، منافذ بلا حاجة، عزل شبكي غائب، سياسة بلا حد.",
+  "summaryEn": "Host network skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "host",
+    "network"
+  ],
+  "checklistAr": [
+    "hostNetwork",
+    "منافذ بلا حاجة",
+    "عزل شبكي غائب",
+    "سياسة بلا حد"
+  ],
+  "checklistEn": [
+    "Look for Host network where untrusted data crosses a trust boundary",
+    "Report a file and line for Host network only after reading them",
+    "Name the missing Host network control instead of a vague warning",
+    "If a fix for Host network would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.host-network",
+      "regex": "hostNetwork\\s*:\\s*true|network_mode\\s*:\\s*[\"']host[\"']",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع شبكة المضيف",
+      "titleEn": "Host network token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "lang.go.concurrency",
+  "nameAr": "تزامن غو",
+  "nameEn": "Go concurrency",
+  "domain": "concurrency",
+  "summaryAr": "يفحص تزامن في ملفات غو عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews concurrency in Go files using a language-specific checklist.",
+  "languages": [
+    "go"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.go"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "context",
+    "goroutine",
+    "defer"
+  ],
+  "checklistAr": [
+    "راجع goroutine بلا إلغاء context",
+    "راجع تسريب قناة",
+    "راجع خريطة بلا قفل",
+    "راجع WaitGroup يُضاف داخل الغوروتين"
+  ],
+  "checklistEn": [
+    "Review a goroutine without context cancellation",
+    "Review a leaked channel",
+    "Review a map without a lock",
+    "Review WaitGroup.Add inside the goroutine"
+  ],
+  "patterns": [
+    {
+      "id": "lang.go.concurrency",
+      "regex": "\\bgo\\s+func\\s*\\(",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مهمة بلا حد إلغاء ظاهر: غو",
+      "titleEn": "Task without a visible cancellation limit: Go",
+      "explanationAr": "انطلاق مهمة متكررة أو متزامنة بلا أثر إلغاء في السطر نفسه.",
+      "explanationEn": "A repeated or concurrent task starts without a cancellation mark on the same line.",
+      "suggestionAr": "اربط المهمة بإلغاء أو مهلة.",
+      "suggestionEn": "Tie the task to cancellation or a timeout."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 56,
+  "core": false
+}

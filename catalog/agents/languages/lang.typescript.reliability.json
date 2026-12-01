@@ -1,0 +1,62 @@
+{
+  "id": "lang.typescript.reliability",
+  "nameAr": "متانة تايب سكربت",
+  "nameEn": "TypeScript reliability",
+  "domain": "reliability",
+  "summaryAr": "يفحص متانة في ملفات تايب سكربت عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews reliability in TypeScript files using a language-specific checklist.",
+  "languages": [
+    "typescript"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{ts,tsx}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "any",
+    "strict",
+    "satisfies"
+  ],
+  "checklistAr": [
+    "راجع دالة async ترمي دون نوع خطأ معروف",
+    "راجع timeout غير ممثل في النوع",
+    "راجع قيمة افتراضية تخفي غياب الإعداد"
+  ],
+  "checklistEn": [
+    "Review an async function that throws with no error type",
+    "Review a timeout that is not represented in the type",
+    "Review a default that hides a missing setting"
+  ],
+  "patterns": [
+    {
+      "id": "lang.typescript.reliability",
+      "regex": "rejectUnauthorized\\s*:\\s*false|\\btimeout\\s*:\\s*0\\b",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مهلة أو تحقق مُعطَّل: تايب سكربت",
+      "titleEn": "Timeout or verification disabled: TypeScript",
+      "explanationAr": "السطر يلغي مهلة أو تحقق شهادة.",
+      "explanationEn": "The line disables a timeout or certificate verification.",
+      "suggestionAr": "أرجع مهلة محددة وتحققاً مفعلاً.",
+      "suggestionEn": "Restore a finite timeout and verification."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 52,
+  "core": false
+}

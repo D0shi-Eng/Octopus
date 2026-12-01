@@ -1,0 +1,62 @@
+{
+  "id": "sec.topic.subdomain-takeover",
+  "nameAr": "استيلاء على نطاق فرعي",
+  "nameEn": "Subdomain takeover",
+  "domain": "security",
+  "summaryAr": "مهارة استيلاء على نطاق فرعي: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. CNAME يتيم، خدمة غير مطالَب بها، سجل قديم، مراقبة غائبة.",
+  "summaryEn": "Subdomain takeover skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "subdomain",
+    "takeover"
+  ],
+  "checklistAr": [
+    "CNAME يتيم",
+    "خدمة غير مطالَب بها",
+    "سجل قديم",
+    "مراقبة غائبة"
+  ],
+  "checklistEn": [
+    "Look for Subdomain takeover where untrusted data crosses a trust boundary",
+    "Report a file and line for Subdomain takeover only after reading them",
+    "Name the missing Subdomain takeover control instead of a vague warning",
+    "If a fix for Subdomain takeover would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.subdomain-takeover",
+      "regex": "CNAME|github\\.io|herokuapp\\.com",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع استيلاء على نطاق فرعي",
+      "titleEn": "Subdomain takeover token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

@@ -1,0 +1,51 @@
+{
+  "id": "lang.cpp.performance",
+  "nameAr": "أداء سي بلس بلس",
+  "nameEn": "C++ performance",
+  "domain": "performance",
+  "summaryAr": "يفحص أداء في ملفات سي بلس بلس عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews performance in C++ files using a language-specific checklist.",
+  "languages": [
+    "cpp"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{cpp,cc,hpp}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "new",
+    "string_view",
+    "mutex"
+  ],
+  "checklistAr": [
+    "راجع عملاً متكرراً داخل حلقة في سي بلس بلس",
+    "راجع قراءة كاملة حيث يكفي جزء",
+    "راجع قفلاً أو انتظاراً على المسار الساخن",
+    "راجع إعادة حساب لا تتغير مدخلاته"
+  ],
+  "checklistEn": [
+    "Review repeated work inside a C++ loop",
+    "Review a full read where a slice is enough",
+    "Review a lock or wait on the hot path",
+    "Review a recomputation whose inputs do not change"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 48,
+  "core": false
+}

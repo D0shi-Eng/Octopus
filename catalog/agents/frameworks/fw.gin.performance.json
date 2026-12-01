@@ -1,0 +1,64 @@
+{
+  "id": "fw.gin.performance",
+  "nameAr": "أداء جن",
+  "nameEn": "Gin performance",
+  "domain": "performance",
+  "summaryAr": "قائمة فحص أداء خاصة بـجن، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "performance checklist for Gin, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "gin"
+  ],
+  "globs": [
+    "**/*.go"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "Context",
+    "Bind",
+    "middleware"
+  ],
+  "checklistAr": [
+    "راجع العمل المتكرر لكل طلب في جن",
+    "راجع الاستعلامات أو التصيير بلا حد في Gin",
+    "راجع الحمولة المنقولة كاملة بلا حاجة",
+    "راجع قفلاً أو حالة عامة على المسار الساخن"
+  ],
+  "checklistEn": [
+    "Review work repeated on every Gin request",
+    "Review unbounded queries or rendering in Gin",
+    "Review full payloads copied when a slice would do",
+    "Review a lock or global state on the Gin hot path"
+  ],
+  "patterns": [
+    {
+      "id": "fw.gin.performance",
+      "regex": "gin\\.Logger",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أداء لـجن: gin.Logger",
+      "titleEn": "Gin performance token: gin.Logger",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 46,
+  "core": false
+}

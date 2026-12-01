@@ -1,0 +1,64 @@
+{
+  "id": "fw.vue.security",
+  "nameAr": "أمن فيو",
+  "nameEn": "Vue security",
+  "domain": "security",
+  "summaryAr": "قائمة فحص أمن خاصة بـفيو، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "security checklist for Vue, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "vue"
+  ],
+  "globs": [
+    "**/*.{vue,js,ts}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "v-html",
+    "watch",
+    "key"
+  ],
+  "checklistAr": [
+    "راجع حدود الثقة في فيو: من يصل إلى هذا المسار؟",
+    "راجع الأسرار والإعدادات الافتراضية الخطرة في Vue",
+    "راجع التحقق من الإدخال قبل أن يبلغ المخزن أو القالب",
+    "راجع الصلاحيات الزائدة في الأدوار أو الترويسات"
+  ],
+  "checklistEn": [
+    "Review the trust boundary in Vue: who can reach this path?",
+    "Review secrets and dangerous defaults in Vue",
+    "Review input checks before Vue stores or renders data",
+    "Review excess privileges in Vue roles or headers"
+  ],
+  "patterns": [
+    {
+      "id": "fw.vue.security",
+      "regex": "v-html",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أمن لـفيو: v-html",
+      "titleEn": "Vue security token: v-html",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 68,
+  "core": false
+}

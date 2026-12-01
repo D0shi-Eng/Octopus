@@ -1,0 +1,64 @@
+{
+  "id": "lang.go.security",
+  "nameAr": "أمن غو",
+  "nameEn": "Go security",
+  "domain": "security",
+  "summaryAr": "يفحص أمن في ملفات غو عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews security in Go files using a language-specific checklist.",
+  "languages": [
+    "go"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.go"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "context",
+    "goroutine",
+    "defer"
+  ],
+  "checklistAr": [
+    "راجع fmt.Sprintf داخل SQL",
+    "راجع tls InsecureSkipVerify",
+    "راجع مساراً من إدخال بلا filepath.Clean",
+    "راجع سراً في ثابت"
+  ],
+  "checklistEn": [
+    "Review fmt.Sprintf inside SQL",
+    "Review tls InsecureSkipVerify",
+    "Review a path from input without filepath.Clean",
+    "Review a secret in a constant"
+  ],
+  "patterns": [
+    {
+      "id": "lang.go.security",
+      "regex": "exec\\.Command\\s*\\(\\s*\"(?:sh|bash|cmd(?:\\.exe)?)\"|template\\.HTML\\s*\\(",
+      "severity": "medium",
+      "confidence": "low",
+      "titleAr": "حوض أمن في ملف اللغة: غو",
+      "titleEn": "Security sink in a language file: Go",
+      "explanationAr": "السطر يطابق تنفيذاً ديناميكياً أو HTML خاماً أو إلغاء تحقق.",
+      "explanationEn": "The line matches dynamic execution, raw HTML, or disabled verification.",
+      "suggestionAr": "أبعد الإدخال غير الموثوق عن هذا الاستدعاء.",
+      "suggestionEn": "Keep untrusted input away from this call."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 72,
+  "core": false
+}

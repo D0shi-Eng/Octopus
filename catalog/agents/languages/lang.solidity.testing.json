@@ -1,0 +1,51 @@
+{
+  "id": "lang.solidity.testing",
+  "nameAr": "اختبار سوليدتي",
+  "nameEn": "Solidity testing",
+  "domain": "testing",
+  "summaryAr": "يفحص اختبار في ملفات سوليدتي عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews testing in Solidity files using a language-specific checklist.",
+  "languages": [
+    "solidity"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.sol"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "tx.origin",
+    "reentrancy",
+    "delegatecall"
+  ],
+  "checklistAr": [
+    "راجع سلوك الفشل لا النجاح فقط في سوليدتي",
+    "راجع اختباراً يتصل بشبكة حقيقية",
+    "راجع حالة مشتركة بين الاختبارات",
+    "راجع تأكيداً غائباً يمر صامتاً"
+  ],
+  "checklistEn": [
+    "Review failure behavior, not only success, in Solidity",
+    "Review a test that calls a real network",
+    "Review state shared between tests",
+    "Review a missing assertion that passes silently"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 44,
+  "core": false
+}

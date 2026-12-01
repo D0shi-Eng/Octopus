@@ -1,0 +1,62 @@
+{
+  "id": "lang.go.errors",
+  "nameAr": "أخطاء غو",
+  "nameEn": "Go errors",
+  "domain": "errors",
+  "summaryAr": "يفحص أخطاء في ملفات غو عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews errors in Go files using a language-specific checklist.",
+  "languages": [
+    "go"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.go"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "context",
+    "goroutine",
+    "defer"
+  ],
+  "checklistAr": [
+    "راجع إرجاع خطأ بلا تغليف %w",
+    "راجع log ثم استمرار بعد خطأ قاتل",
+    "راجع panic في مكتبة"
+  ],
+  "checklistEn": [
+    "Review returning an error without %w",
+    "Review logging and then continuing after a fatal error",
+    "Review panic inside a library"
+  ],
+  "patterns": [
+    {
+      "id": "lang.go.errors",
+      "regex": ",\\s*_\\s*:?=\\s*[\\w.]+\\(",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "خطأ مبتلع: غو",
+      "titleEn": "Swallowed error: Go",
+      "explanationAr": "الالتقاط فارغ أو يمر بصمت.",
+      "explanationEn": "The handler is empty or continues silently.",
+      "suggestionAr": "أعد رمي الخطأ أو سجّله مع سببه.",
+      "suggestionEn": "Rethrow the error or log it with its cause."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 50,
+  "core": false
+}

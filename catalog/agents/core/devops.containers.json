@@ -1,0 +1,54 @@
+{
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "frameworks": [
+    "docker"
+  ],
+  "keywords": [
+    "FROM",
+    "USER",
+    "latest"
+  ],
+  "fixPrinciplesAr": [
+    "أبقِ الفرق صغيراً",
+    "لا تُصلح ما لم يُشاهد في الملف",
+    "إن لم يكن الإصلاح آمناً فاكتفِ بالاقتراح"
+  ],
+  "fixPrinciplesEn": [
+    "Keep the diff small",
+    "Do not fix what was not seen in the file",
+    "If a fix is unsafe, suggest only"
+  ],
+  "core": true,
+  "id": "devops.containers",
+  "nameAr": "الحاويات",
+  "nameEn": "Containers",
+  "domain": "devops",
+  "summaryAr": "يراجع Dockerfile: وسم latest والتشغيل كجذر.",
+  "summaryEn": "Reviews Dockerfile for the latest tag and running as root.",
+  "languages": [],
+  "globs": [
+    "**/Dockerfile",
+    "**/Dockerfile.*"
+  ],
+  "checklistAr": [
+    "وسم latest",
+    "USER root أو غياب USER",
+    "نسخ أسرار إلى الصورة",
+    "تشغيل أداة بناء في صورة التشغيل"
+  ],
+  "checklistEn": [
+    "latest tag",
+    "USER root or missing USER",
+    "Secrets copied into the image",
+    "Build tools left in the runtime image"
+  ],
+  "priority": 78,
+  "projectRules": [
+    "docker-latest"
+  ]
+}

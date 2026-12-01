@@ -1,0 +1,64 @@
+{
+  "id": "fw.fastapi.reliability",
+  "nameAr": "متانة فاست إيه بي آي",
+  "nameEn": "FastAPI reliability",
+  "domain": "reliability",
+  "summaryAr": "قائمة فحص متانة خاصة بـفاست إيه بي آي، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "reliability checklist for FastAPI, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "fastapi"
+  ],
+  "globs": [
+    "**/*.py"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "Depends",
+    "pydantic",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع الإلغاء والمهلة في نداءات فاست إيه بي آي",
+    "راجع إعادة المحاولة: متى تتوقف في FastAPI؟",
+    "راجع تنظيف الموارد عند فشل منتصف العملية",
+    "راجع السلوك عند إعادة تشغيل العملية أو تكرار الطلب"
+  ],
+  "checklistEn": [
+    "Review cancellation and timeouts on FastAPI calls",
+    "Review retries: when does FastAPI stop?",
+    "Review resource cleanup when FastAPI fails midway",
+    "Review behavior when the process restarts or the request is repeated"
+  ],
+  "patterns": [
+    {
+      "id": "fw.fastapi.reliability",
+      "regex": "BackgroundTasks",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز متانة لـفاست إيه بي آي: BackgroundTasks",
+      "titleEn": "FastAPI reliability token: BackgroundTasks",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 54,
+  "core": false
+}

@@ -1,0 +1,62 @@
+{
+  "id": "sec.topic.file-upload",
+  "nameAr": "رفع الملفات",
+  "nameEn": "File upload",
+  "domain": "security",
+  "summaryAr": "مهارة رفع الملفات: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. امتداد فقط، نوع يعلنه العميل، حجم بلا حد، تنفيذ من مجلد الرفع.",
+  "summaryEn": "File upload skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "file",
+    "upload"
+  ],
+  "checklistAr": [
+    "امتداد فقط",
+    "نوع يعلنه العميل",
+    "حجم بلا حد",
+    "تنفيذ من مجلد الرفع"
+  ],
+  "checklistEn": [
+    "Look for File upload where untrusted data crosses a trust boundary",
+    "Report a file and line for File upload only after reading them",
+    "Name the missing File upload control instead of a vague warning",
+    "If a fix for File upload would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.file-upload",
+      "regex": "multer\\s*\\(|busboy|multipart",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع رفع الملفات",
+      "titleEn": "File upload token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

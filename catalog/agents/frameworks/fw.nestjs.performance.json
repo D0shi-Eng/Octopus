@@ -1,0 +1,64 @@
+{
+  "id": "fw.nestjs.performance",
+  "nameAr": "أداء نست",
+  "nameEn": "NestJS performance",
+  "domain": "performance",
+  "summaryAr": "قائمة فحص أداء خاصة بـنست، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "performance checklist for NestJS, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "nestjs"
+  ],
+  "globs": [
+    "**/*.ts"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "guard",
+    "pipe",
+    "dto"
+  ],
+  "checklistAr": [
+    "راجع العمل المتكرر لكل طلب في نست",
+    "راجع الاستعلامات أو التصيير بلا حد في NestJS",
+    "راجع الحمولة المنقولة كاملة بلا حاجة",
+    "راجع قفلاً أو حالة عامة على المسار الساخن"
+  ],
+  "checklistEn": [
+    "Review work repeated on every NestJS request",
+    "Review unbounded queries or rendering in NestJS",
+    "Review full payloads copied when a slice would do",
+    "Review a lock or global state on the NestJS hot path"
+  ],
+  "patterns": [
+    {
+      "id": "fw.nestjs.performance",
+      "regex": "CacheInterceptor",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أداء لـنست: CacheInterceptor",
+      "titleEn": "NestJS performance token: CacheInterceptor",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 46,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "fw.aspnet.security",
+  "nameAr": "أمن إيه إس بي",
+  "nameEn": "ASP.NET security",
+  "domain": "security",
+  "summaryAr": "قائمة فحص أمن خاصة بـإيه إس بي، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "security checklist for ASP.NET, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "aspnet"
+  ],
+  "globs": [
+    "**/*.cs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "Authorize",
+    "ModelState",
+    "middleware"
+  ],
+  "checklistAr": [
+    "راجع حدود الثقة في إيه إس بي: من يصل إلى هذا المسار؟",
+    "راجع الأسرار والإعدادات الافتراضية الخطرة في ASP.NET",
+    "راجع التحقق من الإدخال قبل أن يبلغ المخزن أو القالب",
+    "راجع الصلاحيات الزائدة في الأدوار أو الترويسات"
+  ],
+  "checklistEn": [
+    "Review the trust boundary in ASP.NET: who can reach this path?",
+    "Review secrets and dangerous defaults in ASP.NET",
+    "Review input checks before ASP.NET stores or renders data",
+    "Review excess privileges in ASP.NET roles or headers"
+  ],
+  "patterns": [
+    {
+      "id": "fw.aspnet.security",
+      "regex": "Html\\.Raw",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أمن لـإيه إس بي: Html.Raw",
+      "titleEn": "ASP.NET security token: Html.Raw",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 68,
+  "core": false
+}

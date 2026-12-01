@@ -1,0 +1,51 @@
+{
+  "id": "lang.rust.bugs",
+  "nameAr": "أعطال رست",
+  "nameEn": "Rust defects",
+  "domain": "bugs",
+  "summaryAr": "يفحص أعطال في ملفات رست عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews defects in Rust files using a language-specific checklist.",
+  "languages": [
+    "rust"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.rs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "unsafe",
+    "unwrap",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع unwrap في مسار غير اختباري",
+    "راجع clone يخفي مشكلة ملكية",
+    "راجع فهرساً بلا فحص حدود",
+    "راجع expect برسالة عامة"
+  ],
+  "checklistEn": [
+    "Review unwrap outside a test",
+    "Review clone hiding an ownership problem",
+    "Review an index without a bounds check",
+    "Review expect with a generic message"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 64,
+  "core": false
+}

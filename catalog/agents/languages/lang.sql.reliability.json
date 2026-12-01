@@ -1,0 +1,49 @@
+{
+  "id": "lang.sql.reliability",
+  "nameAr": "متانة إس كيو إل",
+  "nameEn": "SQL reliability",
+  "domain": "reliability",
+  "summaryAr": "يفحص متانة في ملفات إس كيو إل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews reliability in SQL files using a language-specific checklist.",
+  "languages": [
+    "sql"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.sql"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "dynamic",
+    "grant",
+    "transaction"
+  ],
+  "checklistAr": [
+    "راجع معاملة مفتوحة عبر انتظار شبكة",
+    "راجع قيد مؤجل يخفي الخطأ",
+    "راجع حذف بلا حد"
+  ],
+  "checklistEn": [
+    "Review a transaction held open across a network wait",
+    "Review a deferred constraint that hides the error",
+    "Review a delete without a limit"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 52,
+  "core": false
+}

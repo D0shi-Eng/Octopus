@@ -1,0 +1,191 @@
+{
+  "label": "baseline",
+  "catalogSize": 530,
+  "scanMillis": 16476,
+  "metrics": {
+    "all": {
+      "tp": 17,
+      "fp": 16,
+      "fn": 2,
+      "total": 34,
+      "precision": 0.515,
+      "recall": 0.895
+    },
+    "serious": {
+      "tp": 14,
+      "fp": 10,
+      "fn": 5,
+      "total": 23,
+      "precision": 0.583,
+      "recall": 0.737
+    },
+    "confirmed": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 12,
+      "total": 7,
+      "precision": 0.875,
+      "recall": 0.368
+    }
+  },
+  "rows": {
+    "vulnerable-shop": {
+      "labels": 8,
+      "all": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 0,
+        "total": 15,
+        "fpList": [
+          "package.json:undefined:wildcard-deps",
+          "test/security.test.js:9:lang.javascript.security",
+          "scripts/lint-check.js:5:sec.topic.path-traversal",
+          "test/discount.test.js:2:sec.topic.path-traversal",
+          "test/security.test.js:4:sec.topic.path-traversal",
+          "test/security.test.js:8:sec.topic.path-traversal"
+        ]
+      },
+      "serious": {
+        "tp": 7,
+        "fp": 2,
+        "fn": 1,
+        "total": 9,
+        "fpList": [
+          "package.json:undefined:wildcard-deps",
+          "test/security.test.js:9:lang.javascript.security"
+        ]
+      },
+      "confirmed": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 3,
+        "total": 5,
+        "fpList": []
+      }
+    },
+    "py-vuln": {
+      "labels": 8,
+      "all": {
+        "tp": 7,
+        "fp": 3,
+        "fn": 1,
+        "total": 10,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:registry-newer",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "serious": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 2,
+        "total": 8,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:registry-newer",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "confirmed": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 6,
+        "total": 1,
+        "fpList": []
+      }
+    },
+    "go-vuln": {
+      "labels": 3,
+      "all": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "total": 3,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "serious": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 2,
+        "total": 2,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "total": 0,
+        "fpList": []
+      }
+    },
+    "clean-js": {
+      "labels": 0,
+      "all": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "total": 3,
+        "fpList": [
+          "src/store.js:31:js-eval",
+          "src/store.js:18:lang.javascript.performance",
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "serious": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "total": 2,
+        "fpList": [
+          "src/store.js:31:js-eval",
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "total": 1,
+        "fpList": [
+          "src/store.js:31:audit"
+        ]
+      }
+    },
+    "clean-py": {
+      "labels": 0,
+      "all": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "total": 3,
+        "fpList": [
+          "svc/service.py:18:lang.python.performance",
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "serious": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "total": 2,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "lang.docker.errors",
+  "nameAr": "أخطاء دوكر",
+  "nameEn": "Dockerfile errors",
+  "domain": "errors",
+  "summaryAr": "يفحص أخطاء في ملفات دوكر عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews errors in Dockerfile files using a language-specific checklist.",
+  "languages": [],
+  "frameworks": [
+    "docker"
+  ],
+  "globs": [
+    "**/Dockerfile*"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "latest",
+    "root",
+    "secret"
+  ],
+  "checklistAr": [
+    "راجع التقاطاً يبتلع الخطأ في دوكر",
+    "راجع رسالة خطأ تكشف سراً أو مساراً داخلياً",
+    "راجع فقدان سبب الخطأ عند التغليف",
+    "راجع استمرار التنفيذ بعد فشل حرج"
+  ],
+  "checklistEn": [
+    "Review a handler that swallows the error in Dockerfile",
+    "Review an error message that reveals a secret or an internal path",
+    "Review a lost cause when wrapping",
+    "Review continuing after a critical failure"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 50,
+  "core": false
+}

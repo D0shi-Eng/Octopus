@@ -1,0 +1,62 @@
+{
+  "id": "sec.topic.cron-injection",
+  "nameAr": "حقن الجدولة",
+  "nameEn": "Cron injection",
+  "domain": "security",
+  "summaryAr": "مهارة حقن الجدولة: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. سطر من المستخدم، صدفة، مستخدم التشغيل، مسار نسبي.",
+  "summaryEn": "Cron injection skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "cron",
+    "injection"
+  ],
+  "checklistAr": [
+    "سطر من المستخدم",
+    "صدفة",
+    "مستخدم التشغيل",
+    "مسار نسبي"
+  ],
+  "checklistEn": [
+    "Look for Cron injection where untrusted data crosses a trust boundary",
+    "Report a file and line for Cron injection only after reading them",
+    "Name the missing Cron injection control instead of a vague warning",
+    "If a fix for Cron injection would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.cron-injection",
+      "regex": "node-cron|cron\\.schedule\\s*\\(",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع حقن الجدولة",
+      "titleEn": "Cron injection token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "fw.electron.performance",
+  "nameAr": "أداء إلكترون",
+  "nameEn": "Electron performance",
+  "domain": "performance",
+  "summaryAr": "قائمة فحص أداء خاصة بـإلكترون، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "performance checklist for Electron, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "electron"
+  ],
+  "globs": [
+    "**/*.{js,ts}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "ipc",
+    "shell",
+    "preload"
+  ],
+  "checklistAr": [
+    "راجع العمل المتكرر لكل طلب في إلكترون",
+    "راجع الاستعلامات أو التصيير بلا حد في Electron",
+    "راجع الحمولة المنقولة كاملة بلا حاجة",
+    "راجع قفلاً أو حالة عامة على المسار الساخن"
+  ],
+  "checklistEn": [
+    "Review work repeated on every Electron request",
+    "Review unbounded queries or rendering in Electron",
+    "Review full payloads copied when a slice would do",
+    "Review a lock or global state on the Electron hot path"
+  ],
+  "patterns": [
+    {
+      "id": "fw.electron.performance",
+      "regex": "webContents",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أداء لـإلكترون: webContents",
+      "titleEn": "Electron performance token: webContents",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 46,
+  "core": false
+}

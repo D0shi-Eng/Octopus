@@ -1,0 +1,226 @@
+{
+  "label": "after-with-semgrep",
+  "catalogSize": 524,
+  "scanMillis": 24759,
+  "metrics": {
+    "all": {
+      "tp": 19,
+      "fp": 13,
+      "fn": 0,
+      "total": 36,
+      "precision": 0.594,
+      "recall": 1
+    },
+    "serious": {
+      "tp": 18,
+      "fp": 7,
+      "fn": 1,
+      "total": 25,
+      "precision": 0.72,
+      "recall": 0.947
+    },
+    "claims": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 1,
+      "total": 18,
+      "precision": 1,
+      "recall": 0.947
+    },
+    "confirmed": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 1,
+      "total": 18,
+      "precision": 1,
+      "recall": 0.947
+    }
+  },
+  "rows": {
+    "vulnerable-shop": {
+      "labels": 8,
+      "all": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 0,
+        "total": 15,
+        "fpList": [
+          "package.json:undefined:wildcard-deps",
+          "scripts/lint-check.js:5:sec.topic.path-traversal",
+          "test/discount.test.js:2:sec.topic.path-traversal",
+          "test/security.test.js:4:sec.topic.path-traversal",
+          "test/security.test.js:8:sec.topic.path-traversal",
+          "test/security.test.js:9:sec.topic.xss"
+        ]
+      },
+      "serious": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 1,
+        "total": 8,
+        "fpList": [
+          "package.json:undefined:wildcard-deps"
+        ]
+      },
+      "claims": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1,
+        "total": 7,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "total": 8,
+        "fpList": []
+      }
+    },
+    "py-vuln": {
+      "labels": 8,
+      "all": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 0,
+        "total": 12,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "serious": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 0,
+        "total": 10,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "claims": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "total": 8,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1,
+        "total": 7,
+        "fpList": []
+      }
+    },
+    "go-vuln": {
+      "labels": 3,
+      "all": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "total": 5,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "serious": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "total": 4,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "total": 3,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "total": 3,
+        "fpList": []
+      }
+    },
+    "clean-js": {
+      "labels": 0,
+      "all": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "total": 1,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "serious": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "total": 1,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      }
+    },
+    "clean-py": {
+      "labels": 0,
+      "all": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "total": 3,
+        "fpList": [
+          "svc/service.py:18:lang.python.performance",
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "serious": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "total": 2,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "claims": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      }
+    }
+  }
+}

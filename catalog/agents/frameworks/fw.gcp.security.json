@@ -1,0 +1,64 @@
+{
+  "id": "fw.gcp.security",
+  "nameAr": "أمن جوجل كلاود",
+  "nameEn": "Google Cloud security",
+  "domain": "security",
+  "summaryAr": "قائمة فحص أمن خاصة بـجوجل كلاود، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "security checklist for Google Cloud, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "gcp"
+  ],
+  "globs": [
+    "**/*.{tf,yml}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "iam",
+    "public",
+    "sa"
+  ],
+  "checklistAr": [
+    "راجع حدود الثقة في جوجل كلاود: من يصل إلى هذا المسار؟",
+    "راجع الأسرار والإعدادات الافتراضية الخطرة في Google Cloud",
+    "راجع التحقق من الإدخال قبل أن يبلغ المخزن أو القالب",
+    "راجع الصلاحيات الزائدة في الأدوار أو الترويسات"
+  ],
+  "checklistEn": [
+    "Review the trust boundary in Google Cloud: who can reach this path?",
+    "Review secrets and dangerous defaults in Google Cloud",
+    "Review input checks before Google Cloud stores or renders data",
+    "Review excess privileges in Google Cloud roles or headers"
+  ],
+  "patterns": [
+    {
+      "id": "fw.gcp.security",
+      "regex": "allUsers",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أمن لـجوجل كلاود: allUsers",
+      "titleEn": "Google Cloud security token: allUsers",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 68,
+  "core": false
+}

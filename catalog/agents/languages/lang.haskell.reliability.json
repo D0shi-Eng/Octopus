@@ -1,0 +1,51 @@
+{
+  "id": "lang.haskell.reliability",
+  "nameAr": "متانة هاسكل",
+  "nameEn": "Haskell reliability",
+  "domain": "reliability",
+  "summaryAr": "يفحص متانة في ملفات هاسكل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews reliability in Haskell files using a language-specific checklist.",
+  "languages": [
+    "haskell"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.hs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "unsafePerformIO",
+    "partial",
+    "error"
+  ],
+  "checklistAr": [
+    "راجع مهلة غائبة على نداء خارجي في هاسكل",
+    "راجع إعادة محاولة بلا سقف",
+    "راجع افتراض أن الملف أو الشبكة متاحان",
+    "راجع عملية لا تُنظَّف عند الإلغاء"
+  ],
+  "checklistEn": [
+    "Review a missing timeout on an external call in Haskell",
+    "Review a retry without a cap",
+    "Review assuming the file or network is available",
+    "Review a process that is not cleaned up on cancel"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 52,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "lang.vbnet.concurrency",
+  "nameAr": "تزامن في بي",
+  "nameEn": "VB.NET concurrency",
+  "domain": "concurrency",
+  "summaryAr": "يفحص تزامن في ملفات في بي عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews concurrency in VB.NET files using a language-specific checklist.",
+  "languages": [
+    "vbnet"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.vb"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "On Error",
+    "late",
+    "sql"
+  ],
+  "checklistAr": [
+    "راجع حالة مشتركة بلا مزامنة في في بي",
+    "راجع مهمة تُطلق بلا إلغاء",
+    "راجع قفلاً يُمسك أثناء انتظار خارجي",
+    "راجع ترتيباً غير ثابت للأقفال"
+  ],
+  "checklistEn": [
+    "Review shared state without synchronization in VB.NET",
+    "Review a task started with no cancellation",
+    "Review a lock held during an external wait",
+    "Review an unstable lock order"
+  ],
+  "patterns": [
+    {
+      "id": "lang.vbnet.concurrency",
+      "regex": "new\\s+Thread\\s*\\(|Task\\.Run\\s*\\(",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مهمة بلا حد إلغاء ظاهر: في بي",
+      "titleEn": "Task without a visible cancellation limit: VB.NET",
+      "explanationAr": "انطلاق مهمة متكررة أو متزامنة بلا أثر إلغاء في السطر نفسه.",
+      "explanationEn": "A repeated or concurrent task starts without a cancellation mark on the same line.",
+      "suggestionAr": "اربط المهمة بإلغاء أو مهلة.",
+      "suggestionEn": "Tie the task to cancellation or a timeout."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 56,
+  "core": false
+}

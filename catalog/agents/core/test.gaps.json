@@ -1,0 +1,51 @@
+{
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "frameworks": [],
+  "keywords": [
+    "test",
+    "spec",
+    "assert"
+  ],
+  "fixPrinciplesAr": [
+    "أبقِ الفرق صغيراً",
+    "لا تُصلح ما لم يُشاهد في الملف",
+    "إن لم يكن الإصلاح آمناً فاكتفِ بالاقتراح"
+  ],
+  "fixPrinciplesEn": [
+    "Keep the diff small",
+    "Do not fix what was not seen in the file",
+    "If a fix is unsafe, suggest only"
+  ],
+  "core": true,
+  "id": "test.gaps",
+  "nameAr": "فجوات الاختبار",
+  "nameEn": "Test gaps",
+  "domain": "testing",
+  "summaryAr": "يلاحظ غياب ملفات الاختبار بالأسماء الشائعة ولا يعدّ ذلك شهادة سلامة.",
+  "summaryEn": "Notices missing commonly named tests and does not treat that as a cleanliness proof.",
+  "languages": [],
+  "globs": [
+    "**/*.{js,ts,py,go,rs,java}"
+  ],
+  "checklistAr": [
+    "هل يوجد ملف اختبار؟",
+    "هل تُغطى مسارات الفشل؟",
+    "هل الاختبار يثبت السلوك لا التنفيذ الداخلي؟",
+    "هل يمكن تشغيل الأمر من البيان؟"
+  ],
+  "checklistEn": [
+    "Is there a test file?",
+    "Are failure paths covered?",
+    "Does the test lock behavior rather than internals?",
+    "Can the command run from the manifest?"
+  ],
+  "priority": 60,
+  "projectRules": [
+    "no-tests"
+  ]
+}

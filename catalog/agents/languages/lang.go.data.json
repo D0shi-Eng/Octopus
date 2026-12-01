@@ -1,0 +1,49 @@
+{
+  "id": "lang.go.data",
+  "nameAr": "بيانات غو",
+  "nameEn": "Go data",
+  "domain": "data",
+  "summaryAr": "يفحص بيانات في ملفات غو عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews data in Go files using a language-specific checklist.",
+  "languages": [
+    "go"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.go"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "context",
+    "goroutine",
+    "defer"
+  ],
+  "checklistAr": [
+    "راجع time بلا Location",
+    "راجع json بلا حقول مطلوبة",
+    "راجع float64 لمعرّف كبير"
+  ],
+  "checklistEn": [
+    "Review time without a Location",
+    "Review JSON without required fields",
+    "Review float64 for a large identifier"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 42,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "fw.vue.reliability",
+  "nameAr": "متانة فيو",
+  "nameEn": "Vue reliability",
+  "domain": "reliability",
+  "summaryAr": "قائمة فحص متانة خاصة بـفيو، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "reliability checklist for Vue, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "vue"
+  ],
+  "globs": [
+    "**/*.{vue,js,ts}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "v-html",
+    "watch",
+    "key"
+  ],
+  "checklistAr": [
+    "راجع الإلغاء والمهلة في نداءات فيو",
+    "راجع إعادة المحاولة: متى تتوقف في Vue؟",
+    "راجع تنظيف الموارد عند فشل منتصف العملية",
+    "راجع السلوك عند إعادة تشغيل العملية أو تكرار الطلب"
+  ],
+  "checklistEn": [
+    "Review cancellation and timeouts on Vue calls",
+    "Review retries: when does Vue stop?",
+    "Review resource cleanup when Vue fails midway",
+    "Review behavior when the process restarts or the request is repeated"
+  ],
+  "patterns": [
+    {
+      "id": "fw.vue.reliability",
+      "regex": "onErrorCaptured",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز متانة لـفيو: onErrorCaptured",
+      "titleEn": "Vue reliability token: onErrorCaptured",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 54,
+  "core": false
+}

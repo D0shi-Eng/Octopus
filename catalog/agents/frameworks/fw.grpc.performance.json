@@ -1,0 +1,64 @@
+{
+  "id": "fw.grpc.performance",
+  "nameAr": "أداء جي آر بي سي",
+  "nameEn": "gRPC performance",
+  "domain": "performance",
+  "summaryAr": "قائمة فحص أداء خاصة بـجي آر بي سي، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "performance checklist for gRPC, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "grpc"
+  ],
+  "globs": [
+    "**/*.{proto,go,ts}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "deadline",
+    "auth",
+    "size"
+  ],
+  "checklistAr": [
+    "راجع العمل المتكرر لكل طلب في جي آر بي سي",
+    "راجع الاستعلامات أو التصيير بلا حد في gRPC",
+    "راجع الحمولة المنقولة كاملة بلا حاجة",
+    "راجع قفلاً أو حالة عامة على المسار الساخن"
+  ],
+  "checklistEn": [
+    "Review work repeated on every gRPC request",
+    "Review unbounded queries or rendering in gRPC",
+    "Review full payloads copied when a slice would do",
+    "Review a lock or global state on the gRPC hot path"
+  ],
+  "patterns": [
+    {
+      "id": "fw.grpc.performance",
+      "regex": "MaxRecvMsgSize",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أداء لـجي آر بي سي: MaxRecvMsgSize",
+      "titleEn": "gRPC performance token: MaxRecvMsgSize",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 46,
+  "core": false
+}

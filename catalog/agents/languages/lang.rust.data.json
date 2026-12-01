@@ -1,0 +1,49 @@
+{
+  "id": "lang.rust.data",
+  "nameAr": "بيانات رست",
+  "nameEn": "Rust data",
+  "domain": "data",
+  "summaryAr": "يفحص بيانات في ملفات رست عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews data in Rust files using a language-specific checklist.",
+  "languages": [
+    "rust"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.rs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "unsafe",
+    "unwrap",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع NaN في مقارنة",
+    "راجع زمناً بلا منطقة",
+    "راجع تحويل سلسلة بلا تحقق"
+  ],
+  "checklistEn": [
+    "Review NaN in a comparison",
+    "Review a time without a zone",
+    "Review a string conversion without validation"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 42,
+  "core": false
+}

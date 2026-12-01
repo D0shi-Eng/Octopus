@@ -1,0 +1,51 @@
+{
+  "id": "lang.docker.data",
+  "nameAr": "بيانات دوكر",
+  "nameEn": "Dockerfile data",
+  "domain": "data",
+  "summaryAr": "يفحص بيانات في ملفات دوكر عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews data in Dockerfile files using a language-specific checklist.",
+  "languages": [],
+  "frameworks": [
+    "docker"
+  ],
+  "globs": [
+    "**/Dockerfile*"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "latest",
+    "root",
+    "secret"
+  ],
+  "checklistAr": [
+    "راجع تمثيل المال والزمن في دوكر",
+    "راجع تحليلاً لبنية خارجية بلا تحقق",
+    "راجع ترميزاً يفترض ASCII",
+    "راجع معرفاً كبيراً يمر عبر عدد عائم"
+  ],
+  "checklistEn": [
+    "Review how money and time are represented in Dockerfile",
+    "Review parsing an external structure without validation",
+    "Review an encoding that assumes ASCII",
+    "Review a large identifier passed through a float"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 42,
+  "core": false
+}

@@ -1,0 +1,51 @@
+{
+  "id": "lang.html.bugs",
+  "nameAr": "أعطال إتش تي إم إل",
+  "nameEn": "HTML defects",
+  "domain": "bugs",
+  "summaryAr": "يفحص أعطال في ملفات إتش تي إم إل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews defects in HTML files using a language-specific checklist.",
+  "languages": [
+    "html"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{html,htm}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "script",
+    "iframe",
+    "target"
+  ],
+  "checklistAr": [
+    "راجع القيم الفارغة قبل الاستخدام في إتش تي إم إل",
+    "راجع أخطاء الحدود في الحلقات",
+    "راجع الموارد التي لا تُغلق عند الاستثناء",
+    "راجع المقارنات التي تخلط النوع"
+  ],
+  "checklistEn": [
+    "Review empty values before use in HTML",
+    "Review bounds errors in loops",
+    "Review resources that stay open on an exception",
+    "Review comparisons that mix types"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 64,
+  "core": false
+}

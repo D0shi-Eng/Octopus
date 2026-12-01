@@ -1,0 +1,64 @@
+{
+  "id": "fw.fastapi.performance",
+  "nameAr": "أداء فاست إيه بي آي",
+  "nameEn": "FastAPI performance",
+  "domain": "performance",
+  "summaryAr": "قائمة فحص أداء خاصة بـفاست إيه بي آي، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "performance checklist for FastAPI, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "fastapi"
+  ],
+  "globs": [
+    "**/*.py"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "Depends",
+    "pydantic",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع العمل المتكرر لكل طلب في فاست إيه بي آي",
+    "راجع الاستعلامات أو التصيير بلا حد في FastAPI",
+    "راجع الحمولة المنقولة كاملة بلا حاجة",
+    "راجع قفلاً أو حالة عامة على المسار الساخن"
+  ],
+  "checklistEn": [
+    "Review work repeated on every FastAPI request",
+    "Review unbounded queries or rendering in FastAPI",
+    "Review full payloads copied when a slice would do",
+    "Review a lock or global state on the FastAPI hot path"
+  ],
+  "patterns": [
+    {
+      "id": "fw.fastapi.performance",
+      "regex": "response_model",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أداء لـفاست إيه بي آي: response_model",
+      "titleEn": "FastAPI performance token: response_model",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 46,
+  "core": false
+}

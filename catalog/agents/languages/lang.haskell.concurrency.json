@@ -1,0 +1,51 @@
+{
+  "id": "lang.haskell.concurrency",
+  "nameAr": "تزامن هاسكل",
+  "nameEn": "Haskell concurrency",
+  "domain": "concurrency",
+  "summaryAr": "يفحص تزامن في ملفات هاسكل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews concurrency in Haskell files using a language-specific checklist.",
+  "languages": [
+    "haskell"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.hs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "unsafePerformIO",
+    "partial",
+    "error"
+  ],
+  "checklistAr": [
+    "راجع حالة مشتركة بلا مزامنة في هاسكل",
+    "راجع مهمة تُطلق بلا إلغاء",
+    "راجع قفلاً يُمسك أثناء انتظار خارجي",
+    "راجع ترتيباً غير ثابت للأقفال"
+  ],
+  "checklistEn": [
+    "Review shared state without synchronization in Haskell",
+    "Review a task started with no cancellation",
+    "Review a lock held during an external wait",
+    "Review an unstable lock order"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 56,
+  "core": false
+}

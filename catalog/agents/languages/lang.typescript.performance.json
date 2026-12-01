@@ -1,0 +1,62 @@
+{
+  "id": "lang.typescript.performance",
+  "nameAr": "أداء تايب سكربت",
+  "nameEn": "TypeScript performance",
+  "domain": "performance",
+  "summaryAr": "يفحص أداء في ملفات تايب سكربت عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews performance in TypeScript files using a language-specific checklist.",
+  "languages": [
+    "typescript"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{ts,tsx}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "any",
+    "strict",
+    "satisfies"
+  ],
+  "checklistAr": [
+    "راجع أنواعاً معقدة تُعاد حسابها في واجهة ساخنة",
+    "راجع استنساخ كائنات كبيرة للعرض",
+    "راجع حراسة نوع داخل حلقة ضخمة"
+  ],
+  "checklistEn": [
+    "Review complex types recomputed in a hot view",
+    "Review cloning large objects for display",
+    "Review a type guard inside a huge loop"
+  ],
+  "patterns": [
+    {
+      "id": "lang.typescript.performance",
+      "regex": "JSON\\.parse\\s*\\(\\s*JSON\\.stringify\\s*\\(|\\bSELECT\\s+\\*\\s+FROM\\b",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "عمل متكرر أو قراءة واسعة: تايب سكربت",
+      "titleEn": "Repeated work or an unbounded read: TypeScript",
+      "explanationAr": "تحليل متكرر أو تحديد كل الأعمدة أو حلقات متداخلة على المسار نفسه.",
+      "explanationEn": "Repeated parsing, selecting every column, or nested loops on the same path.",
+      "suggestionAr": "احسب مرة واحدة أو ضيّق القراءة.",
+      "suggestionEn": "Compute once or narrow the read."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 48,
+  "core": false
+}

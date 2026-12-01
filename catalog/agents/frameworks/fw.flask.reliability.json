@@ -1,0 +1,64 @@
+{
+  "id": "fw.flask.reliability",
+  "nameAr": "متانة فلاسك",
+  "nameEn": "Flask reliability",
+  "domain": "reliability",
+  "summaryAr": "قائمة فحص متانة خاصة بـفلاسك، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "reliability checklist for Flask, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "flask"
+  ],
+  "globs": [
+    "**/*.py"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "request",
+    "session",
+    "render"
+  ],
+  "checklistAr": [
+    "راجع الإلغاء والمهلة في نداءات فلاسك",
+    "راجع إعادة المحاولة: متى تتوقف في Flask؟",
+    "راجع تنظيف الموارد عند فشل منتصف العملية",
+    "راجع السلوك عند إعادة تشغيل العملية أو تكرار الطلب"
+  ],
+  "checklistEn": [
+    "Review cancellation and timeouts on Flask calls",
+    "Review retries: when does Flask stop?",
+    "Review resource cleanup when Flask fails midway",
+    "Review behavior when the process restarts or the request is repeated"
+  ],
+  "patterns": [
+    {
+      "id": "fw.flask.reliability",
+      "regex": "teardown_appcontext",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز متانة لـفلاسك: teardown_appcontext",
+      "titleEn": "Flask reliability token: teardown_appcontext",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 54,
+  "core": false
+}

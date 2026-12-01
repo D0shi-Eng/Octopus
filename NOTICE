@@ -1,0 +1,21 @@
+Octopus (أخطبوط)
+Copyright 2026 D0shi-Eng
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It bundles or uses the following third-party components:
+
+- catalog/skills/security-audit/: methodology text and validators copied from the
+  Cloudflare security-audit skill (https://github.com/cloudflare/security-audit-skill).
+  Copyright (c) 2025-2026 Cloudflare, Inc. MIT License. The license text is kept in
+  catalog/skills/security-audit/LICENSE.
+
+Runtime dependencies (installed from npm, not modified):
+- react, react-dom (MIT), @radix-ui/* (MIT), clsx (MIT), tailwind-merge (MIT),
+  class-variance-authority (Apache-2.0), lucide-react (ISC), ignore (MIT)
+- @fontsource/fraunces and @fontsource/ibm-plex-sans-arabic (SIL Open Font License 1.1)
+- Electron (MIT) and the Chromium components distributed with it
+
+Optional external tools invoked as separate processes when installed by the user
+(not bundled): semgrep (LGPL-2.1), gitleaks (MIT), osv-scanner (Apache-2.0),
+npm, Docker, ClamAV / Windows Defender.

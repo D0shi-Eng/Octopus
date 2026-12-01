@@ -1,0 +1,62 @@
+{
+  "id": "lang.python.reliability",
+  "nameAr": "متانة بايثون",
+  "nameEn": "Python reliability",
+  "domain": "reliability",
+  "summaryAr": "يفحص متانة في ملفات بايثون عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews reliability in Python files using a language-specific checklist.",
+  "languages": [
+    "python"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.py"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "pickle",
+    "except",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع مهلة requests الغائبة",
+    "راجع إعادة المحاولة على 4xx",
+    "راجع ملفاً يُفتح بلا with"
+  ],
+  "checklistEn": [
+    "Review a missing requests timeout",
+    "Review retries on 4xx",
+    "Review a file opened without with"
+  ],
+  "patterns": [
+    {
+      "id": "lang.python.reliability",
+      "regex": "verify\\s*=\\s*False|timeout\\s*=\\s*None",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مهلة أو تحقق مُعطَّل: بايثون",
+      "titleEn": "Timeout or verification disabled: Python",
+      "explanationAr": "السطر يلغي مهلة أو تحقق شهادة.",
+      "explanationEn": "The line disables a timeout or certificate verification.",
+      "suggestionAr": "أرجع مهلة محددة وتحققاً مفعلاً.",
+      "suggestionEn": "Restore a finite timeout and verification."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 52,
+  "core": false
+}

@@ -1,0 +1,51 @@
+{
+  "id": "lang.sql.bugs",
+  "nameAr": "أعطال إس كيو إل",
+  "nameEn": "SQL defects",
+  "domain": "bugs",
+  "summaryAr": "يفحص أعطال في ملفات إس كيو إل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews defects in SQL files using a language-specific checklist.",
+  "languages": [
+    "sql"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.sql"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "dynamic",
+    "grant",
+    "transaction"
+  ],
+  "checklistAr": [
+    "راجع NULL في مقارنة مساواة",
+    "راجع تمييز حالة الأحرف في التجميع",
+    "راجع معاملة بلا قفل مناسب",
+    "راجع تحديث بلا WHERE"
+  ],
+  "checklistEn": [
+    "Review NULL in an equality comparison",
+    "Review case-sensitive collation",
+    "Review a transaction without the right lock",
+    "Review an UPDATE without WHERE"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 64,
+  "core": false
+}

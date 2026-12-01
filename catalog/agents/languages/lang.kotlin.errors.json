@@ -1,0 +1,64 @@
+{
+  "id": "lang.kotlin.errors",
+  "nameAr": "أخطاء كوتلن",
+  "nameEn": "Kotlin errors",
+  "domain": "errors",
+  "summaryAr": "يفحص أخطاء في ملفات كوتلن عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews errors in Kotlin files using a language-specific checklist.",
+  "languages": [
+    "kotlin"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.kt"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "!!",
+    "lateinit",
+    "coroutine"
+  ],
+  "checklistAr": [
+    "راجع التقاطاً يبتلع الخطأ في كوتلن",
+    "راجع رسالة خطأ تكشف سراً أو مساراً داخلياً",
+    "راجع فقدان سبب الخطأ عند التغليف",
+    "راجع استمرار التنفيذ بعد فشل حرج"
+  ],
+  "checklistEn": [
+    "Review a handler that swallows the error in Kotlin",
+    "Review an error message that reveals a secret or an internal path",
+    "Review a lost cause when wrapping",
+    "Review continuing after a critical failure"
+  ],
+  "patterns": [
+    {
+      "id": "lang.kotlin.errors",
+      "regex": "catch\\s*(?:\\([^)]*\\))?\\s*\\{\\s*\\}",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "خطأ مبتلع: كوتلن",
+      "titleEn": "Swallowed error: Kotlin",
+      "explanationAr": "الالتقاط فارغ أو يمر بصمت.",
+      "explanationEn": "The handler is empty or continues silently.",
+      "suggestionAr": "أعد رمي الخطأ أو سجّله مع سببه.",
+      "suggestionEn": "Rethrow the error or log it with its cause."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 50,
+  "core": false
+}

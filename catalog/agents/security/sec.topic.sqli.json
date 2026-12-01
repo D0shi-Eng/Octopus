@@ -1,0 +1,61 @@
+{
+  "id": "sec.topic.sqli",
+  "nameAr": "حقن SQL",
+  "nameEn": "SQL injection",
+  "domain": "security",
+  "summaryAr": "مهارة حقن SQL: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. دمج نص في الاستعلام، إجراءات ديناميكية، رسائل خطأ تكشف الجملة، صلاحيات حساب القاعدة.",
+  "summaryEn": "SQL injection skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "sqli"
+  ],
+  "checklistAr": [
+    "دمج نص في الاستعلام",
+    "إجراءات ديناميكية",
+    "رسائل خطأ تكشف الجملة",
+    "صلاحيات حساب القاعدة"
+  ],
+  "checklistEn": [
+    "Look for SQL injection where untrusted data crosses a trust boundary",
+    "Report a file and line for SQL injection only after reading them",
+    "Name the missing SQL injection control instead of a vague warning",
+    "If a fix for SQL injection would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.sqli",
+      "regex": "SELECT[\\s\\S]{0,80}\\+\\s*(?:id|req\\.|request\\.)|execute\\s*\\(\\s*[\"'][^\"']*[\"']\\s*\\+",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع حقن SQL",
+      "titleEn": "SQL injection token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

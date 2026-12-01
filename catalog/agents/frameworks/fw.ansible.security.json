@@ -1,0 +1,64 @@
+{
+  "id": "fw.ansible.security",
+  "nameAr": "أمن أنسيبل",
+  "nameEn": "Ansible security",
+  "domain": "security",
+  "summaryAr": "قائمة فحص أمن خاصة بـأنسيبل، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "security checklist for Ansible, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "ansible"
+  ],
+  "globs": [
+    "**/*.{yml,yaml}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "become",
+    "no_log",
+    "command"
+  ],
+  "checklistAr": [
+    "راجع حدود الثقة في أنسيبل: من يصل إلى هذا المسار؟",
+    "راجع الأسرار والإعدادات الافتراضية الخطرة في Ansible",
+    "راجع التحقق من الإدخال قبل أن يبلغ المخزن أو القالب",
+    "راجع الصلاحيات الزائدة في الأدوار أو الترويسات"
+  ],
+  "checklistEn": [
+    "Review the trust boundary in Ansible: who can reach this path?",
+    "Review secrets and dangerous defaults in Ansible",
+    "Review input checks before Ansible stores or renders data",
+    "Review excess privileges in Ansible roles or headers"
+  ],
+  "patterns": [
+    {
+      "id": "fw.ansible.security",
+      "regex": "become: true",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أمن لـأنسيبل: become: true",
+      "titleEn": "Ansible security token: become: true",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 68,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "lang.cpp.bugs",
+  "nameAr": "أعطال سي بلس بلس",
+  "nameEn": "C++ defects",
+  "domain": "bugs",
+  "summaryAr": "يفحص أعطال في ملفات سي بلس بلس عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews defects in C++ files using a language-specific checklist.",
+  "languages": [
+    "cpp"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{cpp,cc,hpp}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "new",
+    "string_view",
+    "mutex"
+  ],
+  "checklistAr": [
+    "راجع القيم الفارغة قبل الاستخدام في سي بلس بلس",
+    "راجع أخطاء الحدود في الحلقات",
+    "راجع الموارد التي لا تُغلق عند الاستثناء",
+    "راجع المقارنات التي تخلط النوع"
+  ],
+  "checklistEn": [
+    "Review empty values before use in C++",
+    "Review bounds errors in loops",
+    "Review resources that stay open on an exception",
+    "Review comparisons that mix types"
+  ],
+  "patterns": [
+    {
+      "id": "lang.cpp.bugs",
+      "regex": "\\bif\\s*\\(\\s*\\w+\\s*=\\s*[^=]",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مسار خطأ أو مقارنة هشة: سي بلس بلس",
+      "titleEn": "Empty error path or loose comparison: C++",
+      "explanationAr": "التقاط فارغ أو مقارنة فضفاضة يخفيان العطل.",
+      "explanationEn": "An empty catch or a loose comparison hides the failure.",
+      "suggestionAr": "سجّل الخطأ أو ضيّق المقارنة.",
+      "suggestionEn": "Log the error or tighten the comparison."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 64,
+  "core": false
+}

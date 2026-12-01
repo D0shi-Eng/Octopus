@@ -1,0 +1,54 @@
+{
+  "tools": [
+    "list_files",
+    "read_file",
+    "npm_audit",
+    "report_finding"
+  ],
+  "frameworks": [],
+  "keywords": [
+    "dependencies",
+    "latest",
+    "*"
+  ],
+  "fixPrinciplesAr": [
+    "أبقِ الفرق صغيراً",
+    "لا تُصلح ما لم يُشاهد في الملف",
+    "إن لم يكن الإصلاح آمناً فاكتفِ بالاقتراح"
+  ],
+  "fixPrinciplesEn": [
+    "Keep the diff small",
+    "Do not fix what was not seen in the file",
+    "If a fix is unsafe, suggest only"
+  ],
+  "core": true,
+  "id": "deps.manifest",
+  "nameAr": "تبعيات البيان",
+  "nameEn": "Manifest dependencies",
+  "domain": "dependencies",
+  "summaryAr": "يراجع تثبيت الإصدارات في package.json ويستدعي npm audit إن وُجد.",
+  "summaryEn": "Reviews version pinning in package.json and calls npm audit when available.",
+  "languages": [
+    "javascript",
+    "typescript"
+  ],
+  "globs": [
+    "**/package.json"
+  ],
+  "checklistAr": [
+    "إصدار * أو latest",
+    "غياب ملف القفل",
+    "نطاقات واسعة على حزم التنفيذ",
+    "سكربتات postinstall غير المفهومة"
+  ],
+  "checklistEn": [
+    "* or latest versions",
+    "Missing lockfile",
+    "Wide ranges on runtime packages",
+    "Unclear postinstall scripts"
+  ],
+  "priority": 80,
+  "projectRules": [
+    "wildcard-deps"
+  ]
+}

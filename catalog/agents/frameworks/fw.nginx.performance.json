@@ -1,0 +1,64 @@
+{
+  "id": "fw.nginx.performance",
+  "nameAr": "أداء إنجن إكس",
+  "nameEn": "nginx performance",
+  "domain": "performance",
+  "summaryAr": "قائمة فحص أداء خاصة بـإنجن إكس، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "performance checklist for nginx, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "nginx"
+  ],
+  "globs": [
+    "**/nginx.conf"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "alias",
+    "proxy",
+    "ssl"
+  ],
+  "checklistAr": [
+    "راجع العمل المتكرر لكل طلب في إنجن إكس",
+    "راجع الاستعلامات أو التصيير بلا حد في nginx",
+    "راجع الحمولة المنقولة كاملة بلا حاجة",
+    "راجع قفلاً أو حالة عامة على المسار الساخن"
+  ],
+  "checklistEn": [
+    "Review work repeated on every nginx request",
+    "Review unbounded queries or rendering in nginx",
+    "Review full payloads copied when a slice would do",
+    "Review a lock or global state on the nginx hot path"
+  ],
+  "patterns": [
+    {
+      "id": "fw.nginx.performance",
+      "regex": "gzip ",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أداء لـإنجن إكس: gzip ",
+      "titleEn": "nginx performance token: gzip ",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 46,
+  "core": false
+}

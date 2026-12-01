@@ -1,0 +1,62 @@
+{
+  "id": "sec.topic.command-injection",
+  "nameAr": "حقن الأوامر",
+  "nameEn": "Command injection",
+  "domain": "security",
+  "summaryAr": "مهارة حقن الأوامر: تُختار ضمن سقف الوكلاء ولا تعمل وحدها كضمان. صدفة مع إدخال، فصل غير موثوق، وسائط بلا تهريب، مسار قابل من PATH.",
+  "summaryEn": "Command injection skill. It is selected within the agent cap and is not a guarantee by itself.",
+  "languages": [],
+  "frameworks": [],
+  "globs": [
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "command",
+    "injection"
+  ],
+  "checklistAr": [
+    "صدفة مع إدخال",
+    "فصل غير موثوق",
+    "وسائط بلا تهريب",
+    "مسار قابل من PATH"
+  ],
+  "checklistEn": [
+    "Look for Command injection where untrusted data crosses a trust boundary",
+    "Report a file and line for Command injection only after reading them",
+    "Name the missing Command injection control instead of a vague warning",
+    "If a fix for Command injection would change behavior, leave it as a suggestion"
+  ],
+  "patterns": [
+    {
+      "id": "sec.topic.command-injection",
+      "regex": "child_process|exec\\s*\\(\\s*[^)]*\\+|shell\\s*=\\s*True|os\\.system\\s*\\(",
+      "flags": "i",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "تطابق موضوع حقن الأوامر",
+      "titleEn": "Command injection token matched",
+      "explanationAr": "الفاحص المحلي وجد الرمز المرتبط بهذا الموضوع. التطابق ليس إثبات استغلال.",
+      "explanationEn": "The local inspector matched a token tied to this topic. A match is not an exploit proof.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز على حد ثقة.",
+      "suggestionEn": "Read the line and decide whether the token sits on a trust boundary."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُضعف الضابط لإخفاء التنبيه",
+    "أبقِ الإصلاح في نقطة الثقة",
+    "إن لزم تغيير عقد فاعرضه ولا تطبّقه صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not weaken a control to hide a warning",
+    "Keep the fix at the trust boundary",
+    "If the contract must change, show it and do not apply it silently"
+  ],
+  "priority": 34,
+  "core": false
+}

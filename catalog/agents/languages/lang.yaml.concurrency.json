@@ -1,0 +1,51 @@
+{
+  "id": "lang.yaml.concurrency",
+  "nameAr": "تزامن يامل",
+  "nameEn": "YAML concurrency",
+  "domain": "concurrency",
+  "summaryAr": "يفحص تزامن في ملفات يامل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews concurrency in YAML files using a language-specific checklist.",
+  "languages": [
+    "yaml"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{yml,yaml}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "anchor",
+    "secret",
+    "tag"
+  ],
+  "checklistAr": [
+    "راجع حالة مشتركة بلا مزامنة في يامل",
+    "راجع مهمة تُطلق بلا إلغاء",
+    "راجع قفلاً يُمسك أثناء انتظار خارجي",
+    "راجع ترتيباً غير ثابت للأقفال"
+  ],
+  "checklistEn": [
+    "Review shared state without synchronization in YAML",
+    "Review a task started with no cancellation",
+    "Review a lock held during an external wait",
+    "Review an unstable lock order"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 56,
+  "core": false
+}

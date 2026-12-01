@@ -1,0 +1,62 @@
+{
+  "id": "lang.go.performance",
+  "nameAr": "أداء غو",
+  "nameEn": "Go performance",
+  "domain": "performance",
+  "summaryAr": "يفحص أداء في ملفات غو عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews performance in Go files using a language-specific checklist.",
+  "languages": [
+    "go"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.go"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "context",
+    "goroutine",
+    "defer"
+  ],
+  "checklistAr": [
+    "راجع تخصيص شريحة في حلقة ساخنة",
+    "راجع قفل mutex على المسار كله",
+    "راجع JSON marshal المتكرر"
+  ],
+  "checklistEn": [
+    "Review a slice allocated in a hot loop",
+    "Review a mutex held across the whole path",
+    "Review repeated JSON marshal"
+  ],
+  "patterns": [
+    {
+      "id": "lang.go.performance",
+      "regex": "\\bSELECT\\s+\\*\\s+FROM\\b",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "عمل متكرر أو قراءة واسعة: غو",
+      "titleEn": "Repeated work or an unbounded read: Go",
+      "explanationAr": "تحليل متكرر أو تحديد كل الأعمدة أو حلقات متداخلة على المسار نفسه.",
+      "explanationEn": "Repeated parsing, selecting every column, or nested loops on the same path.",
+      "suggestionAr": "احسب مرة واحدة أو ضيّق القراءة.",
+      "suggestionEn": "Compute once or narrow the read."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 48,
+  "core": false
+}

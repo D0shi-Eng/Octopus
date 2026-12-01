@@ -1,0 +1,51 @@
+{
+  "id": "lang.lua.performance",
+  "nameAr": "أداء لوا",
+  "nameEn": "Lua performance",
+  "domain": "performance",
+  "summaryAr": "يفحص أداء في ملفات لوا عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews performance in Lua files using a language-specific checklist.",
+  "languages": [
+    "lua"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.lua"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "load",
+    "rawset",
+    "global"
+  ],
+  "checklistAr": [
+    "راجع عملاً متكرراً داخل حلقة في لوا",
+    "راجع قراءة كاملة حيث يكفي جزء",
+    "راجع قفلاً أو انتظاراً على المسار الساخن",
+    "راجع إعادة حساب لا تتغير مدخلاته"
+  ],
+  "checklistEn": [
+    "Review repeated work inside a Lua loop",
+    "Review a full read where a slice is enough",
+    "Review a lock or wait on the hot path",
+    "Review a recomputation whose inputs do not change"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 48,
+  "core": false
+}

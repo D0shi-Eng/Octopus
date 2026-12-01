@@ -1,0 +1,49 @@
+{
+  "id": "lang.rust.reliability",
+  "nameAr": "متانة رست",
+  "nameEn": "Rust reliability",
+  "domain": "reliability",
+  "summaryAr": "يفحص متانة في ملفات رست عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews reliability in Rust files using a language-specific checklist.",
+  "languages": [
+    "rust"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.rs"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "unsafe",
+    "unwrap",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع مهلة عميل HTTP الغائبة",
+    "راجع ? الذي يبتلع السياق",
+    "راجع ملفاً بلا حد حجم"
+  ],
+  "checklistEn": [
+    "Review an HTTP client with no timeout",
+    "Review ? that drops context",
+    "Review a file with no size limit"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 52,
+  "core": false
+}

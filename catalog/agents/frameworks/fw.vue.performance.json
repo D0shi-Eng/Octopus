@@ -1,0 +1,64 @@
+{
+  "id": "fw.vue.performance",
+  "nameAr": "أداء فيو",
+  "nameEn": "Vue performance",
+  "domain": "performance",
+  "summaryAr": "قائمة فحص أداء خاصة بـفيو، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "performance checklist for Vue, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "vue"
+  ],
+  "globs": [
+    "**/*.{vue,js,ts}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "v-html",
+    "watch",
+    "key"
+  ],
+  "checklistAr": [
+    "راجع العمل المتكرر لكل طلب في فيو",
+    "راجع الاستعلامات أو التصيير بلا حد في Vue",
+    "راجع الحمولة المنقولة كاملة بلا حاجة",
+    "راجع قفلاً أو حالة عامة على المسار الساخن"
+  ],
+  "checklistEn": [
+    "Review work repeated on every Vue request",
+    "Review unbounded queries or rendering in Vue",
+    "Review full payloads copied when a slice would do",
+    "Review a lock or global state on the Vue hot path"
+  ],
+  "patterns": [
+    {
+      "id": "fw.vue.performance",
+      "regex": "v-once",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز أداء لـفيو: v-once",
+      "titleEn": "Vue performance token: v-once",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 46,
+  "core": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "lang.python.performance",
+  "nameAr": "أداء بايثون",
+  "nameEn": "Python performance",
+  "domain": "performance",
+  "summaryAr": "يفحص أداء في ملفات بايثون عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews performance in Python files using a language-specific checklist.",
+  "languages": [
+    "python"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.py"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "pickle",
+    "except",
+    "async"
+  ],
+  "checklistAr": [
+    "راجع حلقة بايثون مكان عملية دفعية",
+    "راجع قراءة ملف كاملاً بلا حاجة",
+    "راجع pandas.apply على صفوف",
+    "راجع استعلام N+1 في الحلقة"
+  ],
+  "checklistEn": [
+    "Review a Python loop where a batch operation fits",
+    "Review reading a whole file with no need",
+    "Review pandas.apply over rows",
+    "Review an N+1 query inside a loop"
+  ],
+  "patterns": [
+    {
+      "id": "lang.python.performance",
+      "regex": "\\bSELECT\\s+\\*\\s+FROM\\b|\\.objects\\.all\\(\\)",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "عمل متكرر أو قراءة واسعة: بايثون",
+      "titleEn": "Repeated work or an unbounded read: Python",
+      "explanationAr": "تحليل متكرر أو تحديد كل الأعمدة أو حلقات متداخلة على المسار نفسه.",
+      "explanationEn": "Repeated parsing, selecting every column, or nested loops on the same path.",
+      "suggestionAr": "احسب مرة واحدة أو ضيّق القراءة.",
+      "suggestionEn": "Compute once or narrow the read."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 48,
+  "core": false
+}

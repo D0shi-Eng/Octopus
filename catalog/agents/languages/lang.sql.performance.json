@@ -1,0 +1,51 @@
+{
+  "id": "lang.sql.performance",
+  "nameAr": "أداء إس كيو إل",
+  "nameEn": "SQL performance",
+  "domain": "performance",
+  "summaryAr": "يفحص أداء في ملفات إس كيو إل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews performance in SQL files using a language-specific checklist.",
+  "languages": [
+    "sql"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.sql"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "dynamic",
+    "grant",
+    "transaction"
+  ],
+  "checklistAr": [
+    "راجع فهرساً مفقوداً على مرشح شائع",
+    "راجع SELECT *",
+    "راجع دالة على عمود مفهرس تمنع الفهرس",
+    "راجع ارتباطاً متشابكاً بلا حاجة"
+  ],
+  "checklistEn": [
+    "Review a missing index on a common filter",
+    "Review SELECT *",
+    "Review a function on an indexed column that blocks the index",
+    "Review a join that is not needed"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 48,
+  "core": false
+}

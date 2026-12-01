@@ -1,0 +1,64 @@
+{
+  "id": "fw.rails.reliability",
+  "nameAr": "متانة ريلز",
+  "nameEn": "Rails reliability",
+  "domain": "reliability",
+  "summaryAr": "قائمة فحص متانة خاصة بـريلز، تُختار فقط عند ظهور الإطار.",
+  "summaryEn": "reliability checklist for Rails, selected only when the framework is detected.",
+  "languages": [],
+  "frameworks": [
+    "rails"
+  ],
+  "globs": [
+    "**/*.rb"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "strong_params",
+    "csrf",
+    "find"
+  ],
+  "checklistAr": [
+    "راجع الإلغاء والمهلة في نداءات ريلز",
+    "راجع إعادة المحاولة: متى تتوقف في Rails؟",
+    "راجع تنظيف الموارد عند فشل منتصف العملية",
+    "راجع السلوك عند إعادة تشغيل العملية أو تكرار الطلب"
+  ],
+  "checklistEn": [
+    "Review cancellation and timeouts on Rails calls",
+    "Review retries: when does Rails stop?",
+    "Review resource cleanup when Rails fails midway",
+    "Review behavior when the process restarts or the request is repeated"
+  ],
+  "patterns": [
+    {
+      "id": "fw.rails.reliability",
+      "regex": "rescue_from",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "رمز متانة لـريلز: rescue_from",
+      "titleEn": "Rails reliability token: rescue_from",
+      "explanationAr": "وُجد الرمز الخاص بهذا الاهتمام في ملف الإطار. هذا تطابق نصي لا حكم استغلال.",
+      "explanationEn": "The concern-specific token appeared in a framework file. This is a text match, not an exploit verdict.",
+      "suggestionAr": "اقرأ السطر وقرر إن كان الرمز مقصوداً.",
+      "suggestionEn": "Read the line and decide whether the token is intentional."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "لا تُعد هيكلة الإطار لإصلاح ملاحظة واحدة",
+    "أبقِ العقد الظاهر للمستخدم",
+    "إن لزم ترقية إصدار فاذكرها ولا تنفذها صامتاً"
+  ],
+  "fixPrinciplesEn": [
+    "Do not restructure the framework for one note",
+    "Keep the user-visible contract",
+    "If an upgrade is required, say so and do not apply it silently"
+  ],
+  "priority": 54,
+  "core": false
+}

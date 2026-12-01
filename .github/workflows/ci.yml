@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit, integration, security and performance tests
+        run: npm test
+      - name: Install and validate semgrep rules
+        run: |
+          pip install semgrep
+          semgrep --validate --config catalog/semgrep/offline.yml --metrics=off
+      - name: Precision benchmark (acceptance thresholds)
+        run: npm run bench
+      - name: Precision benchmark with semgrep as a third engine
+        env:
+          BENCH_EXTERNAL: '1'
+          BENCH_LABEL: ci-with-semgrep
+        run: npx vitest run --config vitest.bench.config.ts bench/precision.bench.ts
+      - name: Build
+        run: npm run build
+      - name: Runtime dependency audit
+        run: npm audit --omit=dev --audit-level=high

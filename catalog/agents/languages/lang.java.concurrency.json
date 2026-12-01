@@ -1,0 +1,64 @@
+{
+  "id": "lang.java.concurrency",
+  "nameAr": "تزامن جافا",
+  "nameEn": "Java concurrency",
+  "domain": "concurrency",
+  "summaryAr": "يفحص تزامن في ملفات جافا عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews concurrency in Java files using a language-specific checklist.",
+  "languages": [
+    "java"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.java"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "ObjectInputStream",
+    "Statement",
+    "null"
+  ],
+  "checklistAr": [
+    "راجع حالة مشتركة بلا مزامنة في جافا",
+    "راجع مهمة تُطلق بلا إلغاء",
+    "راجع قفلاً يُمسك أثناء انتظار خارجي",
+    "راجع ترتيباً غير ثابت للأقفال"
+  ],
+  "checklistEn": [
+    "Review shared state without synchronization in Java",
+    "Review a task started with no cancellation",
+    "Review a lock held during an external wait",
+    "Review an unstable lock order"
+  ],
+  "patterns": [
+    {
+      "id": "lang.java.concurrency",
+      "regex": "new\\s+Thread\\s*\\(",
+      "severity": "info",
+      "confidence": "low",
+      "titleAr": "مهمة بلا حد إلغاء ظاهر: جافا",
+      "titleEn": "Task without a visible cancellation limit: Java",
+      "explanationAr": "انطلاق مهمة متكررة أو متزامنة بلا أثر إلغاء في السطر نفسه.",
+      "explanationEn": "A repeated or concurrent task starts without a cancellation mark on the same line.",
+      "suggestionAr": "اربط المهمة بإلغاء أو مهلة.",
+      "suggestionEn": "Tie the task to cancellation or a timeout."
+    }
+  ],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 56,
+  "core": false
+}

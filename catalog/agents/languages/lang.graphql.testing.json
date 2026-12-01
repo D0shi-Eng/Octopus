@@ -1,0 +1,51 @@
+{
+  "id": "lang.graphql.testing",
+  "nameAr": "اختبار غراف كيو إل",
+  "nameEn": "GraphQL testing",
+  "domain": "testing",
+  "summaryAr": "يفحص اختبار في ملفات غراف كيو إل عبر قائمة مرتبطة بأدوات اللغة لا بوصف عام.",
+  "summaryEn": "Reviews testing in GraphQL files using a language-specific checklist.",
+  "languages": [
+    "graphql"
+  ],
+  "frameworks": [],
+  "globs": [
+    "**/*.{graphql,gql}"
+  ],
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "report_finding"
+  ],
+  "keywords": [
+    "depth",
+    "auth",
+    "n+1"
+  ],
+  "checklistAr": [
+    "راجع سلوك الفشل لا النجاح فقط في غراف كيو إل",
+    "راجع اختباراً يتصل بشبكة حقيقية",
+    "راجع حالة مشتركة بين الاختبارات",
+    "راجع تأكيداً غائباً يمر صامتاً"
+  ],
+  "checklistEn": [
+    "Review failure behavior, not only success, in GraphQL",
+    "Review a test that calls a real network",
+    "Review state shared between tests",
+    "Review a missing assertion that passes silently"
+  ],
+  "patterns": [],
+  "fixPrinciplesAr": [
+    "أصلح السطر المصاب فقط",
+    "لا تُعد تنسيق الملف",
+    "إن تغيّر السلوك فاتركه اقتراحاً"
+  ],
+  "fixPrinciplesEn": [
+    "Change only the affected line",
+    "Do not reformat the file",
+    "If behavior changes, leave a suggestion"
+  ],
+  "priority": 44,
+  "core": false
+}
