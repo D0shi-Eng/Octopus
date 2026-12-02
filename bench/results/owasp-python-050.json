@@ -1,0 +1,286 @@
+{
+  "label": "owasp-python-050",
+  "cases": 1230,
+  "scanMillis": 12917,
+  "findings": 1828,
+  "claims": {
+    "perCategory": {
+      "pathtraver": {
+        "tp": 26,
+        "fn": 39,
+        "fp": 27,
+        "tn": 76,
+        "tpr": 0.4,
+        "fpr": 0.262,
+        "youden": 0.138
+      },
+      "sqli": {
+        "tp": 5,
+        "fn": 0,
+        "fp": 11,
+        "tn": 0,
+        "tpr": 1,
+        "fpr": 1,
+        "youden": 0
+      },
+      "xpathi": {
+        "tp": 0,
+        "fn": 51,
+        "fp": 0,
+        "tn": 135,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "xxe": {
+        "tp": 0,
+        "fn": 8,
+        "fp": 0,
+        "tn": 20,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "weakrand": {
+        "tp": 0,
+        "fn": 99,
+        "fp": 0,
+        "tn": 227,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "hash": {
+        "tp": 0,
+        "fn": 71,
+        "fp": 0,
+        "tn": 80,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "securecookie": {
+        "tp": 0,
+        "fn": 24,
+        "fp": 0,
+        "tn": 15,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "redirect": {
+        "tp": 0,
+        "fn": 13,
+        "fp": 0,
+        "tn": 21,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "trustbound": {
+        "tp": 0,
+        "fn": 18,
+        "fp": 0,
+        "tn": 19,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "codeinj": {
+        "tp": 20,
+        "fn": 0,
+        "fp": 33,
+        "tn": 0,
+        "tpr": 1,
+        "fpr": 1,
+        "youden": 0
+      },
+      "ldapi": {
+        "tp": 0,
+        "fn": 16,
+        "fp": 0,
+        "tn": 13,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "deserialization": {
+        "tp": 18,
+        "fn": 0,
+        "fp": 12,
+        "tn": 24,
+        "tpr": 1,
+        "fpr": 0.333,
+        "youden": 0.667
+      },
+      "xss": {
+        "tp": 0,
+        "fn": 31,
+        "fp": 4,
+        "tn": 54,
+        "tpr": 0,
+        "fpr": 0.069,
+        "youden": -0.069
+      },
+      "cmdi": {
+        "tp": 7,
+        "fn": 6,
+        "fp": 7,
+        "tn": 0,
+        "tpr": 0.538,
+        "fpr": 1,
+        "youden": -0.462
+      }
+    },
+    "coveredClasses": {
+      "tpr": 0.656,
+      "fpr": 0.611,
+      "youden": 0.046
+    },
+    "allCategories": {
+      "tpr": 0.281,
+      "fpr": 0.262,
+      "youden": 0.02
+    }
+  },
+  "confirmed": {
+    "perCategory": {
+      "pathtraver": {
+        "tp": 0,
+        "fn": 65,
+        "fp": 0,
+        "tn": 103,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "sqli": {
+        "tp": 0,
+        "fn": 5,
+        "fp": 0,
+        "tn": 11,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "xpathi": {
+        "tp": 0,
+        "fn": 51,
+        "fp": 0,
+        "tn": 135,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "xxe": {
+        "tp": 0,
+        "fn": 8,
+        "fp": 0,
+        "tn": 20,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "weakrand": {
+        "tp": 0,
+        "fn": 99,
+        "fp": 0,
+        "tn": 227,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "hash": {
+        "tp": 0,
+        "fn": 71,
+        "fp": 0,
+        "tn": 80,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "securecookie": {
+        "tp": 0,
+        "fn": 24,
+        "fp": 0,
+        "tn": 15,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "redirect": {
+        "tp": 0,
+        "fn": 13,
+        "fp": 0,
+        "tn": 21,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "trustbound": {
+        "tp": 0,
+        "fn": 18,
+        "fp": 0,
+        "tn": 19,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "codeinj": {
+        "tp": 9,
+        "fn": 11,
+        "fp": 15,
+        "tn": 18,
+        "tpr": 0.45,
+        "fpr": 0.455,
+        "youden": -0.005
+      },
+      "ldapi": {
+        "tp": 0,
+        "fn": 16,
+        "fp": 0,
+        "tn": 13,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "deserialization": {
+        "tp": 11,
+        "fn": 7,
+        "fp": 3,
+        "tn": 33,
+        "tpr": 0.611,
+        "fpr": 0.083,
+        "youden": 0.528
+      },
+      "xss": {
+        "tp": 0,
+        "fn": 31,
+        "fp": 0,
+        "tn": 58,
+        "tpr": 0,
+        "fpr": 0,
+        "youden": 0
+      },
+      "cmdi": {
+        "tp": 4,
+        "fn": 9,
+        "fp": 0,
+        "tn": 7,
+        "tpr": 0.308,
+        "fpr": 0,
+        "youden": 0.308
+      }
+    },
+    "coveredClasses": {
+      "tpr": 0.228,
+      "fpr": 0.09,
+      "youden": 0.138
+    },
+    "allCategories": {
+      "tpr": 0.098,
+      "fpr": 0.038,
+      "youden": 0.059
+    }
+  }
+}

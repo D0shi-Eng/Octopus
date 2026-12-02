@@ -1,0 +1,39 @@
+{
+  "label": "blind4-octo-base",
+  "catalogSize": 524,
+  "scanMillis": 24061,
+  "metrics": {
+    "all": {
+      "tp": 20,
+      "fp": 56,
+      "fn": 10,
+      "total": 76,
+      "precision": 0.263,
+      "recall": 0.667
+    },
+    "serious": {
+      "tp": 20,
+      "fp": 28,
+      "fn": 10,
+      "total": 48,
+      "precision": 0.417,
+      "recall": 0.667
+    },
+    "claims": {
+      "tp": 20,
+      "fp": 18,
+      "fn": 10,
+      "total": 38,
+      "precision": 0.526,
+      "recall": 0.667
+    },
+    "confirmed": {
+      "tp": 6,
+      "fp": 2,
+      "fn": 24,
+      "total": 8,
+      "precision": 0.75,
+      "recall": 0.2
+    }
+  }
+}
