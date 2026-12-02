@@ -42,6 +42,13 @@ export function reportToMarkdown(report: ScanReport, verify?: VerifyResult | nul
     if (finding.file) lines.push(`- ${ar ? 'الموضع' : 'Location'}: \`${finding.file}${finding.line ? `:${finding.line}` : ''}\``)
     lines.push(`- ${ar ? 'الشرح' : 'Explanation'}: ${shown.explanation}`, `- ${ar ? 'الاقتراح' : 'Suggestion'}: ${shown.suggestion}`)
     if (finding.snippet) lines.push(`- ${ar ? 'مقتطف' : 'Snippet'}: \`${finding.snippet}\``)
+    // الحكم والبوابات في التصدير حتى يميّز القارئ المؤكد من المرشّح (V07).
+    const check = finding.verification
+    if (check) {
+      const g = check.gates
+      lines.push(`- ${ar ? 'الحكم' : 'Verdict'}: \`${check.verdict}\` · ${ar ? 'البوابات' : 'Gates'}: source=${g.source.status}, flow=${g.flow.status}, corroboration=${g.corroboration.status}, execution=${g.execution.status}`)
+      for (const step of check.flow ?? []) lines.push(`  - ${step.kind} \`${step.file ?? finding.file ?? ''}:${step.line}\` ${step.name}`)
+    }
     lines.push('')
   }
   if (verify) {

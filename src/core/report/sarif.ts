@@ -46,7 +46,7 @@ export function reportToSarif(report: ScanReport, version: string): string {
               threadFlows: [{
                 locations: flow.map((step) => ({
                   location: {
-                    physicalLocation: { artifactLocation: { uri: finding.file, uriBaseId: '%SRCROOT%' }, region: { startLine: step.line } },
+                    physicalLocation: { artifactLocation: { uri: step.file ?? finding.file, uriBaseId: '%SRCROOT%' }, region: { startLine: step.line } },
                     message: { text: `${step.kind}: ${step.name}` }
                   }
                 }))

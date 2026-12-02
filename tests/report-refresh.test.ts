@@ -99,3 +99,20 @@ describe('تحديث التقرير بعد الرقعة', () => {
     expect(body).not.toContain('صورة حاوية')
   })
 })
+
+describe('V07: exports keep verification evidence', () => {
+  it('shows verdict, gates and the cross-file flow step file', () => {
+    const item = finding('sem.sql.concat', 'fp1', 'SQL injection')
+    item.file = 'src/db.js'
+    item.verification = {
+      verdict: 'confirmed', cls: 'sqli', engines: ['semantic', 'semgrep'], reason: 'r',
+      gates: { source: { status: 'pass', detail: '' }, flow: { status: 'pass', detail: '' }, corroboration: { status: 'pass', detail: '' }, execution: { status: 'pass', detail: '' } },
+      flow: [{ kind: 'source', name: 'req.query.id', line: 4, file: 'src/routes.js' }, { kind: 'sink', name: 'query', line: 9 }]
+    } as unknown as NonNullable<Finding['verification']>
+    const body = reportToMarkdown(report([item]), null, 'en')
+    expect(body).toContain('Verdict: `confirmed`')
+    expect(body).toContain('execution=pass')
+    expect(body).toContain('`src/routes.js:4`')
+    expect(body).toContain('`src/db.js:9`')
+  })
+})

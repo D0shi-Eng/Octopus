@@ -95,6 +95,9 @@ export async function runSecurityAudit(options: {
       ? coveredUnit(canonical, refs, finding.file, fingerprint, check.engines)
       : blockedUnit(canonical, refs, finding.file, fingerprint, prior, check.engines, check.reason))
   }
+  const gate4 = options.findings.map((finding) => finding.verification?.gates.execution.status)
+  const executed = gate4.filter((status) => status === 'pass' || status === 'fail').length
+  const reproduced = gate4.filter((status) => status === 'pass').length
   const seenFingerprints = new Set<string>()
   const uniqueRecords = records.filter((record) => {
     const fingerprint = String((record as { fingerprint?: string }).fingerprint ?? '')
@@ -119,7 +122,7 @@ export async function runSecurityAudit(options: {
       profile: 'quick',
       scope_paths: options.files.filter((file) => file.zone === 'project').slice(0, 40).map((file) => file.path),
       budget: null,
-      execution_policy: 'static-analysis-only',
+      execution_policy: executed > 0 ? 'static-analysis-with-sandboxed-poc' : 'static-analysis-only',
       selected_companion_files: companions,
       prior_run_paths: priorLedger ? [AUDIT_DIR] : [],
       shared_file_owners: { ledger: CHECKER, findings: CHECKER },
@@ -128,7 +131,10 @@ export async function runSecurityAudit(options: {
       // المحركات التي عملت فعلاً في هذه الجولة، لا أسماء أدوار.
       engines_run: [...enginesUsed].sort(),
       record_checker: CHECKER,
-      note: 'Static analysis only. No exploit payload was executed. Gate 4 (execution) was not run.'
+      // الملاحظة تتبع ما جرى فعلاً في البوابة 4، لا نصاً ثابتاً (V07).
+      note: executed > 0
+        ? `Static analysis plus ${executed} sandboxed proof test(s) in Docker without network; ${reproduced} reproduced.`
+        : 'Static analysis only. No exploit payload was executed. Gate 4 (execution) was not run.'
     } }, options.stateDir, options.skillDir)
     await dispatchAuditTool('write_audit', { file: 'findings.json', value: uniqueRecords }, options.stateDir, options.skillDir)
     await dispatchAuditTool('write_audit', { file: 'coverage-ledger.json', value: uniqueUnits }, options.stateDir, options.skillDir)
@@ -145,10 +151,10 @@ export async function runSecurityAudit(options: {
   }
   const counts = countVerdicts(uniqueRecords)
   const summaryAr = validatorsPassed
-    ? `تدقيق security-audit: ${counts.confirmed} مؤكد بشاهدين مستقلين، ${counts.needs_validation} بانتظار تحقق، ${counts.rejected} مرفوض، و${hardening} ملاحظة تحصين. لم يُنفَّذ أي استغلال.`
+    ? `تدقيق security-audit: ${counts.confirmed} مؤكد بشاهدين مستقلين، ${counts.needs_validation} بانتظار تحقق، ${counts.rejected} مرفوض، و${hardening} ملاحظة تحصين. ${executed > 0 ? `نُفّذ ${executed} اختبار إثبات معزول، تكرر منها ${reproduced}.` : 'لم يُنفَّذ أي استغلال.'}`
     : `تدقيق security-audit ناقص: المدقق رفض السجلات (${findingErrors.length} نتائج، ${ledgerErrors.length} تغطية). لم يُدّعَ الاكتمال. ${[...findingErrors, ...ledgerErrors].slice(0, 3).join(' | ')}`
   const summaryEn = validatorsPassed
-    ? `security-audit: ${counts.confirmed} confirmed by two independent engines, ${counts.needs_validation} need validation, ${counts.rejected} rejected, and ${hardening} hardening notes. No exploit was executed.`
+    ? `security-audit: ${counts.confirmed} confirmed by two independent engines, ${counts.needs_validation} need validation, ${counts.rejected} rejected, and ${hardening} hardening notes. ${executed > 0 ? `${executed} sandboxed proof test(s) ran; ${reproduced} reproduced.` : 'No exploit was executed.'}`
     : `security-audit is incomplete: validators rejected the records (${findingErrors.length} findings, ${ledgerErrors.length} coverage). Completeness was not claimed. ${[...findingErrors, ...ledgerErrors].slice(0, 3).join(' | ')}`
   return { summaryAr, summaryEn, confirmed: counts.confirmed, needsValidation: counts.needs_validation, rejected: counts.rejected, hardening, validatorsPassed }
 }
@@ -157,7 +163,7 @@ function traceOf(finding: Finding): Array<Record<string, unknown>> {
   const flow = finding.verification?.flow
   if (flow?.length) {
     // المخطط يسمي المصدر entrypoint.
-    return flow.map((step) => ({ kind: step.kind === 'source' ? 'entrypoint' : step.kind, file: finding.file, line: step.line, scope: 'source', description: `${step.kind}: ${step.name}` }))
+    return flow.map((step) => ({ kind: step.kind === 'source' ? 'entrypoint' : step.kind, file: step.file ?? finding.file, line: step.line, scope: 'source', description: `${step.kind}: ${step.name}` }))
   }
   return [{ kind: 'sink', file: finding.file, line: finding.line ?? 1, scope: 'source', description: 'Construct located in source by static analysis.' }]
 }

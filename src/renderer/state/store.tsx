@@ -163,13 +163,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setError(null)
       setView('scan')
       const off = window.octopus.onScanEvent((event) => setEvents((current) => [...current.slice(-80), event]))
+      // نتيجة فحص لمشروع أُغلق أثناء التشغيل لا تكتب فوق المشروع المفتوح الآن (A03).
+      const generation = openGen.current
       try {
         const next = await window.octopus.scan(project)
+        if (openGen.current !== generation) return
         setReport(next)
         setBaseline(next)
         setView('report')
       } catch (caught) {
-        setError(caught instanceof Error ? caught.message : 'تعذّر الفحص')
+        if (openGen.current === generation) setError(caught instanceof Error ? caught.message : 'تعذّر الفحص')
       } finally {
         off()
         scanLock.current = false
@@ -271,11 +274,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         title: finding.title,
         safePatch: Boolean(finding.safePatch)
       }))
+      const generation = openGen.current
       try {
         const answer = await window.octopus.askChat(next.map(({ role, content: body }) => ({ role, content: body })), refs, chatFocus, chatModel || settings.roles.analyze.model, chatEffort, project)
+        if (openGen.current !== generation) return
         setChatTurns([...next, { role: 'assistant', content: answer.text, source: answer.source, included: answer.included, omitted: answer.omitted }])
       } catch (caught) {
-        setChatTurns([...next, { role: 'assistant', content: caught instanceof Error ? caught.message : 'تعذّرت المحادثة', source: 'local' }])
+        if (openGen.current === generation) setChatTurns([...next, { role: 'assistant', content: caught instanceof Error ? caught.message : 'تعذّرت المحادثة', source: 'local' }])
       } finally {
         chatLock.current = false
         setChatBusy(false)
