@@ -50,16 +50,18 @@ Real measurements with class-aware one-to-one scoring (`npm run bench`; external
 |---|---|---|---|
 | Reference `bench/corpus` (21 vulnerabilities) | 1.000 / 0.905 | 0.955 / 1.000 | exposed during development |
 | Regression set `bench/corpus-blind` | — | — | was "blind" in 0.3.0; now exposed by analysis, so it is not evidence of generalization |
-| Sealed holdout v2 (outside the repo, never read) | 1.000 / 0.500 | 0.850 / 0.708 | measured once after all changes (was 0.909 / 0.417 and 0.813 / 0.542) |
+| Sealed holdout v2 (outside the repo) | 1.000 / 0.500 | 0.850 / 0.708 | measured once in 0.4.0, now spent |
+| Sealed holdout blind4 (built by Codex, never read, 30 vulnerabilities) | 0.750 / 0.200 | 0.526 / 0.667 | measured once for 0.4.0 and once for 0.5.0 on the same machine: identical |
 
 | External suite | Confirmed | Claims |
 |---|---|---|
 | OWASP BenchmarkPython (covered classes) | Youden 0.138 (TPR 0.228, FPR 0.090) | Youden 0.046 |
-| OWASP BenchmarkJava 1.2 (covered classes) | Youden 0.008 | Youden 0.050 (was 0.000 before Java support) |
-| Juliet Java 1.3 (7 CWEs, 7,357 cases) | TPR 0.007, FPR 0.003 | TPR 0.337, FPR 0.431 (not discriminative) |
+| OWASP BenchmarkJava 1.2 (covered classes) | Youden 0.006 | Youden 0.105 (same as 0.4.0 measured on the same machine) |
+| Juliet Java 1.3 (7 CWEs, 7,357 cases) | TPR 0.007, FPR 0.003 | TPR 0.337, FPR **0.319** (was 0.431; Youden −0.094 → +0.017) |
 
 - The confirmed tier is conservative: very few false positives on every suite, limited coverage.
-- The claims tier discriminates poorly on OWASP and Juliet: analysis is intra-procedural, not path-sensitive, and does not follow data through objects and collections. This is a known limitation.
+- An intra-function constant-only proof (0.5.0) rejects sinks that receive only literals on every branch, lowering Juliet false positives with no recall loss on any suite.
+- The claims tier still discriminates poorly on OWASP, and blind recall is low: data flowing through helper functions, object fields and collections across files is not traced yet. This is the largest remaining limitation.
 - Numbers measure behavior on known cases and do not promise the same accuracy on every project. Details in `bench/results/`.
 
 ## Architecture
@@ -76,11 +78,11 @@ flowchart TB
   Main --> FixS["orchestrator/fix-session"]
   subgraph Detect["Detection"]
     Cat["Catalog patterns<br/>524 agents"]
-    Sem["analysis/semantic<br/>+ taint"]
+    Sem["analysis/semantic<br/>+ taint + constant-proof"]
     TS["analysis/syntax (Tree-sitter)<br/>+ cross-file callgraph"]
     Arch["architecture<br/>structural defects"]
     Ext["scanners: semgrep · gitleaks<br/>osv-scanner · npm audit · AV<br/>CodeQL (optional) · SARIF"]
-    LLM["agents/llm-runner<br/>(optional)"]
+    LLM["agents/llm-runner<br/>(optional · CLIs in an empty temp folder, no tools)"]
   end
   Scan --> Detect
   Detect --> Verify["verify/pipeline<br/>4 gates"]
@@ -118,7 +120,9 @@ flowchart LR
   C1 & C2 & C3 & C4 --> D[Cluster by file·line·class]
   D --> G1{"1 · Source<br/>line exists? code, not comment?<br/>class fits file type?"}
   G1 -- no --> R[Rejected · not counted]
-  G1 -- yes --> G2{"2 · Flow<br/>untrusted source → sink"}
+  G1 -- yes --> CP{"Constant-only proof?<br/>every write in the function is a literal"}
+  CP -- yes --> R
+  CP -- no --> G2{"2 · Flow<br/>untrusted source → sink"}
   G2 --> G3{"3 · Two independent engines"}
   G3 --> G4{"4 · Execution proof<br/>Docker, no network"}
   G4 --> V[Verdict]
@@ -130,7 +134,7 @@ flowchart LR
 
 | Verdict | Condition |
 |---|---|
-| **Rejected** | Gate 1 failed (missing line, comment, sink only inside a string literal, class does not fit the file), or the call graph proves the function is unexported and every caller passes constants. Shown separately with the evidence. |
+| **Rejected** | Gate 1 failed (missing line, comment, sink only inside a string literal, class does not fit the file), or the call graph proves the function is unexported and every caller passes constants, or the constant-only proof shows every variable in the sink is a local assigned only literals. Shown separately with the evidence. |
 | **Confirmed** | Gate 1 passed, not a test path, a traced flow (possibly across files), and (execution proof passed in the container **or** two independent engines with no failed proof). A proof that ran and did not reproduce blocks confirmation. |
 | **Needs validation** | Everything else: one engine only, no traced flow, a test path, or a class without a verification model. |
 | **Hardening** | Project-level notes (no tests, unpinned dependencies…). Not vulnerabilities. |
@@ -186,7 +190,7 @@ External tools are optional: a missing tool shows as `unavailable` in scanner st
 **From releases:** download the Windows installer from the [releases page](https://github.com/D0shi-Eng/Octopus/releases) and verify its hash:
 
 ```powershell
-Get-FileHash .\Octopus-Setup-0.3.1.exe -Algorithm SHA256
+Get-FileHash .\Octopus-Setup-0.5.0.exe -Algorithm SHA256
 ```
 
 Compare the result with `SHA256SUMS.txt` attached to the release. The installer is **not code-signed**, so Windows SmartScreen may warn.
@@ -224,7 +228,8 @@ Requirements: Node.js 22 or newer. Optional: Docker Desktop to run project tests
 ## Development and testing
 
 ```bash
-npm test            # 116 unit, integration, security and performance tests
+npm test            # 246 unit, integration, security and performance tests
+npx vitest run --config vitest.bench.config.ts bench/poc.live.ts   # live gate 4 in Docker with forging targets
 npm run typecheck
 npm run bench       # precision/recall + context efficiency
 npm run build
@@ -237,10 +242,11 @@ Adding an agent: edit `scripts/seeds` then `npm run catalog`. Language patterns 
 ## Known limits
 
 - **CodeQL was not run for real**: it is not installed here, and its licence does not allow free use on this private repository. The adapter and SARIF import are covered by unit tests only.
-- Gate 4 covers JS/TS and Python and six classes. Go and other languages stay `not_run`.
+- Gate 4 covers JS/TS and Python and six classes. Go and other languages stay `not_run`. In Python each case runs in its own interpreter over a read-only copy; a malicious target can still fake its own result (not another case).
+- CLIs: Claude Code runs with no tools, settings or MCP, and Codex with no shell or browser; Grok, Antigravity and Gemini run in an empty temp folder but keep their default tool permissions, which Octopus does not control.
 - The call graph is approximate (no dynamic calls or reflection) and capped at 600 files / 400 KB.
 - The semantic analyzer covers JS/TS, Python, Go, Dockerfile and `.env`. Other languages rely on patterns, semgrep, CodeQL and models.
-- Functions that are still long (documented debt): `renderer/state/store.tsx` (221 lines), `skills/run-audit.ts` (129), `poc/harness-py.ts` (125).
+- Documented debt: `skills/run-audit.ts` (a 129-line function). `renderer/state/store.tsx` was split into slices in 0.5.0.
 - API-key providers (OpenAI, Anthropic, Gemini, DeepSeek, xAI, Qwen, Z.ai) were not tested live: no keys in the test environment. CLI tools (Claude Code, Codex, Gemini, Antigravity) and Ollama were tested live.
 - The installer is **not code-signed** (no certificate).
 - Passing tests do not mean the project is free of defects.

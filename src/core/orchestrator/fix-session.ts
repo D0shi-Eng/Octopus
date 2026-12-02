@@ -66,7 +66,7 @@ export class FixSession {
     await saveSnapshot(this.options.root, this.runId, files)
     this.git = await prepareGit(this.options.root, `octopus/fix-${this.runId}`)
     if (this.options.fixProvider && this.options.fixModel) {
-      const note = await consultRole(this.options.fixProvider, this.options.fixModel, 'fix', this.proposals.slice(0, 8).map((item) => `${item.file}:${item.fingerprint}`))
+      const note = await consultRole(this.options.fixProvider, this.options.fixModel, 'fix', this.proposals.slice(0, 8).map((item) => `${item.file}: ${item.title}\n${item.diff.slice(0, 600)}`))
       if (note) this.lastNotes.push(note)
     }
     return { proposals: this.proposals, git: this.git }

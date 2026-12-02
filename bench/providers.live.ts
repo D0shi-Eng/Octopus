@@ -43,7 +43,7 @@ async function roles(name: string, provider: LlmProvider, model: string): Promis
   const parsed = findingsFromText('live', analysis.text, new Set(['src/a.js']))
   rows.push({ provider: name, model, check: 'analyze', status: parsed.length ? 'PASS' : 'FAIL', ms: ms1, detail: parsed.length ? `${parsed.length} finding(s), line ${parsed[0].line}` : `no parsable finding: ${analysis.finishReason} ${analysis.text.slice(0, 120)}` })
   // الإصلاح: استشارة دور الإصلاح كما يستخدمها التطبيق.
-  const [fix, ms2] = await timed(() => consultRole(provider, model, 'fix', ['src/a.js:2 js-eval']))
+  const [fix, ms2] = await timed(() => consultRole(provider, model, 'fix', ['src/a.js: Code injection (js-eval)\n- return eval(code)\n+ return JSON.parse(code)']))
   rows.push({ provider: name, model, check: 'fix-role', status: fix ? 'PASS' : 'FAIL', ms: ms2, detail: (fix ?? 'no answer').slice(0, 120) })
   // التحقق: المدقق المعاكس؛ الصوت يُقبل فقط باقتباس حرفي.
   const [verify, ms3] = await timed(() => collectCompletion(provider, {

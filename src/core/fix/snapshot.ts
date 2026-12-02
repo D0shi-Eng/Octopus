@@ -87,7 +87,19 @@ export async function assertUnchangedSinceSnapshot(root: string, runId: string):
  * 4) إن تغيّر المنقول بعد الفحص (كتابة عبر مقبض مفتوح) يُحفظ نسخة تعارض بجوار الملف ولا يُحذف.
  * لا يضيع أي تعديل للمستخدم: إما يبقى في مكانه أو في نسخة تعارض مذكورة في الخطأ.
  */
-export async function guardedWrite(abs: string, expected: string[], text: string): Promise<void> {
+export function guardedWrite(abs: string, expected: string[], text: string): Promise<void> {
+  // كتابات أخطبوط على المسار نفسه متسلسلة داخل العملية؛ الحماية أدناه موجّهة للكاتبين الخارجيين.
+  const key = path.resolve(abs).toLowerCase()
+  const run = (writeQueue.get(key) ?? Promise.resolve()).catch(() => undefined).then(() => replaceIfUnchanged(abs, expected, text))
+  writeQueue.set(key, run)
+  return run.finally(() => {
+    if (writeQueue.get(key) === run) writeQueue.delete(key)
+  })
+}
+
+const writeQueue = new Map<string, Promise<void>>()
+
+async function replaceIfUnchanged(abs: string, expected: string[], text: string): Promise<void> {
   const tag = randomBytes(6).toString('hex')
   const temp = `${abs}.octopus-${tag}.tmp`
   const aside = `${abs}.octopus-${tag}.orig`
@@ -105,12 +117,13 @@ export async function guardedWrite(abs: string, expected: string[], text: string
     }
     try {
       await copyFile(temp, abs, fsConstants.COPYFILE_EXCL)
-      await chmod(abs, (await stat(aside)).mode)
     } catch {
       // أُعيد إنشاء الهدف أثناء العملية: يبقى كما كتبه صاحبه.
       await rm(aside, { force: true })
       throw new SnapshotConflictError([abs])
     }
+    // الصلاحيات أفضل جهد منفصل: فشلها (كأن ينقل كاتب آخر الملف لحظياً) لا يعني أن الكتابة لم تتم.
+    await stat(aside).then((info) => chmod(abs, info.mode)).catch(() => undefined)
     if (digest(await readFile(aside, 'utf8')) !== before) {
       const kept = `${abs}.octopus-conflict-${tag}`
       await rename(aside, kept)

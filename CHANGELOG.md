@@ -2,6 +2,37 @@
 
 Notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.5.0] - 2026-12-03
+
+Closes the 0.4.0 known limitations that had a root-cause fix, after one more independent Codex review. Every before/after number was measured on the same machine against 0.4.0 (`3606bf4`).
+
+### Security
+- **Python proofs are process-isolated.** Each case runs in its own `python -I` interpreter; the parent alone holds the run key and the result stream. Shell and deserialization side effects are judged by the parent through a per-case random marker. A target scanning memory for the emitter can no longer forge another case (test was RED before).
+- **Proof workspace is read-only** inside the container, and the parent kills stray processes after each case. A target could previously rewrite another case's file and turn its result into a forged `pass` (found by Codex, proven RED live in Docker).
+- **Vendor CLI sessions never run in the project folder** (S08). Every CLI runs in an empty temporary folder that is deleted afterwards (previously only Gemini). Claude Code runs with `--tools ""`, `--setting-sources ""` and `--strict-mcp-config` (verified live: no CLAUDE.md, profile or MCP reach it); Codex runs with shell, apps, browser and computer use disabled (verified live).
+- **Fix writes are conditional, not only atomic** (F01). The original is moved aside, checked, and the target is created exclusively; a concurrent save is either kept in place or preserved as a conflict copy, never silently overwritten. Octopus's own writes to one path are serialized in-process (a 300-iteration race test found two concurrent writers could both report a conflict).
+
+### Added
+- `analysis/constant-proof`: a sink is rejected with evidence when every variable in its expression is a single top-level local, not a parameter, whose every write in the whole function is a literal. Calls, member access, compound/annotated/multi-line assignments, address escapes, loops, unpacking, shadowing and `self`/`this` cancel the proof (24 tests, 22 adversarial).
+- `bench/poc.live.ts`: live gate 4 run in Docker with forging and overwriting targets.
+
+### Changed
+- `renderer/state/store.tsx` (309 lines) split into settings, fix and chat slices around a shared session context; the store interface is unchanged. A failed fix start from a previous project no longer overwrites the current view.
+- Removed 8 unused UI dependencies.
+- Model role consultation sends the fix title and diff (fenced as untrusted data) instead of a bare file:fingerprint, states that the role has no tools, and drops answers that imitate a tool call. Found live: with tools disabled, Claude Code answered the fix role with a text `<invoke name="Read">` because it had relied on reading the project folder.
+
+### Measured (same machine, 0.4.0 → 0.5.0)
+- Juliet Java 1.3: claims FPR 0.431 → **0.319**, TPR 0.337 → 0.337; Youden −0.094 → +0.017. Confirmed tier unchanged (TPR 0.007 / FPR 0.003).
+- OWASP BenchmarkJava 1.2 and BenchmarkPython: unchanged (Java claims Youden 0.105; Python confirmed Youden 0.138). An early version of the proof lost 7 true SQLi cases on multi-line assignments; fixed and re-measured.
+- Reference corpus and `corpus-blind`: unchanged.
+- New sealed holdout `blind4` (built by Codex without access to Octopus, 30 vulnerabilities, never read): 0.4.0 and 0.5.0 identical — claims P 0.526 / R 0.667, confirmed P 0.750 / R 0.200.
+- Real project (POLARIS, 7 200 findings, not modified): the only change is 2 `innerHTML` assignments of a literal, now rejected (verified correct). Scan time unchanged (~350 s).
+
+### Known limitations
+- Blind recall stays low: flows through helper functions, object fields and collections across files are the main misses. Not addressed in this release.
+- A malicious Python target can still fake the result of its own proof case (not another case).
+- Grok, Antigravity and Gemini CLIs keep their default tool permissions inside the empty folder; Octopus cannot disable them.
+
 ## [0.4.0] - 2026-12-03
 
 Engineering acceptance release: two independent Codex reviews of the whole project, recall root causes, OWASP Benchmark (Python and Java) and Juliet Java 1.3 measurements, and a sealed holdout measured once.
