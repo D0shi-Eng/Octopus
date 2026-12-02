@@ -58,7 +58,8 @@ export const CLI_SPECS: CliSpec[] = [
     models: ['gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-luna', 'gpt-6-astra'],
     passesModel: true,
     promptArgs: (model) => ({
-      args: ['exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--model', model, '-'],
+      // جلسة تحليل فقط: لا أوامر صدفة ولا متصفح ولا تطبيقات (ثبت حياً أن الأداة ترفض التنفيذ بها).
+      args: ['exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--disable', 'shell_tool', '--disable', 'apps', '--disable', 'browser_use', '--disable', 'computer_use', '--disable', 'in_app_browser', '--model', model, '-'],
       stdin: true
     }),
     detailAr: 'جلسة ChatGPT عبر codex exec. أمر الدخول: codex login في الطرفية. ظهور معرّف في القائمة لا يعني أن الحساب يقبله.',

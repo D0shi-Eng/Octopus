@@ -61,7 +61,7 @@ export function containerUser(platform: NodeJS.Platform = process.platform, uid 
   return `${uid}:${gid}`
 }
 
-export function sandboxArgs(image: string, workDir: string, command: string, args: string[], extra: { name?: string; env?: Record<string, string> } = {}): string[] {
+export function sandboxArgs(image: string, workDir: string, command: string, args: string[], extra: { name?: string; env?: Record<string, string>; readOnlyWork?: boolean } = {}): string[] {
   return [
     'run', '--rm',
     ...(extra.name ? ['--name', extra.name] : []),
@@ -77,7 +77,8 @@ export function sandboxArgs(image: string, workDir: string, command: string, arg
     '--user', containerUser(),
     '-e', 'HOME=/tmp',
     '-e', 'CI=1',
-    '-v', `${workDir}:/work:rw`,
+    // الإثبات يقرأ نسخة المشروع فقط: لا يستطيع هدف تعديل ملف حالة أخرى قبل تشغيلها.
+    '-v', `${workDir}:/work:${extra.readOnlyWork ? 'ro' : 'rw'}`,
     '-w', '/work',
     image,
     command, ...args

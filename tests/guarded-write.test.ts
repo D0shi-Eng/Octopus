@@ -38,3 +38,13 @@ describe('guardedWrite (F01)', () => {
     await expect(guardedWrite(abs, [contentDigest('old')], 'new')).rejects.toBeInstanceOf(SnapshotConflictError)
   })
 })
+
+describe('guardedWrite is conditional, not just atomic (Codex review)', () => {
+  it('two concurrent writers expecting the same base: exactly one wins, the other gets a conflict', async () => {
+    const abs = file('old')
+    const results = await Promise.allSettled([guardedWrite(abs, [contentDigest('old')], 'A'), guardedWrite(abs, [contentDigest('old')], 'B')])
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    expect(['A', 'B']).toContain(readFileSync(abs, 'utf8'))
+    expect(readdirSync(path.dirname(abs))).toEqual(['a.js'])
+  })
+})

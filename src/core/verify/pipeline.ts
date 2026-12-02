@@ -218,6 +218,17 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
     }
   }
 
+  // برهان محلي: كل شاهد دلالي أثبت أن متغيرات المصرف لا تُسند إلا ثوابت داخل الدالة.
+  const constantProof = cluster.semantic.length > 0 && cluster.semantic.every((item) => item.constantOnly) ? cluster.semantic[0].constantOnly! : null
+  if (FLOW.has(cls) && constantProof && reach?.origin !== 'request' && execution.status !== 'pass') {
+    return {
+      verdict: 'rejected', cls, cwe, engines,
+      gates: { source, flow: fail(constantProof), corroboration: na('Skipped after gate 2.'), execution },
+      reach: 'constant-only', context,
+      reason: `Unreachable by untrusted input: ${constantProof}`
+    }
+  }
+
   // البوابة 2: التدفق.
   const localFlow = cluster.semantic.find((item) => item.flow)?.flow ?? null
   const flowEvidence = reach?.origin === 'request' ? reach.trace : localFlow

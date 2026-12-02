@@ -3,6 +3,7 @@
  * ويطلب لكل فئة دليلاً من نوعها: مسار تدفق لفئات الحقن، وقيمة حرفية لفئات الإعداد والأسرار.
  */
 
+import { constantOnlyProof } from './constant-proof'
 import { blankStrings, familyOf, stripComments, type LangFamily } from './lexer'
 import { traceFlow, type FlowStep } from './taint'
 
@@ -29,6 +30,8 @@ export interface SemanticFinding {
   /** مسار التدفق لفئات الحقن. غيابه يعني أن المصرف موجود دون مصدر مُثبت. */
   flow: FlowStep[] | null
   literal: boolean
+  /** برهان أن المصرف لا يتلقى إلا ثوابت داخل دالته (constant-proof). */
+  constantOnly?: string
 }
 
 /** معقِّمات معروفة لكل فئة (أسماء الدوال). */
@@ -217,7 +220,8 @@ export function analyzeFile(file: string, text: string): SemanticFinding[] {
       if (expr == null) continue
       const flow = traceFlow(code, index, expr, family, SANITIZER[rule.cls])
       if (rule.requireFlow && !flow) continue
-      out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: flow ? rule.severity : 'low', flow, literal: false })
+      const constantOnly = flow ? null : constantOnlyProof(code, index, expr, family)
+      out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: flow ? rule.severity : 'low', flow, literal: false, ...(constantOnly ? { constantOnly } : {}) })
     }
   })
   // استعلام مُنفَّذ مرّ تدفقه بسطر دمج SQL مُبلَّغ عنه: ثغرة واحدة تُعرض عند سطر الدمج.

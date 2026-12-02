@@ -124,7 +124,7 @@ export async function runPoc(root: string, cases: PocCase[], timeoutMs: number):
       const [command, ...args] = group.command
       const nonce = randomBytes(16).toString('hex')
       const name = `octopus-poc-${nonce.slice(0, 12)}`
-      const result = await spawnCaptured(bin, sandboxArgs(group.image, work, command, args, { name, env: { OCTOPUS_POC_NONCE: nonce } }), { timeoutMs, env: dockerEnv(bin) })
+      const result = await spawnCaptured(bin, sandboxArgs(group.image, work, command, args, { name, env: { OCTOPUS_POC_NONCE: nonce }, readOnlyWork: true }), { timeoutMs, env: dockerEnv(bin) })
       // قتل عميل docker لا يوقف الحاوية؛ الإزالة القسرية صريحة عند المهلة.
       if (result.timedOut) await spawnCaptured(bin, ['rm', '-f', name], { timeoutMs: 30_000, env: dockerEnv(bin) })
       ran++

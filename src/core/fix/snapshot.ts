@@ -4,7 +4,8 @@
  */
 
 import { createHash, randomBytes } from 'node:crypto'
-import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { constants as fsConstants } from 'node:fs'
+import { chmod, copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { resolveInside } from '../util/path'
 import { projectStateDir } from '../state/paths'
@@ -79,25 +80,55 @@ export async function assertUnchangedSinceSnapshot(root: string, runId: string):
 }
 
 /**
- * كتابة ذرية مشروطة: تُكتب النسخة الجديدة إلى ملف مؤقت بجوار الهدف، ثم تُقرأ بصمة الهدف
- * لحظة الاستبدال، ويُستبدل بإعادة تسمية ذرية فقط إن طابقت إحدى البصمات المتوقعة.
- * تضيّق نافذة السباق من «مدة تطبيق الرقع كلها» إلى ما بين التحقق والاستبدال، ولا تترك ملفاً نصف مكتوب.
+ * استبدال مشروط بلا نافذة صامتة (F01، ومراجعة Codex):
+ * 1) يُنقل الأصل جانباً بإعادة تسمية ذرية؛ أي حفظ سابق لها يصبح داخل النسخة المنقولة.
+ * 2) تُفحص بصمة المنقول؛ عدم التطابق يعيده ويُبلَّغ تعارض.
+ * 3) يُنشأ الهدف بإنشاء حصري (COPYFILE_EXCL): إن أعاد محرّر إنشاءه بين الخطوتين يفشل الإنشاء ويبقى ملف المحرّر.
+ * 4) إن تغيّر المنقول بعد الفحص (كتابة عبر مقبض مفتوح) يُحفظ نسخة تعارض بجوار الملف ولا يُحذف.
+ * لا يضيع أي تعديل للمستخدم: إما يبقى في مكانه أو في نسخة تعارض مذكورة في الخطأ.
  */
 export async function guardedWrite(abs: string, expected: string[], text: string): Promise<void> {
-  const temp = `${abs}.octopus-${randomBytes(6).toString('hex')}.tmp`
+  const tag = randomBytes(6).toString('hex')
+  const temp = `${abs}.octopus-${tag}.tmp`
+  const aside = `${abs}.octopus-${tag}.orig`
   await writeFile(temp, text, { encoding: 'utf8', flag: 'wx' })
   try {
-    let now: string | null = null
     try {
-      now = digest(await readFile(abs, 'utf8'))
+      await rename(abs, aside)
     } catch {
-      now = null
+      throw new SnapshotConflictError([abs])
     }
-    if (now == null || !expected.includes(now)) throw new SnapshotConflictError([abs])
-    await rename(temp, abs)
-  } catch (error) {
+    const before = digest(await readFile(aside, 'utf8'))
+    if (!expected.includes(before)) {
+      await putBack(aside, abs)
+      throw new SnapshotConflictError([abs])
+    }
+    try {
+      await copyFile(temp, abs, fsConstants.COPYFILE_EXCL)
+      await chmod(abs, (await stat(aside)).mode)
+    } catch {
+      // أُعيد إنشاء الهدف أثناء العملية: يبقى كما كتبه صاحبه.
+      await rm(aside, { force: true })
+      throw new SnapshotConflictError([abs])
+    }
+    if (digest(await readFile(aside, 'utf8')) !== before) {
+      const kept = `${abs}.octopus-conflict-${tag}`
+      await rename(aside, kept)
+      throw new SnapshotConflictError([abs, kept])
+    }
+    await rm(aside, { force: true })
+  } finally {
     await rm(temp, { force: true })
-    throw error
+  }
+}
+
+/** يعيد الأصل المنقول إلى مكانه دون الكتابة فوق ملف أُنشئ في الأثناء. */
+async function putBack(aside: string, abs: string): Promise<void> {
+  try {
+    await copyFile(aside, abs, fsConstants.COPYFILE_EXCL)
+    await rm(aside, { force: true })
+  } catch {
+    // الهدف موجود من جديد: يبقى المنقول نسخة تعارض بدل حذفه.
   }
 }
 

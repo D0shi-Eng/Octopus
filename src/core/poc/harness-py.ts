@@ -35,6 +35,27 @@ def _main(nonce, stream):
         emit({'key': c['key'], 'status': status, 'detail': detail})
     emit({'done': len(_CASES)})
 
+# بعد كل حالة تُقتل كل عملية أخرى (الأب هو PID 1 في الحاوية): عملية خلفية تركها هدف سابق
+# لا تبقى لتزرع علامة في حالة لاحقة. خارج الحاوية (/proc غير موجود) لا يُقتل شيء.
+def _reap():
+    if not os.path.isdir('/proc') or os.getpid() != 1:
+        return
+    import signal
+    for _ in range(3):
+        others = [int(p) for p in os.listdir('/proc') if p.isdigit() and int(p) != 1]
+        if not others:
+            return
+        for pid in others:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except Exception:
+                pass
+        try:
+            while os.waitpid(-1, os.WNOHANG)[0]:
+                pass
+        except ChildProcessError:
+            pass
+
 def _run_case(c):
     token = secrets.token_hex(16)
     scratch = tempfile.mkdtemp(prefix='octopus_case_')
@@ -45,6 +66,7 @@ def _run_case(c):
     except subprocess.TimeoutExpired:
         return 'blocked', 'case timed out'
     finally:
+        _reap()
         fired = os.path.exists(marker)
         shutil.rmtree(scratch, ignore_errors=True)
     prefix = 'OCTOPUS_CHILD ' + token + ' '
