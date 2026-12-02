@@ -3,11 +3,12 @@
 import type { FileEntry } from '../domain/events'
 import type { Finding } from '../domain/finding'
 import type { FileCoverage } from '../domain/report'
-import { readProjectText } from '../tools/inventory'
+import { readProjectText, TEXT_FILE_CAP_BYTES } from '../tools/inventory'
 import { scanBinary } from './binaries'
 
-/** سقف ثابت لحجم الملف النصي الواحد: يمنع استنزاف الذاكرة بملف مولَّد أو معادٍ. */
-export const TEXT_FILE_CAP_BYTES = 8 * 1024 * 1024
+export { TEXT_FILE_CAP_BYTES }
+/** ميزانية إجمالية لنصوص الجولة في الذاكرة؛ ما بعدها يُسمّى غير مقروء لا مفحوصاً (S05). */
+export const TEXT_TOTAL_BUDGET_BYTES = 512 * 1024 * 1024
 
 export interface CoverResult {
   texts: Map<string, string>
@@ -31,6 +32,7 @@ export async function coverInventory(
   const unreadable: string[] = []
   let binaries = 0
   let dependencyFiles = 0
+  let loadedBytes = 0
   for (let index = 0; index < entries.length; index++) {
     if (shouldStop()) {
       const rest = entries.slice(index).map((file) => file.path)
@@ -68,7 +70,7 @@ export async function coverInventory(
       })
       continue
     }
-    if (file.size > TEXT_FILE_CAP_BYTES) {
+    if (file.size > TEXT_FILE_CAP_BYTES || loadedBytes + file.size > TEXT_TOTAL_BUDGET_BYTES) {
       // ملف نصي ضخم لا يُحمَّل في الذاكرة؛ يُسمّى في التغطية بدل ادعاء قراءته.
       unreadable.push(file.path)
       files.push({
@@ -76,8 +78,8 @@ export async function coverInventory(
         size: file.size,
         bytesScanned: 0,
         mode: 'unreadable',
-        reasonAr: `تجاوز سقف حجم النص (${TEXT_FILE_CAP_BYTES} بايت) فلم يُقرأ.`,
-        reasonEn: `Exceeded the text size cap (${TEXT_FILE_CAP_BYTES} bytes) and was not read.`
+        reasonAr: file.size > TEXT_FILE_CAP_BYTES ? `تجاوز سقف حجم النص (${TEXT_FILE_CAP_BYTES} بايت) فلم يُقرأ.` : 'تجاوز الميزانية الإجمالية لنصوص الجولة فلم يُقرأ.',
+        reasonEn: file.size > TEXT_FILE_CAP_BYTES ? `Exceeded the text size cap (${TEXT_FILE_CAP_BYTES} bytes) and was not read.` : 'Exceeded the total text budget for this run and was not read.'
       })
       continue
     }
@@ -109,6 +111,7 @@ export async function coverInventory(
       continue
     }
     texts.set(file.path, read.text)
+    loadedBytes += read.bytes
     files.push({
       path: file.path,
       size: file.size,

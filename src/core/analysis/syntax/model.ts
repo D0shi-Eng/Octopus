@@ -198,6 +198,16 @@ function modelFromTree(file: string, text: string, lang: SyntaxLang, root: Synta
       if (child) stack.push(child)
     }
   }
+  // CommonJS: module.exports = { run, other: helper } يصدّر الدوال المعرّفة بأسمائها (N09).
+  for (const assign of root.descendantsOfType('assignment_expression')) {
+    if (!assign || !/^(?:module\.)?exports$/.test(assign.childForFieldName('left')?.text ?? '')) continue
+    const right = assign.childForFieldName('right')
+    if (right?.type !== 'object') continue
+    for (const part of right.namedChildren) {
+      const name = part?.type === 'shorthand_property_identifier' ? part.text : part?.type === 'pair' ? part.childForFieldName('value')?.text : null
+      for (const fn of functions) if (name && fn.name === name) fn.exported = true
+    }
+  }
   const exports = functions.filter((item) => item.exported).map((item) => item.name)
   for (const stmt of root.descendantsOfType('export_statement')) {
     for (const spec of stmt?.descendantsOfType('export_specifier') ?? []) {

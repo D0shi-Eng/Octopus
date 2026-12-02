@@ -54,9 +54,36 @@ function replaceLiteral(line: string, envName: string, style: PatchStyle, ident?
 /** رقعة Python تستعمل os.environ: يُضاف import os إن غاب حتى لا تنكسر الوحدة. */
 function withPythonOsImport(text: string, patch: SafePatch): string {
   if (patch.kind !== 'literal-to-env' || patch.style !== 'python') return text
-  if (/^\s*import\s+(?:[\w.]+\s*,\s*)*os\b/m.test(text)) return text
+  // الاسم os مربوط فعلاً: import os أو ضمن قائمة، لا import os as x (F02).
+  if (/^[ \t]*import[ \t]+(?:[\w.]+(?:[ \t]+as[ \t]+\w+)?[ \t]*,[ \t]*)*os[ \t]*(?:,|#|$)/m.test(text)) return text
   const eol = text.includes('\r\n') ? '\r\n' : '\n'
-  return `import os${eol}${text}`
+  const lines = text.split(eol)
+  const at = pythonPreambleEnd(lines)
+  return [...lines.slice(0, at), 'import os', ...lines.slice(at)].join(eol)
+}
+
+/** موضع أول سطر بعد shebang والترميز وسلسلة توثيق الوحدة وكل from __future__ import. */
+function pythonPreambleEnd(lines: string[]): number {
+  let index = 0
+  if (/^#!/.test(lines[0] ?? '')) index++
+  if (/^\s*#.*coding[:=]/.test(lines[index] ?? '')) index++
+  const doc = /^\s*[rRuU]?("""|''')/.exec(lines[index] ?? '')
+  if (doc) {
+    const quote = doc[1]
+    const rest = (lines[index] ?? '').slice((lines[index] ?? '').indexOf(quote) + 3)
+    if (rest.includes(quote)) index++
+    else {
+      index++
+      while (index < lines.length && !lines[index].includes(quote)) index++
+      index++
+    }
+  }
+  let end = index
+  for (let probe = index; probe < lines.length; probe++) {
+    if (/^\s*from\s+__future__\s+import\b/.test(lines[probe])) end = probe + 1
+    else if (!/^\s*(?:#.*)?$/.test(lines[probe])) break
+  }
+  return end
 }
 
 function split(content: string): string[] {

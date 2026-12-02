@@ -186,8 +186,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!report || !window.octopus) return
       setView('fix')
       setFix({ runId: '', proposals: [], gitMode: '', accepted: {}, phase: 'planning', verify: null, applied: [] })
+      // كل اكتمال إصلاح مربوط بالمشروع الذي بدأه (A03).
+      const generation = openGen.current
       try {
         const opened = await window.octopus.openFix(report)
+        if (openGen.current !== generation) return
         const accepted: Record<string, boolean> = {}
         for (const proposal of opened.proposals) accepted[proposal.id] = false
         setFix({
@@ -216,7 +219,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const proposals = fix.proposals
       stepFix(runId, 'apply')
       try {
+        const generation = openGen.current
         const result = await window.octopus.applyFix(runId, ids)
+        if (openGen.current !== generation) return
         const appliedIds = new Set(result.applied)
         const fingerprints = proposals.filter((item) => appliedIds.has(item.id)).map((item) => item.fingerprint)
         setReport((current) => (current ? reportWithoutFingerprints(current, fingerprints) : current))
@@ -231,7 +236,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const runId = fix.runId
       stepFix(runId, 'verify')
       try {
+        const generation = openGen.current
         const verify = await window.octopus.verifyFix(runId)
+        if (openGen.current !== generation) return
         setReport((current) => (current ? reportAfterFixVerify(current, verify.unresolvedFindings) : current))
         stepFix(runId, 'verified', { verify })
       } catch (caught) {

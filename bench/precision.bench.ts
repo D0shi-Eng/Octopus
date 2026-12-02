@@ -23,7 +23,7 @@ const classOfHit = (hit: Hit) => hit.cls ?? hit.verification?.cls
 /** المطابقة تتطلب الفئة نفسها؛ نتيجة بلا فئة معروفة (قاعدة عامة) تُقبل بالموقع فقط وتُعدّ في wrongClass إن خالفت. */
 const sameClass = (hit: Hit, label: Label) => {
   const cls = classOfHit(hit)
-  return !cls || cls.startsWith('rule:') || cls === label.cls
+  return cls === label.cls
 }
 
 async function confirmedHits(root: string, stateDir: string): Promise<Hit[]> {

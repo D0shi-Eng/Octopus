@@ -24,6 +24,15 @@ export function withRetry(inner: LlmProvider, policy: RetryPolicy = { maxAttempt
   }
 }
 
+function abortableSleep(sleep: (ms: number) => Promise<void>, ms: number, signal?: AbortSignal): Promise<void> {
+  if (!signal) return sleep(ms)
+  return new Promise((resolve) => {
+    const done = () => { signal.removeEventListener('abort', done); resolve() }
+    signal.addEventListener('abort', done, { once: true })
+    void sleep(ms).then(done)
+  })
+}
+
 async function* retrying(inner: LlmProvider, request: CompletionRequest, policy: RetryPolicy): AsyncIterable<StreamPart> {
   let attempt = 0
   while (true) {
@@ -38,7 +47,10 @@ async function* retrying(inner: LlmProvider, request: CompletionRequest, policy:
       attempt += 1
       if (emitted || !isRetryableError(error) || attempt >= policy.maxAttempts) throw error
       const hinted = error instanceof ProviderRequestError ? error.retryAfterMs : null
-      await policy.sleep(hinted ?? Math.min(8_000, 400 * 2 ** (attempt - 1)))
+      // Retry-After من الخادم يُحدّ بدقيقة، والانتظار يُقطع عند الإلغاء أو مهلة الجولة (S06).
+      if (request.signal?.aborted) throw error
+      await abortableSleep(policy.sleep, Math.min(60_000, hinted ?? Math.min(8_000, 400 * 2 ** (attempt - 1))), request.signal)
+      if (request.signal?.aborted) throw error
     }
   }
 }

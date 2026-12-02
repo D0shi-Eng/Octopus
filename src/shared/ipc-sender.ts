@@ -19,6 +19,8 @@ export function isTrustedSender(url: string | undefined, devOrigin: string | und
   // مطابقة الملف الذي حمّله التطبيق نفسه، لا أي ملف محلي ينتهي بالاسم ذاته (S11).
   if (!expectedFileUrl) return true
   const want = new URL(expectedFileUrl)
-  const norm = (value: string) => decodeURIComponent(value).replace(/\\/g, '/').toLowerCase()
+  // مقارنة دقيقة لحالة الأحرف إلا على ويندوز (نظام ملفات غير حساس وحرف قرص متباين) (S11).
+  const fold = (value: string) => (process.platform === 'win32' ? value.toLowerCase() : value)
+  const norm = (value: string) => fold(decodeURIComponent(value).replace(/\\/g, '/'))
   return norm(parsed.pathname) === norm(want.pathname)
 }

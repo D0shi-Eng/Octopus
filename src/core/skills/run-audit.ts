@@ -269,12 +269,18 @@ function confirmedRecord(
     evidence,
     conditions: [],
     execution: {
-      attacker_perspective: 'Static analysis of the repository; no live caller.',
-      payloads: ['None. Static analysis only.'],
+      // وصف التنفيذ من دليل البوابة 4 لهذه النتيجة نفسها (V07-b).
+      attacker_perspective: gates?.execution.status === 'pass' || gates?.execution.status === 'fail'
+        ? 'Sandboxed proof test in Docker without network, plus static analysis.'
+        : 'Static analysis of the repository; no live caller.',
+      payloads: gates?.execution.status === 'pass' || gates?.execution.status === 'fail'
+        ? [`Sandboxed proof payload for ${finding.verification?.cls ?? 'this class'}: ${gates.execution.status}.`]
+        : ['None. Static analysis only.'],
       instructions: [
         `Gate 1 (source): ${gates?.source.detail ?? 'n/a'}`,
         `Gate 2 (flow): ${gates?.flow.detail ?? 'n/a'}`,
-        `Gate 3 (independent engines): ${gates?.corroboration.detail ?? 'n/a'}`
+        `Gate 3 (independent engines): ${gates?.corroboration.detail ?? 'n/a'}`,
+        `Gate 4 (execution): ${gates?.execution.detail ?? 'n/a'}`
       ],
       observed_result: finding.verification?.reason ?? 'Confirmed by verification gates.'
     },

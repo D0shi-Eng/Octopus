@@ -100,6 +100,10 @@ export function analyzeReach(models: FileModel[], semantic: SemanticFinding[], t
     return code.get(file)!
   }
 
+  // دالة تُمرَّر قيمةً (socket.on('message', handle)، app.get('/', handler)) نقطة دخول محتملة لا دالة داخلية (N09).
+  const passedAsValue = new Set(models.flatMap((model) => model.calls).flatMap((call) => call.args).filter((arg) => /^[A-Za-z_$][\w$]*$/.test(arg)))
+  const entry = (fn: FunctionInfo) => fn.exported || passedAsValue.has(fn.name)
+
   const result = new Map<string, SinkReach>()
   // ملخص: دالة → فهرس وسيط → مصارف يصلها.
   const summaries = new Map<FunctionInfo, Map<number, Summary[]>>()
@@ -116,7 +120,7 @@ export function analyzeReach(models: FileModel[], semantic: SemanticFinding[], t
   for (const sink of semantic) {
     if (sink.literal || !sink.flow) continue
     const sinkKey = key(sink.file, sink.line, sink.cls)
-    const steps: FlowStepView[] = sink.flow.map((step) => ({ ...step, file: sink.file }))
+    const steps: FlowStepView[] = sink.flow.map((step) => ({ ...step, file: step.file ?? sink.file }))
     const fn = enclosing(byFile, sink.file, sink.line)
     const source = sink.flow[0]
     const paramIndex = fn ? fn.params.indexOf(source.name) : -1
@@ -124,7 +128,7 @@ export function analyzeReach(models: FileModel[], semantic: SemanticFinding[], t
       result.set(sinkKey, { origin: 'request', trace: steps, detail: `Untrusted request value ${source.name} reaches the sink in the same function.` })
       continue
     }
-    result.set(sinkKey, { origin: 'parameter', trace: steps, exported: fn.exported, detail: `Parameter ${source.name} of ${fn.name} reaches the sink; no caller with request data was found.` })
+    result.set(sinkKey, { origin: 'parameter', trace: steps, exported: entry(fn), detail: `Parameter ${source.name} of ${fn.name} reaches the sink; no caller with request data was found.` })
     addSummary(fn, paramIndex, { cls: sink.cls, sinkKey, trace: steps })
   }
 
@@ -175,7 +179,7 @@ export function analyzeReach(models: FileModel[], semantic: SemanticFinding[], t
     if (!reach || reach.origin !== 'parameter' || tally.calls === 0 || tally.constant !== tally.calls) continue
     const [file, line] = sinkKey.split(':')
     const fn = enclosing(byFile, file, Number(line))
-    if (fn && !fn.exported) {
+    if (fn && !entry(fn)) {
       result.set(sinkKey, { origin: 'constant-only', trace: reach.trace, detail: `${fn.name} is not exported and all ${tally.calls} call site(s) pass constants.` })
     }
   }

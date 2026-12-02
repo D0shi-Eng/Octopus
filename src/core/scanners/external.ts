@@ -102,7 +102,8 @@ async function runSemgrep(root: string, timeoutMs: number, locale: 'ar' | 'en'):
   if (result.truncated) return { status: { id: 'semgrep', state: 'failed', detail: `report exceeded ${REPORT_BYTES} bytes and was not parsed` }, findings: [] }
   const findings = findingsFromSemgrep(result.output, root, locale)
   if (findings == null) return { status: { id: 'semgrep', state: 'failed', detail: result.output.slice(0, 180) || 'تعذّر قراءة JSON' }, findings: [] }
-  return { status: { id: 'semgrep', state: 'ran', detail: `${findings.length} نتيجة من قواعد محلية بلا شبكة` }, findings }
+  // العد الأصلي يُحفظ والقطع يُعلَن (V05).
+  return { status: { id: 'semgrep', state: 'ran', detail: `${shownDetail(Math.min(findings.length, RESULT_CAP), findings.length)}; offline local rules` }, findings: findings.slice(0, RESULT_CAP) }
 }
 
 export function findingsFromSemgrep(output: string, root: string, locale: 'ar' | 'en'): Finding[] | null {
@@ -110,7 +111,7 @@ export function findingsFromSemgrep(output: string, root: string, locale: 'ar' |
   if (start < 0) return null
   try {
     const json = JSON.parse(output.slice(start)) as { results?: Array<{ check_id?: string; path?: string; start?: { line?: number }; extra?: { message?: string; severity?: string } }> }
-    return (json.results ?? []).slice(0, RESULT_CAP).map((item) => {
+    return (json.results ?? []).map((item) => {
       const file = relativeTo(root, item.path ?? '')
       const ruleId = (item.check_id ?? 'semgrep').split('.').pop() ?? 'semgrep'
       const fingerprint = shortHash(`semgrep:${file}:${item.start?.line ?? 0}:${ruleId}`)

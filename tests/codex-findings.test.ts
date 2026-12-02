@@ -94,6 +94,7 @@ describe('S05: size limits are enforced before reading', () => {
 describe('P02 and S11: path identity and IPC sender', () => {
   it('keeps case-distinct project state on Linux but merges it on Windows', async () => {
     const { projectStateDir } = await import('../src/core/state/paths')
+    expect(projectStateDir('/srv/Repo', '/state', 'darwin')).not.toBe(projectStateDir('/srv/repo', '/state', 'darwin'))
     expect(projectStateDir('/srv/Repo', '/state', 'linux')).not.toBe(projectStateDir('/srv/repo', '/state', 'linux'))
     expect(projectStateDir('/srv/Repo', '/state', 'win32')).toBe(projectStateDir('/srv/repo', '/state', 'win32'))
   })

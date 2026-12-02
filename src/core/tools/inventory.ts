@@ -56,6 +56,17 @@ export function isBinaryName(file: string): boolean {
 /** يقرأ الملف كله. البايت الصفري يعني أنه ليس نصاً. */
 export async function readProjectText(abs: string): Promise<TextRead> {
   try {
+    // السقف في دالة القراءة المشتركة نفسها: لا مستهلك لاحق يعيد قراءة ملف استُبعد للحجم (S05).
+    const size = (await stat(abs)).size
+    if (size > TEXT_FILE_CAP_BYTES) {
+      return {
+        ok: false,
+        bytes: 0,
+        text: null,
+        reasonAr: `تجاوز سقف حجم النص (${TEXT_FILE_CAP_BYTES} بايت) فلم يُقرأ.`,
+        reasonEn: `Exceeded the text size cap (${TEXT_FILE_CAP_BYTES} bytes) and was not read.`
+      }
+    }
     const buffer = await readFile(abs)
     if (buffer.includes(0)) {
       return {
@@ -112,6 +123,9 @@ export async function scanBinaryBytes(
   return { bytes, sha256: hash.digest('hex'), header }
 }
 
+/** سقف ثابت لحجم الملف النصي الواحد: يمنع استنزاف الذاكرة بملف مولَّد أو معادٍ. */
+export const TEXT_FILE_CAP_BYTES = 8 * 1024 * 1024
+
 /** سقف عدد الملفات المجرودة: يمنع استنزاف الذاكرة بمشروع ضخم أو مولَّد. */
 export const MAX_INVENTORY_ENTRIES = 50_000
 
@@ -129,9 +143,11 @@ async function walk(
     const rel = toPosix(path.relative(rootReal, abs))
     if (!rel) continue
     if (files.length >= MAX_INVENTORY_ENTRIES) {
-      // سقف صريح لعدد الملفات: ما بعده يُسمّى متجاهلاً لا مفحوصاً.
-      ignored.push({ path: rel, reasonAr: `تجاوز سقف عدد الملفات (${MAX_INVENTORY_ENTRIES}).`, reasonEn: `Exceeded the file count cap (${MAX_INVENTORY_ENTRIES}).` })
-      continue
+      // سقف صريح لعدد الملفات: سجل واحد يسمّي نقطة التوقف بدل سجل لكل ملف متبقٍّ.
+      if (!ignored.some((item) => item.reasonEn.startsWith('Exceeded the file count cap'))) {
+        ignored.push({ path: rel, reasonAr: `تجاوز سقف عدد الملفات (${MAX_INVENTORY_ENTRIES})؛ ما بعده لم يُجرد.`, reasonEn: `Exceeded the file count cap (${MAX_INVENTORY_ENTRIES}); the rest was not inventoried.` })
+      }
+      return
     }
     if (SKIP_DIRS.has(entry.name)) {
       ignored.push(skipReason(rel, entry.name))

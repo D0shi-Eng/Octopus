@@ -56,3 +56,14 @@ describe('verification', () => {
     expect(rows.every((row) => row.status === 'blocked')).toBe(true)
   })
 })
+
+describe('F02: Python os import placement', () => {
+  it('inserts after docstring and __future__, and ignores aliased imports', async () => {
+    const { applySafePatch } = await import('../src/core/fix/apply-patch')
+    const patch = { kind: 'literal-to-env' as const, file: 'a.py', line: 3, envName: 'API_KEY', style: 'python' as const }
+    const out = applySafePatch('"""Module."""\nfrom __future__ import annotations\nAPI_KEY = "sk_live_abcdef123456"\n', patch)
+    expect(out.ok && out.text).toBe('"""Module."""\nfrom __future__ import annotations\nimport os\nAPI_KEY = os.environ["API_KEY"]\n')
+    const aliased = applySafePatch('import os as operating\nAPI_KEY = "sk_live_abcdef123456"\n', { ...patch, line: 2 })
+    expect(aliased.ok && aliased.text.split('\n')).toContain('import os')
+  })
+})

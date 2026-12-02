@@ -88,6 +88,10 @@ const concatenated = (expr: string) => (/\+|\$\{|%\s*[(\w]|\.format\s*\(|\bf["']
 // Java بلا استيفاء نصي: محتوى النص الحرفي لا يحمل متغيراً، فيُفرَّغ قبل تتبع التلوث ("... id = ?").
 const javaArgs = (l: string, m: RegExpExecArray) => blankStrings(tail(l, m))
 
+// أسماء عامة (query/prepare/raw) مصرف SQL فقط مع مستقبِل قاعدة بيانات؛ execute وQuery/Exec محددة بذاتها (N12).
+const SQL_RECEIVER = /(?:\b(?:db|conn\w*|connection|cursor|cur|pool|client|knex|sequelize|session|database|tx|trx|pg|mysql|sqlite\w*|engine|repo\w*|model|Model)\s*\.\s*(?:query|prepare|raw)\b)|\.(?:execute|executemany|executescript|Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext)\s*\(/
+const sqlReceiver = (lines: string[], index: number) => SQL_RECEIVER.test(lines[index] ?? '')
+
 const SQL = /(['"`]|\bf["'])\s*(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b[^'"`]*\1?/i
 
 const RULES: Rule[] = [
@@ -98,7 +102,7 @@ const RULES: Rule[] = [
   { id: 'sem.js.exec', cls: 'command-injection', families: ['js'], sink: /\b(?:child_process\.)?exec(?:Sync)?\s*\(/, severity: 'high', expr: (l, m) => concatenated(tail(l, m)) },
   { id: 'sem.go.shell', cls: 'command-injection', families: ['go'], sink: /exec\.Command(?:Context)?\s*\((?:[^,]*,)?\s*"(?:sh|bash|cmd(?:\.exe)?)"\s*,\s*"(?:-c|\/c|\/C)"\s*,/, severity: 'high', expr: (l, m) => tail(l, m) },
   // تنفيذ استعلام من متغير بُني في مكان آخر: db.execute(sql)، r.DB.Query(q)، db.prepare(statement).
-  { id: 'sem.sql.exec-var', cls: 'sqli', families: ['js', 'py', 'go'], sink: /\.(?:execute|executemany|executescript|query|prepare|raw|Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext)\s*\(\s*(?:ctx\s*,\s*)?(?=[A-Za-z_$][\w$]*\s*[,)])/, severity: 'high', expr: (l, m) => /^[A-Za-z_$][\w$]*/.exec(tail(l, m))?.[0] ?? null, requireFlow: true },
+  { id: 'sem.sql.exec-var', cls: 'sqli', families: ['js', 'py', 'go'], sink: /\.(?:execute|executemany|executescript|query|prepare|raw|Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext)\s*\(\s*(?:ctx\s*,\s*)?(?=[A-Za-z_$][\w$]*\s*[,)])/, severity: 'high', expr: (l, m) => /^[A-Za-z_$][\w$]*/.exec(tail(l, m))?.[0] ?? null, requireFlow: true, context: sqlReceiver },
   { id: 'sem.sql.concat', cls: 'sqli', families: ['js', 'py', 'go', 'java'], sink: SQL, severity: 'high', expr: (l, m) => concatenated(l.slice(m.index)) },
   // Java: واجهات JDBC وRuntime وjava.io وServlet القياسية. التدفق يأتي من getParameter وأخواتها.
   { id: 'sem.java.sql', cls: 'sqli', families: ['java'], sink: /\.(?:executeQuery|executeUpdate|executeLargeUpdate|execute|addBatch|prepareStatement|prepareCall|queryForObject|queryForList|queryForMap|queryForRowSet|query|update|batchUpdate)\s*\(/, severity: 'high', expr: javaArgs, requireFlow: true },
