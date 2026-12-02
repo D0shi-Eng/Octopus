@@ -50,11 +50,13 @@ async function npmAudit(root: string, timeoutMs: number, locale: 'ar' | 'en'): P
   if (!(await which('npm'))) return { status: { id: 'npm-audit', state: 'unavailable', detail: 'npm غير متاح' }, findings: [] }
   // بلا بيان وقفل في الجذر نفسه يصعد npm إلى مجلد أب وينسب ثغراته إلى هذا المشروع.
   if (!hasNpmLock(root)) return { status: { id: 'npm-audit', state: 'skipped', detail: 'no package.json with a lockfile at the project root' }, findings: [] }
-  const result = await runAllowed('npm', ['audit', '--json'], root, timeoutMs)
+  const result = await runAllowed('npm', ['audit', '--json'], root, timeoutMs, { bytes: REPORT_BYTES })
   if (result.timedOut) return { status: { id: 'npm-audit', state: 'failed', detail: 'انتهت المهلة' }, findings: [] }
+  if (result.truncated) return { status: { id: 'npm-audit', state: 'failed', detail: `report exceeded ${REPORT_BYTES} bytes and was not parsed` }, findings: [] }
   try {
     const json = JSON.parse(result.output) as { vulnerabilities?: Record<string, { severity?: string }> }
-    const findings = Object.entries(json.vulnerabilities ?? {}).slice(0, 20).map(([name, info]) => ({
+    const all = Object.entries(json.vulnerabilities ?? {})
+    const findings = all.slice(0, RESULT_CAP).map(([name, info]) => ({
       id: `npm_${shortHash(name).slice(0, 10)}`,
       agentId: 'deps.manifest',
       ruleId: 'npm-audit',
@@ -71,10 +73,18 @@ async function npmAudit(root: string, timeoutMs: number, locale: 'ar' | 'en'): P
       confidence: 'medium' as const,
       fingerprint: shortHash(`npm-audit:${name}`)
     }))
-    return { status: { id: 'npm-audit', state: 'ran', detail: `${findings.length} نتيجة` }, findings }
+    return { status: { id: 'npm-audit', state: 'ran', detail: shownDetail(findings.length, all.length) }, findings }
   } catch {
     return { status: { id: 'npm-audit', state: 'failed', detail: 'تعذّر قراءة الناتج أو لا يوجد بيان قابل للفحص' }, findings: [] }
   }
+}
+
+/** سقف حجم تقرير الأداة الخارجية وعدد ما يُعرض منه؛ ما فوقه يُعلَن جزئياً. */
+const REPORT_BYTES = 32 * 1024 * 1024
+const RESULT_CAP = 200
+
+function shownDetail(shown: number, total: number): string {
+  return shown < total ? `partial: ${shown} of ${total} results shown (cap ${RESULT_CAP})` : `${total} results`
 }
 
 function normalize(value?: string): Finding['severity'] {
@@ -87,8 +97,9 @@ async function runSemgrep(root: string, timeoutMs: number, locale: 'ar' | 'en'):
   if (!(await which('semgrep'))) return { status: { id: 'semgrep', state: 'unavailable', detail: 'غير مثبّت' }, findings: [] }
   const rules = offlineSemgrepRules()
   if (!existsSync(rules)) return { status: { id: 'semgrep', state: 'failed', detail: 'قواعد semgrep المحلية غير موجودة' }, findings: [] }
-  const result = await runAllowed('semgrep', semgrepArgs(rules), root, timeoutMs)
+  const result = await runAllowed('semgrep', semgrepArgs(rules), root, timeoutMs, { bytes: REPORT_BYTES })
   if (result.timedOut) return { status: { id: 'semgrep', state: 'failed', detail: 'انتهت المهلة' }, findings: [] }
+  if (result.truncated) return { status: { id: 'semgrep', state: 'failed', detail: `report exceeded ${REPORT_BYTES} bytes and was not parsed` }, findings: [] }
   const findings = findingsFromSemgrep(result.output, root, locale)
   if (findings == null) return { status: { id: 'semgrep', state: 'failed', detail: result.output.slice(0, 180) || 'تعذّر قراءة JSON' }, findings: [] }
   return { status: { id: 'semgrep', state: 'ran', detail: `${findings.length} نتيجة من قواعد محلية بلا شبكة` }, findings }
@@ -99,7 +110,7 @@ export function findingsFromSemgrep(output: string, root: string, locale: 'ar' |
   if (start < 0) return null
   try {
     const json = JSON.parse(output.slice(start)) as { results?: Array<{ check_id?: string; path?: string; start?: { line?: number }; extra?: { message?: string; severity?: string } }> }
-    return (json.results ?? []).slice(0, 20).map((item) => {
+    return (json.results ?? []).slice(0, RESULT_CAP).map((item) => {
       const file = relativeTo(root, item.path ?? '')
       const ruleId = (item.check_id ?? 'semgrep').split('.').pop() ?? 'semgrep'
       const fingerprint = shortHash(`semgrep:${file}:${item.start?.line ?? 0}:${ruleId}`)

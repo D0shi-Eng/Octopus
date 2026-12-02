@@ -30,7 +30,7 @@ export function findingsFromGitleaks(output: string, root: string): Finding[] | 
   if (start < 0) return output.trim() === '' ? [] : null
   try {
     const items = JSON.parse(output.slice(start)) as Array<{ RuleID?: string; File?: string; StartLine?: number; Description?: string }>
-    return items.slice(0, 50).map((item) => {
+    return items.map((item) => {
       const file = relative(root, item.File ?? '')
       const fingerprint = shortHash(`gitleaks:${file}:${item.StartLine ?? 0}:${item.RuleID ?? ''}`)
       return {
@@ -107,7 +107,7 @@ export function findingsFromOsv(output: string, root: string): Finding[] | null 
         }
       }
     }
-    return out.slice(0, 100)
+    return out
   } catch {
     return null
   }
@@ -119,7 +119,7 @@ export async function runGitleaks(root: string, timeoutMs: number, which: Which)
   if (result.timedOut) return { status: { id: 'gitleaks', state: 'failed', detail: 'timed out' }, findings: [] }
   const findings = result.report == null ? null : findingsFromGitleaks(result.report, root)
   if (findings == null) return { status: { id: 'gitleaks', state: 'failed', detail: result.output.slice(0, 160) }, findings: [] }
-  return { status: { id: 'gitleaks', state: 'ran', detail: `${findings.length} finding(s), values redacted` }, findings }
+  return { status: { id: 'gitleaks', state: 'ran', detail: `${capped(findings.length)}, values redacted` }, findings: findings.slice(0, TOOL_RESULT_CAP) }
 }
 
 export async function runOsv(root: string, timeoutMs: number, which: Which): Promise<ToolScan> {
@@ -129,7 +129,14 @@ export async function runOsv(root: string, timeoutMs: number, which: Which): Pro
   // osv-scanner يخرج بـ 1 عند وجود ثغرات؛ الحكم من التقرير لا من رمز الخروج.
   const findings = result.report == null ? null : result.report.trim() === '' ? [] : findingsFromOsv(result.report, root)
   if (findings == null) return { status: { id: 'osv-scanner', state: 'failed', detail: result.output.slice(0, 160) }, findings: [] }
-  return { status: { id: 'osv-scanner', state: 'ran', detail: `${findings.length} advisory match(es)` }, findings }
+  return { status: { id: 'osv-scanner', state: 'ran', detail: capped(findings.length) }, findings: findings.slice(0, TOOL_RESULT_CAP) }
+}
+
+/** ما فوق السقف لا يُسقط بصمت: الحالة تقول كم عُرض من كم (V05). */
+const TOOL_RESULT_CAP = 200
+
+function capped(total: number): string {
+  return total > TOOL_RESULT_CAP ? `partial: ${TOOL_RESULT_CAP} of ${total} results shown` : `${total} result(s)`
 }
 
 function severity(value?: string): Finding['severity'] {

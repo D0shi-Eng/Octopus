@@ -17,6 +17,8 @@ export interface CommandResult {
   exitCode: number | null
   timedOut: boolean
   output: string
+  /** في وضع التقرير: الناتج تجاوز السقف فلم يُحفظ كاملاً. */
+  truncated?: boolean
 }
 
 export function resolveAllowedCommand(command: string, pathEnv = process.env.PATH ?? '', platform: NodeJS.Platform = process.platform): string | null {
@@ -37,7 +39,7 @@ export function resolveAllowedCommand(command: string, pathEnv = process.env.PAT
   })
 }
 
-export async function runAllowed(command: string, args: string[], cwd: string, timeoutMs: number): Promise<CommandResult> {
+export async function runAllowed(command: string, args: string[], cwd: string, timeoutMs: number, report?: { bytes: number }): Promise<CommandResult> {
   if (!ALLOWED.has(command)) {
     return { command, args, exitCode: null, timedOut: false, output: 'الأمر خارج القائمة المسموحة' }
   }
@@ -48,7 +50,9 @@ export async function runAllowed(command: string, args: string[], cwd: string, t
   if (!resolved) {
     return { command, args, exitCode: null, timedOut: false, output: 'الأمر غير موجود في PATH' }
   }
-  const result = await spawnCaptured(resolved, args, { cwd: path.resolve(cwd), timeoutMs, env: sanitizedEnv() })
+  const result = await spawnCaptured(resolved, args, { cwd: path.resolve(cwd), timeoutMs, env: sanitizedEnv(), reportBytes: report?.bytes })
+  // وضع التقرير: ناتج الأداة القياسي كاملاً بلا خلطه بالأخطاء ولا قصّه من أوله.
+  if (report) return { command, args, exitCode: result.exitCode, timedOut: result.timedOut, output: result.stdout, truncated: result.stdoutTruncated === true }
   return {
     command,
     args,

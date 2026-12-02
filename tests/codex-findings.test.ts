@@ -112,3 +112,16 @@ describe('A02: one session predicate for detection and resolution', () => {
     expect(usableAsSession(specByProviderId('cli:gemini')!)).toBe(true)
   })
 })
+
+describe('V05: external reports are kept from the start and truncation is declared', () => {
+  it('keeps the head of a report and flags overflow', async () => {
+    const { spawnCaptured } = await import('../src/core/tools/spawn-file')
+    const script = 'process.stdout.write("{" + "x".repeat(50000) + "}")'
+    const whole = await spawnCaptured(process.execPath, ['-e', script], { timeoutMs: 20_000, reportBytes: 100_000 })
+    expect(whole.stdout.startsWith('{')).toBe(true)
+    expect(whole.stdout.length).toBe(50_002)
+    expect(whole.stdoutTruncated).toBe(false)
+    const cut = await spawnCaptured(process.execPath, ['-e', script], { timeoutMs: 20_000, reportBytes: 1_000 })
+    expect(cut.stdoutTruncated).toBe(true)
+  })
+})

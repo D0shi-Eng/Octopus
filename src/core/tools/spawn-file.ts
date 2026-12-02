@@ -7,6 +7,8 @@ export interface SpawnResult {
   stdout: string
   stderr: string
   timedOut: boolean
+  /** صحيح إن تجاوز تقرير الأداة سقف reportBytes فلم يُحفظ كاملاً. */
+  stdoutTruncated?: boolean
 }
 
 /** اقتباس وسيط لـ cmd.exe حتى لا يُفسَّر & أو % كأمر. */
@@ -48,7 +50,7 @@ function keepTail(text: string, cap: number): string {
 export function spawnCaptured(
   file: string,
   args: string[],
-  options: { cwd?: string; timeoutMs: number; env?: NodeJS.ProcessEnv; stdin?: string }
+  options: { cwd?: string; timeoutMs: number; env?: NodeJS.ProcessEnv; stdin?: string; reportBytes?: number }
 ): Promise<SpawnResult> {
   let child
   try {
@@ -90,13 +92,17 @@ export function spawnCaptured(
       killTree(child.pid, () => child.kill())
     }, options.timeoutMs)
     // نحتفظ بذيل محدود أثناء الجمع؛ أداة ثرثارة لا تستنزف ذاكرة العملية.
+    // تقرير JSON يُحفظ من أوله حتى سقف صريح؛ قطع ذيله يُعلَن ولا يُحلَّل كتقرير كامل (V05).
+    let truncated = false
     child.stdout?.on('data', (chunk: Buffer) => {
-      stdout = keepTail(stdout + chunk.toString(), STDOUT_CAP)
+      if (!options.reportBytes) stdout = keepTail(stdout + chunk.toString(), STDOUT_CAP)
+      else if (stdout.length + chunk.length <= options.reportBytes) stdout += chunk.toString()
+      else truncated = true
     })
     child.stderr?.on('data', (chunk: Buffer) => {
       stderr = keepTail(stderr + chunk.toString(), STDERR_CAP)
     })
     child.on('error', (error) => finish({ exitCode: null, stdout, stderr: stderr || error.message, timedOut: false }))
-    child.on('close', (code) => finish({ exitCode: timedOut ? null : code, stdout: stdout.slice(-12_000), stderr: stderr.slice(-4_000), timedOut }))
+    child.on('close', (code) => finish({ exitCode: timedOut ? null : code, stdout: options.reportBytes ? stdout : stdout.slice(-12_000), stderr: stderr.slice(-4_000), timedOut, stdoutTruncated: truncated }))
   })
 }
