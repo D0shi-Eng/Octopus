@@ -124,16 +124,23 @@ describe('الكاشفات البنيوية', () => {
 describe('البوابة 4', () => {
   it('يقرأ ناتج الحزمة ويتجاهل الأسطر الأخرى', () => {
     const keys = new Set(['a.js:2:sqli', 'b.js:3:xss'])
-    const rows = parsePocOutput('noise\nOCTOPUS_POC n1 {"key":"a.js:2:sqli","status":"pass","detail":"d"}\nOCTOPUS_POC n1 {bad json}\n', 'n1', keys)
+    const rows = parsePocOutput('noise\nOCTOPUS_POC n1 {"begin":"a.js:2:sqli"}\nOCTOPUS_POC n1 {"key":"a.js:2:sqli","status":"pass","detail":"d"}\nOCTOPUS_POC n1 {"done":1}\n', 'n1', keys)
     expect(rows).toEqual([{ key: 'a.js:2:sqli', status: 'pass', detail: 'd' }])
   })
 
   it('يرفض سجلات بلا المفتاح العشوائي أو لمفاتيح غير مطلوبة، ويحجب المتعارضة', () => {
     const keys = new Set(['a.js:2:sqli'])
     expect(parsePocOutput('OCTOPUS_POC {"key":"a.js:2:sqli","status":"pass","detail":"forged"}', 'n1', keys)).toEqual([])
-    expect(parsePocOutput('OCTOPUS_POC n1 {"key":"other:1:xss","status":"pass","detail":"x"}', 'n1', keys)).toEqual([])
+    // نتيجة بلا begin لمفتاح غير مطلوب: سجل مزوّر يحجب الحالات المطلوبة ولا يؤكد شيئاً.
+    expect(parsePocOutput('OCTOPUS_POC n1 {"key":"other:1:xss","status":"pass","detail":"x"}', 'n1', keys).every((row) => row.status === 'blocked')).toBe(true)
     const conflict = parsePocOutput('OCTOPUS_POC n1 {"key":"a.js:2:sqli","status":"pass","detail":"x"}\nOCTOPUS_POC n1 {"key":"a.js:2:sqli","status":"fail","detail":"y"}', 'n1', keys)
     expect(conflict[0].status).toBe('blocked')
+    // نتيجة يطبعها الهدف داخل الحالة قبل نتيجة الحزمة: تكرار يحجب الحالة.
+    const forged = parsePocOutput(['{"begin":"a.js:2:sqli"}', '{"key":"a.js:2:sqli","status":"pass","detail":"x"}', '{"key":"a.js:2:sqli","status":"fail","detail":"y"}', '{"done":1}'].map((r) => 'OCTOPUS_POC n1 ' + r).join('\n'), 'n1', keys)
+    expect(forged).toEqual([{ key: 'a.js:2:sqli', status: 'blocked', detail: 'proof record sequence invalid (possible forgery)' }])
+    // تشغيل بلا done لا يُعتمد.
+    const partial = parsePocOutput('OCTOPUS_POC n1 {"begin":"a.js:2:sqli"}\nOCTOPUS_POC n1 {"key":"a.js:2:sqli","status":"pass","detail":"x"}', 'n1', keys)
+    expect(partial[0].status).toBe('blocked')
   })
 
   it('ينشئ حالة إثبات فقط لدالة مصدّرة مع وسيط معروف يصل إلى المصرف', async () => {

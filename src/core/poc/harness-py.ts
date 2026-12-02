@@ -5,9 +5,28 @@
 
 import type { PocCase } from './types'
 
+/**
+ * الحالات والمفتاح ودالة الإخراج تعيش داخل إغلاق _run لا في متغيرات __main__ العامة،
+ * فلا تستطيع وحدة الهدف قراءتها أو استدعاءها عبر __main__. كل حالة تُسبق بسجل begin
+ * وتُختم الجولة بسجل done؛ المضيف يرفض أي تسلسل ناقص أو مكرر (parsePocOutput).
+ * حدّ متبقٍ موثّق: الهدف يعمل في المفسّر نفسه، فاستبطان الإطارات (sys._getframe) يبقى ممكناً نظرياً.
+ */
 export function pyHarness(cases: PocCase[]): string {
+  const body = loopBody().split('\n').map((line) => (line ? `    ${line}` : line)).join('\n')
+  return `${prelude(cases)}
+def _run(CASES, _emit_raw):
+    def out(c, status, detail):
+        _emit_raw(json.dumps({'key': c['key'], 'status': status, 'detail': detail}))
+${body}
+    _emit_raw(json.dumps({'done': len(CASES)}))
+
+_run(json.loads(_CASES_JSON), _make_emitter(os.environ.pop('OCTOPUS_POC_NONCE', ''), os.fdopen(os.dup(1), 'w')))
+`
+}
+
+function prelude(cases: PocCase[]): string {
   return `import builtins, importlib.abc, importlib.machinery, importlib.util, json, os, pickle, sqlite3, sys, types
-CASES = json.loads(${JSON.stringify(JSON.stringify(cases))})
+_CASES_JSON = ${JSON.stringify(JSON.stringify(cases))}
 NO_STUB = set()
 
 class _Stub(types.ModuleType):
@@ -34,16 +53,13 @@ class _Finder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
 # المفتاح العشوائي يُقرأ ويُحذف من البيئة قبل استيراد أي شيفرة هدف، وتُكتب النتائج على واصف
 # stdout أصلي محفوظ؛ ما تطبعه الشيفرة الهدف لا يحمل المفتاح فيُتجاهل.
-_NONCE = os.environ.pop('OCTOPUS_POC_NONCE', '')
-_OUT = os.fdopen(os.dup(1), 'w')
-def _emit(line):
-    _OUT.write(line + '\\n'); _OUT.flush()
+def _make_emitter(nonce, stream):
+    def emit(payload):
+        stream.write('OCTOPUS_POC ' + nonce + ' ' + payload + '\\n'); stream.flush()
+    return emit
 
 sys.meta_path.append(_Finder())
 sys.path.insert(0, '/work')
-
-def out(c, status, detail):
-    _emit('OCTOPUS_POC ' + _NONCE + ' ' + json.dumps({'key': c['key'], 'status': status, 'detail': detail}))
 
 class _Exploit:
     def __reduce__(self):
@@ -57,8 +73,12 @@ def reset():
     for name in list(sys.modules):
         if isinstance(sys.modules[name], _Stub) or name.startswith('octopus_target_'):
             del sys.modules[name]
+`
+}
 
-for c in CASES:
+function loopBody(): string {
+  return `for c in CASES:
+    _emit_raw(json.dumps({'begin': c['key']}))
     try:
         reset()
         NO_STUB.clear()

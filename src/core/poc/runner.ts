@@ -46,25 +46,50 @@ export function pocCases(findings: Finding[], models: FileModel[], texts: Map<st
 }
 
 /**
- * يقبل فقط أسطراً تبدأ بالمفتاح العشوائي لهذا التشغيل ولمفاتيح الحالات المطلوبة. أي مفتاح يظهر
- * بنتيجتين متعارضتين يُعدّ مزوّراً ويصير «محجوباً» لا تأكيداً.
+ * يقبل فقط أسطراً تبدأ بالمفتاح العشوائي لهذا التشغيل، وبتسلسل صارم: begin لكل حالة مطلوبة مرة واحدة،
+ * ثم نتيجة واحدة لها، ثم done بعدد الحالات. أي سجل زائد أو مكرر أو خارج الترتيب (مثل نتيجة تطبعها
+ * شيفرة الهدف قبل نتيجة الحزمة) يحجب الحالات؛ وغياب done يعني تشغيلاً ناقصاً فلا نتيجة تُعتمد.
  */
 export function parsePocOutput(output: string, nonce: string, keys: Set<string>): PocResult[] {
+  if (!nonce) return []
   const prefix = `OCTOPUS_POC ${nonce} `
-  const byKey = new Map<string, PocResult | null>()
+  const records: Array<Record<string, unknown>> = []
   for (const raw of output.split('\n')) {
     const line = raw.replace(/\r$/, '')
-    if (!nonce || !line.startsWith(prefix)) continue
+    if (!line.startsWith(prefix)) continue
     try {
-      const row = JSON.parse(line.slice(prefix.length)) as PocResult
-      if (!keys.has(row.key) || !['pass', 'fail', 'blocked'].includes(row.status)) continue
-      const previous = byKey.get(row.key)
-      byKey.set(row.key, previous === undefined ? row : previous && previous.status === row.status ? previous : null)
+      records.push(JSON.parse(line.slice(prefix.length)) as Record<string, unknown>)
     } catch {
-      continue
+      records.push({})
     }
   }
-  return [...byKey.entries()].map(([key, row]) => row ?? { key, status: 'blocked', detail: 'conflicting proof records (possible forgery)' })
+  const sequence = readSequence(records, keys)
+  if ('rows' in sequence) return sequence.rows
+  const affected = sequence.begun.length ? sequence.begun : [...keys]
+  return affected.map((key) => ({ key, status: 'blocked' as const, detail: sequence.reason }))
+}
+
+const FORGED = 'proof record sequence invalid (possible forgery)'
+
+function readSequence(records: Array<Record<string, unknown>>, keys: Set<string>): { rows: PocResult[] } | { begun: string[]; reason: string } {
+  const rows: PocResult[] = []
+  const begun: string[] = []
+  let open: string | null = null
+  for (const [index, record] of records.entries()) {
+    if (typeof record.begin === 'string') {
+      if (open !== null || !keys.has(record.begin) || begun.includes(record.begin)) return { begun, reason: FORGED }
+      begun.push(record.begin)
+      open = record.begin
+    } else if (typeof record.done === 'number') {
+      if (open !== null || record.done !== begun.length || index !== records.length - 1) return { begun, reason: FORGED }
+      return { rows }
+    } else if (typeof record.key === 'string' && ['pass', 'fail', 'blocked'].includes(String(record.status))) {
+      if (record.key !== open) return { begun, reason: FORGED }
+      rows.push({ key: record.key, status: record.status as PocResult['status'], detail: String(record.detail ?? '') })
+      open = null
+    } else return { begun, reason: FORGED }
+  }
+  return records.length === 0 ? { rows: [] } : { begun, reason: 'proof run ended without completion record' }
 }
 
 /** لا تُنسخ الروابط الرمزية: قد تشير خارج النسخة المؤقتة فيكتب المضيف عبرها. */

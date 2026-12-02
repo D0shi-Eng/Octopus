@@ -5,6 +5,7 @@ import { loadCatalog } from '@core/agents/load-catalog'
 import type { ScanReport } from '@core/domain/report'
 import { FixSession } from '@core/orchestrator/fix-session'
 import { scanProject } from '@core/orchestrator/scan'
+import { narrowTrustedReport } from '@core/report/refresh'
 import { assessProjectFolder } from '@core/tools/project-shape'
 import { realRoot } from '@core/util/path'
 import { catalogDir } from '../../paths'
@@ -13,6 +14,11 @@ import { readSettings } from '../../settings-file'
 import { handle } from '../guard'
 
 const sessions = new Map<string, FixSession>()
+/**
+ * آخر تقرير أنتجه الفحص في العملية الرئيسية لكل مشروع: مصدر الحقيقة لجلسة الإصلاح.
+ * الواجهة لا تستطيع إدخال نتيجة أو رقعة؛ يمكنها فقط تضييق القائمة ببصمات موجودة.
+ */
+const trustedReports = new Map<string, ScanReport>()
 let catalogPromise: ReturnType<typeof loadCatalog> | null = null
 let scanAbort: AbortController | null = null
 
@@ -49,7 +55,7 @@ export function registerScanHandlers(): void {
     if (shape.kind !== 'project') throw new Error(settings.locale === 'en' ? shape.messageEn : shape.messageAr)
     const resolved = await resolveProvider(settings.roles.analyze, project)
     if (resolved.note) event.sender.send('scan:event', { type: 'log', message: resolved.note })
-    return scanProject({
+    const report = await scanProject({
       root: project,
       catalog: agents,
       provider: resolved.provider,
@@ -63,6 +69,8 @@ export function registerScanHandlers(): void {
       codeql: settings.codeqlLicensed,
       onEvent: (payload) => event.sender.send('scan:event', payload)
     })
+    trustedReports.set(project, report)
+    return report
   })
   handle('scan:cancel', () => {
     scanAbort?.abort()
@@ -70,14 +78,17 @@ export function registerScanHandlers(): void {
   handle('fix:open', async (_event, report: ScanReport) => {
     const settings = readSettings()
     const { agents } = await catalog()
-    const project = realRoot(report.root)
+    const project = realRoot(typeof report?.root === 'string' ? report.root : '')
     if (!project) throw new Error('المسار ليس مجلداً')
+    const trusted = trustedReports.get(project)
+    if (!trusted) throw new Error(settings.locale === 'en' ? 'Scan this project before opening fixes.' : 'افحص المشروع قبل فتح الإصلاح.')
+    const authoritative = narrowTrustedReport(trusted, report)
     const fix = await resolveProvider(settings.roles.fix, project)
     const session = new FixSession({
       root: project, catalog: agents, limits: settings.limits, locale: settings.locale,
       fixProvider: fix.provider, fixModel: fix.model, checksPolicy: settings.checksPolicy
     })
-    const opened = await session.open(report)
+    const opened = await session.open(authoritative)
     keepSession(session)
     return { runId: session.runId, ...opened }
   })

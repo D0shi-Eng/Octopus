@@ -30,6 +30,7 @@ function recorder(log) {
   })
 }
 for (const c of cases) {
+  write('OCTOPUS_POC ' + NONCE + ' ' + JSON.stringify({ begin: c.key }) + '\\n')
   // كل حالة تبدأ بلا علامات من حالة سابقة.
   for (const marker of ['/tmp/octopus_cmd']) rmSync(marker, { force: true })
   try {
@@ -69,5 +70,6 @@ for (const c of cases) {
     out(c, 'blocked', 'harness error: ' + String(error).slice(0, 200))
   }
 }
+write('OCTOPUS_POC ' + NONCE + ' ' + JSON.stringify({ done: cases.length }) + '\\n')
 `
 }

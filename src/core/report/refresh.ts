@@ -30,3 +30,13 @@ export function reportAfterFixVerify(report: ScanReport, rescanned: Finding[]): 
   const seen = new Set(kept.map((finding) => finding.fingerprint))
   return reportWithFindings(report, [...kept, ...rescanned.filter((finding) => !seen.has(finding.fingerprint))])
 }
+
+/**
+ * تقرير جلسة الإصلاح من التقرير الموثوق في العملية الرئيسية فقط: الطلب القادم من الواجهة
+ * يضيّق القائمة ببصمات موجودة ولا يضيف نتيجة ولا رقعة ولا يغيّر الجذر.
+ */
+export function narrowTrustedReport(trusted: ScanReport, requested: unknown): ScanReport {
+  const list = (requested as { findings?: unknown } | null)?.findings
+  const wanted = new Set(Array.isArray(list) ? list.map((item) => (item as { fingerprint?: unknown } | null)?.fingerprint).filter((value): value is string => typeof value === 'string') : [])
+  return { ...trusted, findings: trusted.findings.filter((finding) => wanted.has(finding.fingerprint)) }
+}

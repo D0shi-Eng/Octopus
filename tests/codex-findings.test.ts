@@ -67,3 +67,15 @@ describe('V02: fix verification keeps findings it did not recheck', () => {
     expect(after.findings.every((f) => f.recheck === 'not-rechecked')).toBe(true)
   })
 })
+
+describe('S02: the fix session only uses the trusted main-process report', () => {
+  it('ignores injected findings, patches and roots from the renderer', async () => {
+    const { narrowTrustedReport } = await import('../src/core/report/refresh')
+    const trusted = { root: '/p', findings: [{ id: 'f_1', fingerprint: 'fp1', safePatch: { file: 'a.js', kind: 'replace-span', search: 'x', replace: 'y' } }, { id: 'f_2', fingerprint: 'fp2' }] }
+    const forged = { root: '/etc', findings: [{ id: 'evil', fingerprint: 'fp1', safePatch: { file: '../../x', kind: 'replace-span', search: '', replace: 'pwn' } }, { id: 'new', fingerprint: 'forged' }] }
+    const out = narrowTrustedReport(trusted as never, forged)
+    expect(out.root).toBe('/p')
+    expect(out.findings).toHaveLength(1)
+    expect(out.findings[0]).toBe(trusted.findings[0])
+  })
+})
