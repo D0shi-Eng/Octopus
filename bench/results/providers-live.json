@@ -1,12 +1,12 @@
 {
-  "at": "2026-12-02T07:48:04.237Z",
+  "at": "2026-12-02T22:09:12.100Z",
   "rows": [
     {
       "provider": "cli:claude",
       "model": "sonnet",
       "check": "analyze",
       "status": "PASS",
-      "ms": 12088,
+      "ms": 11328,
       "detail": "1 finding(s), line 2"
     },
     {
@@ -14,15 +14,15 @@
       "model": "sonnet",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 10289,
-      "detail": "دور الإصلاح: استبدل استدعاء `eval` في `src/a.js:2` بتحليل آمن للبيانات (مثل `JSON.parse` أو جدول دوال مسموح بها)، بحيث ل"
+      "ms": 10203,
+      "detail": "دور الإصلاح: استبدل استدعاء `eval` في `src/a.js:2` بمعالجة آمنة لا تنفّذ النص كشيفرة، مثل `JSON.parse` للبيانات أو جدول "
     },
     {
       "provider": "cli:claude",
       "model": "sonnet",
       "check": "verify-role",
       "status": "PASS",
-      "ms": 9918,
+      "ms": 9259,
       "detail": "supported with a verbatim quote"
     },
     {
@@ -30,7 +30,7 @@
       "model": "gpt-6.1-sol",
       "check": "analyze",
       "status": "PASS",
-      "ms": 125325,
+      "ms": 10503,
       "detail": "1 finding(s), line 2"
     },
     {
@@ -38,15 +38,15 @@
       "model": "gpt-6.1-sol",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 9169,
-      "detail": "دور الإصلاح: At `src/a.js:2`, replace `eval` with `JSON.parse` for JSON data or an explicit allowlist of supported opera"
+      "ms": 7348,
+      "detail": "دور الإصلاح: Replace eval at src/a.js:2 with a safe parser or explicit operation dispatch to prevent arbitrary JavaScrip"
     },
     {
       "provider": "cli:codex",
       "model": "gpt-6.1-sol",
       "check": "verify-role",
       "status": "PASS",
-      "ms": 6705,
+      "ms": 7578,
       "detail": "supported with a verbatim quote"
     },
     {
@@ -68,7 +68,7 @@
       "model": "gemini-3.5-flash-lite",
       "check": "analyze",
       "status": "PASS",
-      "ms": 6021,
+      "ms": 6131,
       "detail": "1 finding(s), line 2"
     },
     {
@@ -76,15 +76,15 @@
       "model": "gemini-3.5-flash-lite",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 5016,
-      "detail": "دور الإصلاح: The use of dynamic code evaluation on line 2 of `src/a.js` introduces a severe security vulnerability that "
+      "ms": 4730,
+      "detail": "دور الإصلاح: To resolve the `js-eval` vulnerability on line 2 of `src/a.js`, eliminate the use of `eval()` and replace i"
     },
     {
       "provider": "cli:gemini",
       "model": "gemini-3.5-flash-lite",
       "check": "verify-role",
       "status": "PASS",
-      "ms": 5996,
+      "ms": 7058,
       "detail": "supported with a verbatim quote"
     },
     {
@@ -92,7 +92,7 @@
       "model": "gemini-4-hydrogen-high",
       "check": "analyze",
       "status": "PASS",
-      "ms": 8108,
+      "ms": 10140,
       "detail": "1 finding(s), line 2"
     },
     {
@@ -100,15 +100,15 @@
       "model": "gemini-4-hydrogen-high",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 9258,
-      "detail": "دور الإصلاح: Replace the dynamic JavaScript evaluation at that location with a safe data parser or an explicit mapping t"
+      "ms": 12234,
+      "detail": "دور الإصلاح: Replace the dynamic JavaScript evaluation flagged by the `js-eval` finding with explicit control flow or sa"
     },
     {
       "provider": "cli:antigravity",
       "model": "gemini-4-hydrogen-high",
       "check": "verify-role",
       "status": "PASS",
-      "ms": 13522,
+      "ms": 12566,
       "detail": "supported with a verbatim quote"
     },
     {
@@ -137,23 +137,23 @@
       "model": "llama3.2:1b",
       "check": "analyze",
       "status": "PASS",
-      "ms": 603,
-      "detail": "1 finding(s), line undefined"
+      "ms": 4711,
+      "detail": "1 finding(s), line 2"
     },
     {
       "provider": "ollama",
       "model": "llama3.2:1b",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 134,
-      "detail": "دور الإصلاح: The file is a JavaScript file, and the line `js-eval` is likely a custom function or directive that is not "
+      "ms": 181,
+      "detail": "دور الإصلاح: The file is a JavaScript file, and the line `js-eval` is likely a custom function or directive that is bein"
     },
     {
       "provider": "ollama",
       "model": "llama3.2:1b",
       "check": "verify-role",
       "status": "FAIL",
-      "ms": 136,
+      "ms": 167,
       "detail": "vote dropped (no valid verbatim quote): {\"refuted\":\"Code-injection at src/a.js:2. The code is not a valid JavaScript expression, but rather a string containing "
     },
     {
@@ -161,8 +161,8 @@
       "model": "llama3.2:1b",
       "check": "tool-loop",
       "status": "FAIL",
-      "ms": 734,
-      "detail": "0 finding(s) via tool loop; tokens in/out 1055/180; The model received the full text in chunks: src/auth.js."
+      "ms": 375,
+      "detail": "0 finding(s) via tool loop; tokens in/out 509/76; The model received the full text in chunks: src/auth.js."
     },
     {
       "provider": "ollama",

@@ -77,3 +77,32 @@ describe('V02: absence in an unread file is not a resolution', () => {
     expect(reportAfterFixVerify(report, [], ['src/a.js']).findings).toEqual([])
   })
 })
+
+describe('real-project findings (POLARIS)', () => {
+  it('a vendored Python standard library is a dependency, not project code', async () => {
+    const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const path = await import('node:path')
+    const { inventory } = await import('../src/core/tools/inventory')
+    const root = await mkdtemp(path.join(tmpdir(), 'oct-vendored-'))
+    const lib = path.join(root, 'runtimes', 'python', 'Lib')
+    await mkdir(lib, { recursive: true })
+    for (const file of ['os.py', 'site.py', 'abc.py', 'bdb.py']) await writeFile(path.join(lib, file), 'x = 1\n')
+    await mkdir(path.join(root, 'lib'), { recursive: true })
+    await writeFile(path.join(root, 'lib', 'helpers.py'), 'y = 2\n')
+    const listed = await inventory(root)
+    const zone = (rel: string) => listed.files.find((file) => file.path === rel)?.zone
+    expect(zone('runtimes/python/Lib/bdb.py')).toBe('dependency')
+    expect(zone('lib/helpers.py')).toBe('project')
+    await rm(root, { recursive: true, force: true })
+  })
+
+  it('an environment variable name in quotes is not a secret', async () => {
+    const { verifyFindings } = await import('../src/core/verify/pipeline')
+    const finding = { id: 'c1', agentId: 'lang.js.security', ruleId: 'hardcoded-secret-node', severity: 'critical', title: 't', explanation: '', suggestion: '', file: 'src/e2e/suite.ts', line: 1, confidence: 'high', fingerprint: 'fp' } as unknown as Finding
+    const out = verifyFindings({ findings: [finding], texts: new Map([['src/e2e/suite.ts', 'const TOKEN_ENV = "APP_CONNECTOR_TEST_TOKEN";\n']]), semantic: [] } as unknown as Parameters<typeof verifyFindings>[0])
+    const all = [...out.kept, ...out.rejected]
+    expect(all.every((item) => item.verification?.verdict !== 'confirmed')).toBe(true)
+    expect(all.some((item) => item.verification?.gates.source.status === 'fail')).toBe(true)
+  })
+})

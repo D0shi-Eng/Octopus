@@ -1,6 +1,6 @@
 /** جرد كل ملف داخل المشروع. الحجم لا يُسقط ملفاً، والتجاهل المتبقي يُذكر صراحة. */
 
-import { createReadStream } from 'node:fs'
+import { createReadStream, existsSync } from 'node:fs'
 import { lstat, readdir, readFile, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import type { FileEntry } from '../domain/events'
@@ -11,7 +11,7 @@ import { languageFromPath } from './languages'
 import { isSensitivePath } from './sensitive'
 
 const SKIP_DIRS = new Set(['.git', '.octopus'])
-const DEPENDENCY_DIRS = new Set(['node_modules', 'vendor', 'bower_components', 'venv', '.venv'])
+const DEPENDENCY_DIRS = new Set(['node_modules', 'vendor', 'bower_components', 'venv', '.venv', 'site-packages', 'dist-packages', '__pypackages__'])
 /**
  * مخرجات بناء معروفة الأسماء: نسخ مولّدة من المصدر، فحصها يكرر النتائج ويضاعف الضجيج.
  * تُذكر في التغطية كمتجاهلة بسببها. لا يُعتمد على .gitignore هنا حتى لا يُخفى كود مزروع في مجلد متجاهل.
@@ -168,7 +168,7 @@ async function walk(
       })
       continue
     }
-    const nextZone = zone === 'dependency' || DEPENDENCY_DIRS.has(entry.name) ? 'dependency' : 'project'
+    const nextZone = zone === 'dependency' || DEPENDENCY_DIRS.has(entry.name) || (entry.isDirectory() && vendoredRuntime(abs, entry.name)) ? 'dependency' : 'project'
     if (info.isSymbolicLink()) {
       let real: string
       try {
@@ -190,6 +190,15 @@ async function walk(
     if (info.isDirectory()) await walk(rootReal, abs, nextZone, seenReal, files, ignored)
     else if (info.isFile()) pushFile(files, abs, rel, info.size, zone === 'dependency' || parentIsDependency(rel) ? 'dependency' : 'project')
   }
+}
+
+/**
+ * نسخة مضمّنة من مكتبة Python القياسية (runtimes/python/Lib، lib/python3.12): مكتبة لا شيفرة مشروع.
+ * التوقيع ملفات المكتبة نفسها، لا الاسم وحده؛ مجلد lib عادي في المشروع يبقى مشروعاً.
+ */
+function vendoredRuntime(abs: string, name: string): boolean {
+  if (!/^(?:Lib|lib|python3\.\d+)$/.test(name)) return false
+  return ['os.py', 'site.py', 'abc.py'].every((file) => existsSync(path.join(abs, file)))
 }
 
 function parentIsDependency(rel: string): boolean {

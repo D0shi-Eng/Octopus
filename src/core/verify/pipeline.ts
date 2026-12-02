@@ -193,6 +193,8 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
   else if (cluster.line && code != null && code.trim() === '') source = fail('The cited line is a comment or blank, not code.')
   else if (!classFitsFile(cls, cluster.file)) source = fail(`Class ${cls} does not apply to this file type.`)
   else if (cluster.line && code != null && sinkOnlyInString(cls, code) && cluster.semantic.length === 0) source = fail('The matched sink appears only inside a string literal, not as code.')
+  // قيمة السر الوحيدة في السطر اسم متغير بيئة ("APP_TEST_TOKEN")، لا سر (وُجد على مشروع حقيقي).
+  else if (cls === 'secret' && raw != null && envNameOnly(raw)) source = fail('The quoted value is an environment variable name, not a secret.')
   else source = pass('The cited line exists and is code.')
 
   const context = cluster.file && isTestOrFixturePath(cluster.file) ? 'test' as const : undefined
@@ -333,4 +335,10 @@ function sinkOnlyInString(cls: string, code: string): boolean {
   const pattern = SINK_CODE[cls]
   if (!pattern) return false
   return pattern.test(code) && !pattern.test(stripStrings(code))
+}
+
+/** كل النصوص الحرفية في السطر أسماء متغيرات بيئة بأحرف كبيرة وشرطات سفلية. */
+function envNameOnly(line: string): boolean {
+  const values = [...line.matchAll(/(['"`])([^'"`]*)\1/g)].map((match) => match[2])
+  return values.length > 0 && values.every((value) => /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/.test(value))
 }
