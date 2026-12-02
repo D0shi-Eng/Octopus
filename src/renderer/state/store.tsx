@@ -239,7 +239,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const generation = openGen.current
         const verify = await window.octopus.verifyFix(runId)
         if (openGen.current !== generation) return
-        setReport((current) => (current ? reportAfterFixVerify(current, verify.unresolvedFindings) : current))
+        setReport((current) => (current ? reportAfterFixVerify(current, verify.unresolvedFindings, verify.recheckedFiles) : current))
         stepFix(runId, 'verified', { verify })
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : 'تعذّر التحقق')

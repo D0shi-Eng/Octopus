@@ -124,6 +124,8 @@ export interface VerifyResult {
   iterations: number
   stopReason: StopReason
   unresolvedFindings: Finding[]
+  /** ملفات أعاد الفحص الحتمي قراءتها فعلاً؛ نتيجة في ملف خارجها لم يُعَد فحصها (V02). */
+  recheckedFiles?: string[]
   unresolvedChecks: CheckResult[]
   notes: string[]
   honestyAr: string

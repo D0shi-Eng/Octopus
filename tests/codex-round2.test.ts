@@ -67,3 +67,13 @@ describe('F02: Python os import placement', () => {
     expect(aliased.ok && aliased.text.split('\n')).toContain('import os')
   })
 })
+
+describe('V02: absence in an unread file is not a resolution', () => {
+  it('keeps a catalog finding whose file was not reread', async () => {
+    const { reportAfterFixVerify } = await import('../src/core/report/refresh')
+    const finding = { id: 'c1', agentId: 'lang.js.security', ruleId: 'js-eval', severity: 'high', title: 't', explanation: '', suggestion: '', file: 'src/a.js', line: 2, confidence: 'high', fingerprint: 'fp' } as unknown as Finding
+    const report = { findings: [finding], coverage: { agentsSkippedNoLlm: [], unscanned: [], unreadable: [], ignored: [], files: [], scanners: [], catalogSize: 1, agentsSelected: 0, agentsRan: 0, filesSeen: 1, filesRead: 1, truncated: false, binaries: 0, dependencyFiles: 0, unscannedCount: 0 } } as unknown as Parameters<typeof reportAfterFixVerify>[0]
+    expect(reportAfterFixVerify(report, [], ['src/b.js']).findings.map((f) => f.recheck)).toEqual(['not-rechecked'])
+    expect(reportAfterFixVerify(report, [], ['src/a.js']).findings).toEqual([])
+  })
+})

@@ -14,7 +14,7 @@ import { clearSnapshot, restoreSnapshot, saveSnapshot, snapshotExists } from '..
 import { loadMemory, rememberDecision, saveMemory } from '../memory/project-memory'
 import { honesty } from '../report/honesty'
 import { detectStack } from '../tools/detect-stack'
-import { inventory } from '../tools/inventory'
+import { inventory, readTextFile } from '../tools/inventory'
 import { detectChecks } from '../tools/test-plan'
 import { runAllowed } from '../tools/command'
 import { runInSandbox, type ChecksPolicy } from '../sandbox/docker'
@@ -136,7 +136,7 @@ export class FixSession {
     const acceptedFingerprints = new Set(
       this.proposals.filter((item) => this.accepted.has(item.id)).map((item) => item.fingerprint)
     )
-    const freshFindings = await this.rescan()
+    const freshFindings = (await this.rescan()).findings
     const fresh = await proposeFixes(this.options.root, freshFindings)
     const allowed = proposalsForAcceptedFingerprints(acceptedFingerprints, fresh)
     if (this.report) {
@@ -181,7 +181,9 @@ export class FixSession {
       locale: this.options.locale ?? 'ar',
       memory
     })
-    return ran.findings
+    // الملفات التي قُرئت فعلاً: غياب نتيجة في ملف لم يُقرأ ليس دليلاً على حلّها (V02).
+    const readable = await Promise.all(projectFiles.filter((file) => file.kind === 'text').map(async (file) => ((await readTextFile(file.absPath)) == null ? null : file.path)))
+    return { findings: ran.findings, rechecked: readable.filter((file): file is string => file != null) }
   }
 
   /**
@@ -216,7 +218,8 @@ export class FixSession {
   }
 
   private async finish(stop: StopReason): Promise<VerifyResult> {
-    const unresolvedFindings = await this.rescan()
+    const rescan = await this.rescan()
+    const unresolvedFindings = rescan.findings
     const unresolvedChecks = this.lastChecks.filter((check) => !check.ok)
     const coverage = this.report?.coverage ?? {
       catalogSize: this.options.catalog.length,
@@ -241,6 +244,7 @@ export class FixSession {
       iterations: this.guard.snapshot().iterations,
       stopReason: stop,
       unresolvedFindings,
+      recheckedFiles: rescan.rechecked,
       unresolvedChecks,
       notes: [
         ...this.lastNotes,

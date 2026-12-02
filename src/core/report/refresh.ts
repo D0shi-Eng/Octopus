@@ -23,9 +23,11 @@ const RECHECKED = new Set(['catalog', 'project-rule'])
  * ونتائج بقية المحركات (دلالي، نموذج، اعتماديات، بنيوي، خارجي) تبقى معلّمة «لم يُعَد فحصها»
  * بدل أن تختفي كأنها حُلّت.
  */
-export function reportAfterFixVerify(report: ScanReport, rescanned: Finding[]): ScanReport {
+export function reportAfterFixVerify(report: ScanReport, rescanned: Finding[], recheckedFiles?: string[]): ScanReport {
+  const readable = recheckedFiles ? new Set(recheckedFiles) : null
+  const rechecked = (finding: Finding) => RECHECKED.has(engineOf(finding)) && (!readable || !finding.file || readable.has(finding.file))
   const kept = report.findings
-    .filter((finding) => !RECHECKED.has(engineOf(finding)))
+    .filter((finding) => !rechecked(finding))
     .map((finding) => ({ ...finding, recheck: 'not-rechecked' as const }))
   const seen = new Set(kept.map((finding) => finding.fingerprint))
   return reportWithFindings(report, [...kept, ...rescanned.filter((finding) => !seen.has(finding.fingerprint))])
