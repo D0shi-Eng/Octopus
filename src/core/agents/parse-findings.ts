@@ -25,9 +25,11 @@ function normalize(agentId: string, item: unknown, knownFiles: Set<string>): Fin
   const explanation = text(row.explanation)
   const suggestion = text(row.suggestion)
   if (!severity || !title || !explanation || !suggestion) return []
-  const file = typeof row.file === 'string' && knownFiles.has(row.file) ? row.file : undefined
+  // مرجع ملف لا وجود له يُرفض ولا يتحول إلى نتيجة بلا ملف.
+  if (row.file != null && !(typeof row.file === 'string' && knownFiles.has(row.file))) return []
+  const file = typeof row.file === 'string' ? row.file : undefined
   const line = typeof row.line === 'number' && row.line > 0 ? Math.floor(row.line) : undefined
-  const ruleId = typeof row.ruleId === 'string' && row.ruleId ? row.ruleId.slice(0, 80) : 'llm'
+  const ruleId = modelRuleId(row.ruleId)
   const fingerprint = shortHash(`${agentId}:${ruleId}:${file ?? ''}:${line ?? 0}:${title}`)
   return [{
     id: `m_${fingerprint.slice(0, 10)}`,
@@ -43,6 +45,15 @@ function normalize(agentId: string, item: unknown, knownFiles: Set<string>): Fin
     confidence: 'low',
     fingerprint
   }]
+}
+
+/**
+ * معرّف قاعدة النموذج في نطاق model.* دائماً: النموذج لا يستطيع انتحال محرك موثوق
+ * (npm-audit، sem.*، semgrep-…) فيتجاوز بوابات التحقق. المحارف خارج [\w.-] تُحذف.
+ */
+export function modelRuleId(raw: unknown): string {
+  const clean = typeof raw === 'string' ? raw.replace(/[^\w.-]/g, '').slice(0, 72) : ''
+  return `model.${clean.replace(/^model\./, '') || 'llm'}`
 }
 
 function text(value: unknown): string {

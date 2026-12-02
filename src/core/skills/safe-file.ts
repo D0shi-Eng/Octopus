@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readSync, writeSync } from 'node:fs'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { TextDecoder } from 'node:util'
 
 export const AUDIT_INPUT_MAX_BYTES = 5 * 1024 * 1024
@@ -215,13 +216,22 @@ function runWindows(root: string, file: string, mode: 'read' | 'write', maxBytes
   return stdout
 }
 
+/**
+ * مسار السكربت المساعد من موارد التطبيق أو من شجرة الكود نفسها، لا من مجلد العمل أبداً:
+ * مجلد العمل قد يكون مستودعاً غير موثوق، وتشغيل سكربت منه تنفيذ لكود المستودع على المضيف.
+ */
+export function windowsScriptCandidates(moduleDir: string, resources: string | undefined): string[] {
+  const out: string[] = []
+  if (resources) out.push(path.join(resources, 'win-safe-file.ps1'))
+  // التطوير والاختبار: src/core/skills أو out/main ← جذر الكود/scripts.
+  for (const up of ['../../..', '../..']) out.push(path.resolve(moduleDir, up, 'scripts', 'win-safe-file.ps1'))
+  return out
+}
+
 function windowsScript(): string {
-  const resources = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath ?? ''
-  const candidates = [
-    path.join(process.cwd(), 'scripts', 'win-safe-file.ps1'),
-    path.join(resources, 'win-safe-file.ps1')
-  ]
-  const found = candidates.find((candidate) => existsSync(candidate))
+  const resources = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath
+  const moduleDir = path.dirname(fileURLToPath(import.meta.url))
+  const found = windowsScriptCandidates(moduleDir, resources).find((candidate) => existsSync(candidate))
   if (!found) throw new SafeFileError('win-safe-file.ps1 missing')
   return found
 }

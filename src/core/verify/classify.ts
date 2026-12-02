@@ -4,6 +4,8 @@ import type { Finding } from '../domain/finding'
 import type { Engine } from '../domain/verification'
 
 export function engineOf(finding: Finding): Engine {
+  // هوية المحرك من أصل النتيجة لا من معرّف القاعدة: نتيجة النموذج تبقى نموذجاً مهما سمّت قاعدتها.
+  if (finding.id.startsWith('m_') || finding.ruleId.startsWith('model.')) return 'model'
   if (finding.ruleId.startsWith('sem.')) return 'semantic'
   if (finding.ruleId.startsWith('arch.')) return 'architecture'
   if (finding.agentId === 'semgrep' || finding.ruleId.startsWith('semgrep-')) return 'semgrep'

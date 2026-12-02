@@ -60,7 +60,7 @@ describe('المنسق', () => {
     expect(rules.has('tracked-env')).toBe(true)
     expect(rules.has('wildcard-deps')).toBe(true)
     expect(rules.has('docker-latest')).toBe(true)
-    expect(rules.has('discount-logic')).toBe(true)
+    expect(rules.has('model.discount-logic')).toBe(true)
     const dumped = JSON.stringify(report)
     expect(dumped).not.toContain('EXAMPLEKEY')
     expect(dumped).not.toContain('super-secret-value')
