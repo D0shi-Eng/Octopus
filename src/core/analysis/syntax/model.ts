@@ -88,6 +88,8 @@ function isExported(node: SyntaxNode, name: string, lang: SyntaxLang): boolean {
   let current: SyntaxNode | null = node
   for (let depth = 0; current && depth < 4; depth++) {
     if (current.type === 'export_statement') return true
+    // CommonJS: exports.f = function …، module.exports.f = …، module.exports = { f() {} }
+    if (current.type === 'assignment_expression' && /^(?:module\.)?exports(?:\.|$)/.test(current.childForFieldName('left')?.text ?? '')) return true
     current = current.parent
   }
   return false
@@ -127,6 +129,25 @@ function collectImports(root: SyntaxNode, file: string, lang: SyntaxLang): Impor
       for (const ns of stmt.descendantsOfType('namespace_import')) {
         const id = ns?.descendantsOfType('identifier')[0]?.text
         if (id) out.push({ file, local: id, imported: '*', source })
+      }
+    }
+    // CommonJS: const store = require('./store') ← نطاق كامل؛ const { a, b: c } = require('./x') ← أسماء.
+    for (const decl of root.descendantsOfType('variable_declarator')) {
+      const value = decl?.childForFieldName('value')
+      const call = /^require\s*\(\s*['"`]([^'"`]+)['"`]\s*\)$/.exec(value?.text ?? '')
+      const target = decl?.childForFieldName('name')
+      if (!call || !target) continue
+      if (target.type === 'identifier') out.push({ file, local: target.text, imported: '*', source: call[1] })
+      else if (target.type === 'object_pattern') {
+        for (const part of target.namedChildren) {
+          if (!part) continue
+          if (part.type === 'shorthand_property_identifier_pattern') out.push({ file, local: part.text, imported: part.text, source: call[1] })
+          else if (part.type === 'pair_pattern') {
+            const key = part.childForFieldName('key')?.text
+            const val = part.childForFieldName('value')?.text
+            if (key && val) out.push({ file, local: val, imported: key, source: call[1] })
+          }
+        }
       }
     }
   }

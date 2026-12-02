@@ -57,6 +57,8 @@ export function enclosingFunction(lines: string[], sinkIndex: number, family: La
   return null
 }
 
+const AUGMENTED = /^\s*([A-Za-z_$][\w$]*)\s*(?:\+|\|\||\?\?|\|)=\s*(.+)/
+
 /** الطرف الأيمن كله استدعاء تحويل رقمي واحد (لا جزء من تعبير أكبر). */
 const NUMERIC_CONVERSION: Record<string, RegExp> = {
   py: /^(?:int|float|bool|decimal\.Decimal|Decimal|uuid\.UUID)\s*\([^()]*\)$/,
@@ -70,7 +72,23 @@ const word = (name: string) => new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\
  * يعيد مسار التدفق إن كان تعبير المصرف يحمل قيمة ملوّثة.
  * sinkExpr هو جزء السطر الذي يصل إلى المصرف (الوسيط أو الطرف الأيمن).
  */
-export function traceFlow(lines: string[], sinkIndex: number, sinkExpr: string, family: LangFamily): FlowStep[] | null {
+/**
+ * يحذف استدعاءات المعقِّم من التعبير قبل فحص التلوث: escape(x) لا يحمل x إلى مصرف HTML.
+ * المعقِّم خاص بالفئة؛ تهريب HTML لا يحمي SQL، فلا يُمرَّر إلا لفئته.
+ */
+export function withoutSanitizers(expr: string, sanitizer?: RegExp): string {
+  if (!sanitizer) return expr
+  let out = expr
+  for (let guard = 0; guard < 5; guard++) {
+    const next = out.replace(new RegExp(String.raw`(?:${sanitizer.source})\s*\((?:[^()]|\([^()]*\))*\)`, 'g'), '""')
+    if (next === out) break
+    out = next
+  }
+  return out
+}
+
+export function traceFlow(lines: string[], sinkIndex: number, rawSinkExpr: string, family: LangFamily, sanitizer?: RegExp): FlowStep[] | null {
+  const sinkExpr = withoutSanitizers(rawSinkExpr, sanitizer)
   const source = REQUEST_SOURCE[family]
   if (source && source.test(sinkExpr)) {
     return [
@@ -83,12 +101,26 @@ export function traceFlow(lines: string[], sinkIndex: number, sinkExpr: string, 
   const start = fn ? fn.index : Math.max(0, sinkIndex - 60)
   if (fn) for (const name of fn.params) tainted.set(name, [{ line: fn.index + 1, kind: 'source', name }])
   const assign = ASSIGN[family]
+  const bodyIndent = bodyIndentOf(lines, fn ? fn.index : null)
   for (let index = start + (fn ? 1 : 0); index < sinkIndex; index++) {
     const text = lines[index] ?? ''
+    // الإسناد المركّب يُبقي التلوث القائم ويضيف تلوث الطرف الأيمن: x += y.
+    const augmented = AUGMENTED.exec(text)
+    if (augmented) {
+      const [, target, rawRhs] = augmented
+      const rhs = withoutSanitizers(rawRhs, sanitizer)
+      if (tainted.has(target)) continue
+      const step = source?.test(rhs)
+        ? [{ line: index + 1, kind: 'source' as const, name: (source.exec(rhs)?.[0] ?? 'request').trim() }]
+        : [...tainted].find(([name]) => word(name).test(rhs))?.[1]
+      if (step) tainted.set(target, source?.test(rhs) ? step : [...step, { line: index + 1, kind: 'propagation', name: target }])
+      continue
+    }
     const match = assign?.exec(text)
     if (!match) continue
-    const [, target, rhs] = match
-    if (!target || !rhs) continue
+    const [, target, rawRhs] = match
+    if (!target || !rawRhs) continue
+    const rhs = withoutSanitizers(rawRhs, sanitizer)
     if (source && source.test(rhs)) {
       tainted.set(target, [{ line: index + 1, kind: 'source', name: (source.exec(rhs)?.[0] ?? 'request').trim() }])
       continue
@@ -98,15 +130,40 @@ export function traceFlow(lines: string[], sinkIndex: number, sinkExpr: string, 
       tainted.delete(target)
       continue
     }
-    for (const [name, steps] of tainted) {
-      if (name !== target && word(name).test(rhs)) {
-        tainted.set(target, [...steps, { line: index + 1, kind: 'propagation', name: target }])
-        break
-      }
+    const carried = withoutLookups(rhs, tainted)
+    const from = [...tainted].find(([name]) => name !== target && word(name).test(carried))
+    if (from) {
+      tainted.set(target, [...from[1], { line: index + 1, kind: 'propagation', name: target }])
+    } else if (indentOf(text) <= bodyIndent) {
+      // إسناد قيمة نظيفة في مستوى جسم الدالة (لا داخل فرع) يقتل التلوث السابق: x = "42".
+      // داخل فرع يبقى التلوث (تحليل «قد»): مسار آخر قد يحمل القيمة الملوّثة.
+      tainted.delete(target)
     }
   }
+  const atSink = withoutLookups(sinkExpr, tainted)
   for (const [name, steps] of tainted) {
-    if (word(name).test(sinkExpr)) return [...steps, { line: sinkIndex + 1, kind: 'sink', name }]
+    if (word(name).test(atSink)) return [...steps, { line: sinkIndex + 1, kind: 'sink', name }]
   }
   return null
+}
+
+const indentOf = (line: string) => /^[ \t]*/.exec(line)![0].replace(/\t/g, '    ').length
+
+/** مسافة البادئة لأول سطر في جسم الدالة. */
+function bodyIndentOf(lines: string[], fnIndex: number | null): number {
+  if (fnIndex == null) return 0
+  for (let index = fnIndex + 1; index < lines.length && index < fnIndex + 20; index++) {
+    if ((lines[index] ?? '').trim()) return indentOf(lines[index])
+  }
+  return 0
+}
+
+/**
+ * البحث في كائن غير ملوّث بمفتاح ملوّث يعيد قيمة من الكائن لا من المدخل:
+ * NAMES[key]، NAMES.get(key). يُستبدل التعبير بنص فارغ قبل فحص الانتشار.
+ */
+export function withoutLookups(expr: string, tainted: Map<string, unknown>): string {
+  return expr
+    .replace(/\b([A-Za-z_$][\w$]*)\s*\[[^\[\]]*\]/g, (whole, base: string) => (tainted.has(base) ? whole : '""'))
+    .replace(/\b([A-Za-z_][\w]*)\.get\s*\([^()]*\)/g, (whole, base: string) => (tainted.has(base) || /^(?:request|req|r|params|query|args|form|os)$/.test(base) ? whole : '""'))
 }

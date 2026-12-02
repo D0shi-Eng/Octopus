@@ -98,3 +98,45 @@ describe('blackboard keeps distinct classes on one line', () => {
     expect(board.addFinding({ ...base, id: '3', ruleId: 'sec.topic.xss', fingerprint: 'x3' })).toBe(false)
   })
 })
+
+describe('augmented assignment propagates taint', () => {
+  it('tracks x += tainted in Python and JS', () => {
+    const py = ['def run(arg):', '    cmd = "echo "', '    cmd += f"{arg}"', '    subprocess.run(cmd, shell=True)']
+    expect(traceFlow(py, 3, 'cmd, shell=True)', 'py')).not.toBeNull()
+    const js = ['function q(id) {', "  let sql = 'SELECT * FROM t WHERE id = '", '  sql += id', '  db.query(sql)', '}']
+    expect(traceFlow(js, 3, 'sql)', 'js')).not.toBeNull()
+  })
+})
+
+describe('Flask view returning request data as HTML', () => {
+  it('flags a route that returns a string built from request input', async () => {
+    const { analyzeFile } = await import('../src/core/analysis/semantic')
+    const text = [
+      'from flask import Flask, request, jsonify',
+      "@app.route('/hi')",
+      'def hi():',
+      "    name = request.args.get('n', '')",
+      "    out = '<p>' + name",
+      '    return out',
+      "@app.route('/api')",
+      'def api():',
+      "    return jsonify({'n': request.args.get('n')})",
+      'def helper(v):',
+      '    return v'
+    ].join('\n')
+    const xss = analyzeFile('views.py', text).filter((f) => f.cls === 'xss')
+    expect(xss.map((f) => [f.line, Boolean(f.flow)])).toEqual([[6, true]])
+  })
+})
+
+describe('class-specific sanitizers', () => {
+  it('cuts taint through an HTML escape for XSS only', async () => {
+    const { withoutSanitizers } = await import('../src/core/analysis/taint')
+    expect(withoutSanitizers('f"<b>{escape_for_html(str(p))}</b>"', /\b[\w.]*escape\w*/)).toBe('f"<b>{""}</b>"')
+    const { analyzeFile } = await import('../src/core/analysis/semantic')
+    const view = ['from flask import request', "@app.post('/x')", 'def x():', "    v = request.form.get('v')", '    out = ""', '    out += f"<i>{html.escape(v)}</i>"', '    return out'].join('\n')
+    expect(analyzeFile('v.py', view).filter((f) => f.cls === 'xss')).toHaveLength(0)
+    const sql = ['def q(v):', '    s = "SELECT * FROM t WHERE a = \'" + html.escape(v) + "\'"', '    cur.execute(s)'].join('\n')
+    expect(analyzeFile('q.py', sql).some((f) => f.cls === 'sqli' && f.flow)).toBe(true)
+  })
+})

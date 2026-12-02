@@ -97,9 +97,36 @@ function templateFiles(name: string, files: string[]): string[] {
   return files.filter((file) => TEMPLATE_EXT.test(file) && (file.endsWith(`/${wanted}`) || file === wanted || file.replace(TEMPLATE_EXT, '').endsWith(`/${wanted}`) || file.replace(TEMPLATE_EXT, '') === wanted))
 }
 
+/** قالب Jinja مضمّن: tpl = env.from_string('…{{ x | safe }}…') ثم tpl.render(x=value). */
+function inlineTemplates(file: string, text: string): SemanticFinding[] {
+  if (familyOf(file) !== 'py') return []
+  const lines = stripComments(text, 'py')
+  const out: SemanticFinding[] = []
+  lines.forEach((line, index) => {
+    const def = /\b([A-Za-z_]\w*)\s*=\s*[\w.]*from_string\s*\(\s*[rbu]?(['"])(.*?)\2/.exec(line)
+    if (!def) return
+    const [, name, , body] = def
+    for (let next = index + 1; next < lines.length && next <= index + 15; next++) {
+      const call = new RegExp(`\\b${name}\\.render\\s*\\(`).exec(lines[next] ?? '')
+      if (!call) continue
+      const args = namedArgs(callText(lines, next, call.index + call[0].length - 1).text, 'py')
+      for (const arg of args) {
+        const flow = traceFlow(lines, next, arg.expr, 'py')
+        if (!flow?.[0] || rawOutputs(body, arg.name).length === 0) continue
+        out.push({
+          cls: 'xss', cwe: CWE.xss, file, line: index + 1, ruleId: 'sem.template.raw', severity: 'medium', literal: false,
+          flow: [...flow.slice(0, -1), { line: next + 1, kind: 'propagation', name: `${name}.render(${arg.name})` }, { line: index + 1, kind: 'sink', name: arg.name }]
+        })
+      }
+      break
+    }
+  })
+  return out
+}
+
 export function analyzeTemplates(texts: Map<string, string>): SemanticFinding[] {
   const files = [...texts.keys()]
-  const out: SemanticFinding[] = []
+  const out: SemanticFinding[] = [...[...texts].flatMap(([file, text]) => inlineTemplates(file, text))]
   const seen = new Set<string>()
   for (const [file, text] of texts) {
     for (const binding of bindings(file, text)) {

@@ -72,6 +72,9 @@ function sameSpot(a: Cluster, file: string | undefined, line: number | undefined
   return a.line === line
 }
 
+/** اسم مصدر طلب صريح (لا معامل دالة). */
+const REQUEST_NAME = /\b(?:req|request|r)\.|\bprocess\.argv|\bsys\.argv|\binput\s*\(|\bos\.Args|location\.|document\.cookie/
+
 export function verifyFindings(input: VerifyInput): VerifyOutput {
   const clusters: Cluster[] = []
   for (const finding of input.findings) {
@@ -220,6 +223,10 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
   else if (FLOW.has(cls)) {
     if (reach?.origin === 'constant-only') flow = fail(reach.detail)
     else if (reach?.origin === 'request') flow = pass(reach.detail)
+    // معامل دالة داخلية غير مصدّرة ولا مستدعٍ يمرّر إليها مدخلاً خارجياً: المعامل ليس مصدراً غير موثوق.
+    else if (reach?.origin === 'parameter' && reach.exported === false && localFlow?.[0]?.kind === 'source' && !REQUEST_NAME.test(localFlow[0].name)) {
+      flow = fail(`${reach.detail} The function is not exported, so the parameter is not an untrusted entry point.`)
+    }
     else flow = localFlow
       ? pass(`Untrusted value traced from line ${localFlow[0].line} (${localFlow[0].name}) to the sink.`)
       : fail('No path from an untrusted source to this sink was traced.')

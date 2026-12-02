@@ -1,0 +1,364 @@
+{
+  "label": "base-cls-corpus",
+  "catalogSize": 524,
+  "scanMillis": 23921,
+  "metrics": {
+    "all": {
+      "tp": 21,
+      "fp": 41,
+      "fn": 0,
+      "total": 62,
+      "precision": 0.339,
+      "recall": 1
+    },
+    "serious": {
+      "tp": 17,
+      "fp": 9,
+      "fn": 4,
+      "total": 26,
+      "precision": 0.654,
+      "recall": 0.81
+    },
+    "claims": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 4,
+      "total": 17,
+      "precision": 1,
+      "recall": 0.81
+    },
+    "confirmed": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 4,
+      "total": 17,
+      "precision": 1,
+      "recall": 0.81
+    }
+  },
+  "rows": {
+    "vulnerable-shop": {
+      "labels": 8,
+      "all": {
+        "tp": 8,
+        "fp": 10,
+        "fn": 0,
+        "total": 18,
+        "wrongClass": 0,
+        "fpList": [
+          "package.json:undefined:wildcard-deps:rule:wildcard-deps",
+          "Dockerfile:1:fw.docker.performance:rule:fw.docker.performance",
+          "scripts/lint-check.js:5:sec.topic.path-traversal:path-traversal",
+          "test/discount.test.js:2:sec.topic.path-traversal:path-traversal",
+          "test/security.test.js:4:sec.topic.path-traversal:path-traversal",
+          "test/security.test.js:8:sec.topic.path-traversal:path-traversal",
+          "src/auth.js:2:arch.dead-export:rule:arch.dead-export",
+          "src/http.js:4:arch.dead-export:rule:arch.dead-export",
+          "src/query.js:2:arch.dead-export:rule:arch.dead-export",
+          "src/render.js:2:arch.dead-export:rule:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 1,
+        "total": 8,
+        "wrongClass": 0,
+        "fpList": [
+          "package.json:undefined:wildcard-deps:rule:wildcard-deps"
+        ]
+      },
+      "claims": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1,
+        "total": 7,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "total": 8,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 4
+    },
+    "py-vuln": {
+      "labels": 8,
+      "all": {
+        "tp": 8,
+        "fp": 9,
+        "fn": 0,
+        "total": 17,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests",
+          "requirements.txt:undefined:registry-newer:rule:registry-newer",
+          "app/views.py:23:sem.sql.concat:sqli",
+          "app/views.py:10:arch.dead-export:rule:arch.dead-export",
+          "app/views.py:14:arch.dead-export:rule:arch.dead-export",
+          "app/views.py:18:arch.dead-export:rule:arch.dead-export",
+          "app/views.py:22:arch.dead-export:rule:arch.dead-export",
+          "app/views.py:26:arch.dead-export:rule:arch.dead-export",
+          "app/views.py:30:arch.dead-export:rule:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 6,
+        "fp": 2,
+        "fn": 2,
+        "total": 8,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests",
+          "requirements.txt:undefined:registry-newer:rule:registry-newer"
+        ]
+      },
+      "claims": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 2,
+        "total": 6,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 2,
+        "total": 6,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 6
+    },
+    "go-vuln": {
+      "labels": 3,
+      "all": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 0,
+        "total": 5,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests",
+          "main.go:12:sem.sql.concat:sqli"
+        ]
+      },
+      "serious": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "total": 3,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "total": 2,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "total": 2,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 0
+    },
+    "clean-js": {
+      "labels": 0,
+      "all": {
+        "tp": 0,
+        "fp": 6,
+        "fn": 0,
+        "total": 6,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests",
+          "src/store.js:4:arch.dead-export:rule:arch.dead-export",
+          "src/store.js:8:arch.dead-export:rule:arch.dead-export",
+          "src/store.js:12:arch.dead-export:rule:arch.dead-export",
+          "src/store.js:16:arch.dead-export:rule:arch.dead-export",
+          "src/store.js:25:arch.dead-export:rule:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "total": 1,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 5
+    },
+    "clean-py": {
+      "labels": 0,
+      "all": {
+        "tp": 0,
+        "fp": 8,
+        "fn": 0,
+        "total": 8,
+        "wrongClass": 0,
+        "fpList": [
+          "svc/service.py:18:lang.python.performance:rule:lang.python.performance",
+          "undefined:undefined:no-tests:rule:no-tests",
+          "requirements.txt:undefined:registry-newer:rule:registry-newer",
+          "svc/service.py:9:arch.dead-export:rule:arch.dead-export",
+          "svc/service.py:13:arch.dead-export:rule:arch.dead-export",
+          "svc/service.py:17:arch.dead-export:rule:arch.dead-export",
+          "svc/service.py:21:arch.dead-export:rule:arch.dead-export",
+          "svc/service.py:25:arch.dead-export:rule:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "total": 2,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests",
+          "requirements.txt:undefined:registry-newer:rule:registry-newer"
+        ]
+      },
+      "claims": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 5
+    },
+    "js-interproc": {
+      "labels": 1,
+      "all": {
+        "tp": 1,
+        "fp": 3,
+        "fn": 0,
+        "total": 4,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests",
+          "src/routes.js:3:arch.dead-export:rule:arch.dead-export",
+          "src/routes.js:8:arch.dead-export:rule:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "total": 2,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "total": 1,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "total": 1,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 2
+    },
+    "py-interproc": {
+      "labels": 1,
+      "all": {
+        "tp": 1,
+        "fp": 3,
+        "fn": 0,
+        "total": 4,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests",
+          "app/db.py:2:sem.sql.concat:sqli",
+          "app/api.py:6:arch.dead-export:rule:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "total": 2,
+        "wrongClass": 0,
+        "fpList": [
+          "undefined:undefined:no-tests:rule:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "total": 1,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "total": 0,
+        "wrongClass": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 1
+    }
+  }
+}

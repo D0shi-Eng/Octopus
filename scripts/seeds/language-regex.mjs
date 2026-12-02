@@ -18,7 +18,7 @@ export const REGEX = {
   security: {
     js: String.raw`\beval\s*\(|\bnew\s+Function\s*\(|\.(?:inner|outer)HTML\s*=|dangerouslySetInnerHTML|child_process\.exec(?:Sync)?\s*\(`,
     py: String.raw`\b(?:eval|exec)\s*\(|pickle\.loads?\s*\(|\byaml\.load\s*\((?![^)]*SafeLoader)|shell\s*=\s*True|os\.system\s*\(`,
-    go: String.raw`exec\.Command\s*\(\s*"(?:sh|bash|cmd(?:\.exe)?)"|template\.HTML\s*\(`,
+    go: String.raw`exec\.Command(?:Context)?\s*\((?:\s*\w+\s*,)?\s*"(?:sh|bash|cmd(?:\.exe)?)"|template\.HTML\s*\(`,
     jvm: String.raw`Runtime\.getRuntime\(\)\.exec\s*\(|new\s+ObjectInputStream\s*\(`,
     cs: String.raw`\bBinaryFormatter\b|Process\.Start\s*\(`,
     rb: String.raw`\beval\s*\(|Marshal\.load\s*\(|YAML\.load\s*\(`,

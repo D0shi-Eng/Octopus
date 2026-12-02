@@ -1,0 +1,39 @@
+{
+  "label": "base-holdout-v1",
+  "catalogSize": 524,
+  "scanMillis": 22380,
+  "metrics": {
+    "all": {
+      "tp": 13,
+      "fp": 42,
+      "fn": 9,
+      "total": 55,
+      "precision": 0.236,
+      "recall": 0.591
+    },
+    "serious": {
+      "tp": 8,
+      "fp": 19,
+      "fn": 14,
+      "total": 27,
+      "precision": 0.296,
+      "recall": 0.364
+    },
+    "claims": {
+      "tp": 8,
+      "fp": 6,
+      "fn": 14,
+      "total": 14,
+      "precision": 0.571,
+      "recall": 0.364
+    },
+    "confirmed": {
+      "tp": 10,
+      "fp": 3,
+      "fn": 12,
+      "total": 13,
+      "precision": 0.769,
+      "recall": 0.455
+    }
+  }
+}

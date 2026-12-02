@@ -15,6 +15,8 @@ export interface SinkReach {
   origin: Reach
   trace: FlowStepView[]
   detail: string
+  /** للأصل parameter: هل الدالة مصدّرة (واجهة عامة يصلها مستدعٍ خارجي)؟ */
+  exported?: boolean
 }
 
 interface Summary {
@@ -122,7 +124,7 @@ export function analyzeReach(models: FileModel[], semantic: SemanticFinding[], t
       result.set(sinkKey, { origin: 'request', trace: steps, detail: `Untrusted request value ${source.name} reaches the sink in the same function.` })
       continue
     }
-    result.set(sinkKey, { origin: 'parameter', trace: steps, detail: `Parameter ${source.name} of ${fn.name} reaches the sink; no caller with request data was found.` })
+    result.set(sinkKey, { origin: 'parameter', trace: steps, exported: fn.exported, detail: `Parameter ${source.name} of ${fn.name} reaches the sink; no caller with request data was found.` })
     addSummary(fn, paramIndex, { cls: sink.cls, sinkKey, trace: steps })
   }
 

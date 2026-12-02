@@ -38,7 +38,7 @@
   "patterns": [
     {
       "id": "lang.go.security",
-      "regex": "exec\\.Command\\s*\\(\\s*\"(?:sh|bash|cmd(?:\\.exe)?)\"|template\\.HTML\\s*\\(",
+      "regex": "exec\\.Command(?:Context)?\\s*\\((?:\\s*\\w+\\s*,)?\\s*\"(?:sh|bash|cmd(?:\\.exe)?)\"|template\\.HTML\\s*\\(",
       "severity": "medium",
       "confidence": "low",
       "titleAr": "حوض أمن في ملف اللغة: غو",

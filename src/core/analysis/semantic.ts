@@ -31,6 +31,13 @@ export interface SemanticFinding {
   literal: boolean
 }
 
+/** معقِّمات معروفة لكل فئة (أسماء الدوال). */
+const SANITIZER: Partial<Record<VulnClass, RegExp>> = {
+  xss: /\b(?:[\w.]*escape\w*|[\w.]*sanitiz\w*|bleach\.clean|DOMPurify\.sanitize|encodeURIComponent|html\.EscapeString|template\.HTMLEscapeString)/,
+  'command-injection': /\b(?:shlex\.quote|pipes\.quote|shellescape|escapeshellarg)/,
+  'path-traversal': /\b(?:os\.path\.basename|path\.basename|filepath\.Base|secure_filename)/
+}
+
 interface Rule {
   id: string
   cls: VulnClass
@@ -39,32 +46,74 @@ interface Rule {
   severity: SemanticFinding['severity']
   /** يعيد التعبير الواصل إلى المصرف، أو null إن كان ثابتاً لا يحمل قيمة. */
   expr?: (line: string, match: RegExpExecArray) => string | null
+  /** شرط سياقي على الملف/الدالة (مثل: معالج مسار Flask). */
+  context?: (lines: string[], index: number) => boolean
+  /** لا يُبلَّغ إلا بمسار تدفق مُثبت؛ المصرف وحده شائع جداً ليكون إشارة. */
+  requireFlow?: boolean
+}
+
+/** السطر داخل دالة مزيّنة بمسار Flask/Blueprint (@app.route، @bp.get…). */
+function inFlaskRoute(lines: string[], index: number): boolean {
+  for (let i = index; i >= 0 && i >= index - 200; i--) {
+    if (!/^\s*(?:async\s+)?def\s+\w+/.test(lines[i] ?? '')) continue
+    for (let j = i - 1; j >= 0 && /^\s*@/.test(lines[j] ?? ''); j--) {
+      if (/^\s*@\w+\.(?:route|get|post|put|patch|delete)\s*\(/.test(lines[j])) return true
+    }
+    return false
+  }
+  return false
 }
 
 const tail = (line: string, match: RegExpExecArray) => line.slice(match.index + match[0].length)
 const nonConstant = (expr: string) => (/^\s*(['"`])[^'"`$]*\1\s*[,);]?\s*$/.test(expr) ? null : expr)
 /** الوسيط الأول نص حرفي ثابت: الشيفرة المنفذة ثابتة والبيانات تصل كقيم فقط (globals/locals). */
 const codeArgument = (expr: string) => (/^\s*(['"])(?:(?!\1)[^\\]|\\.)*\1\s*(?:,|\))/.test(expr) ? null : nonConstant(expr))
+/** جسم new Function هو الوسيط الأخير؛ ما قبله أسماء معاملات. */
+const functionBody = (expr: string) => {
+  let depth = 0
+  let quote: string | null = null
+  let last = 0
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i]
+    if (quote) { if (ch === '\\') i++; else if (ch === quote) quote = null; continue }
+    if (ch === '"' || ch === "'" || ch === '`') quote = ch
+    else if (ch === '(' || ch === '[' || ch === '{') depth++
+    else if (ch === ')' || ch === ']' || ch === '}') { if (depth === 0) return nonConstant(expr.slice(last, i)); depth-- }
+    else if (ch === ',' && depth === 0) last = i + 1
+  }
+  return nonConstant(expr.slice(last))
+}
 const concatenated = (expr: string) => (/\+|\$\{|%\s*[(\w]|\.format\s*\(|\bf["']/.test(expr) ? expr : null)
 
 const SQL = /(['"`]|\bf["'])\s*(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b[^'"`]*\1?/i
 
 const RULES: Rule[] = [
-  { id: 'sem.js.eval', cls: 'code-injection', families: ['js'], sink: /\beval\s*\(|\bnew\s+Function\s*\(/, severity: 'high', expr: (l, m) => codeArgument(tail(l, m)) },
+  { id: 'sem.js.eval', cls: 'code-injection', families: ['js'], sink: /\beval\s*\(/, severity: 'high', expr: (l, m) => codeArgument(tail(l, m)) },
+  { id: 'sem.js.function', cls: 'code-injection', families: ['js'], sink: /\bnew\s+Function\s*\(/, severity: 'high', expr: (l, m) => functionBody(tail(l, m)) },
   { id: 'sem.py.eval', cls: 'code-injection', families: ['py'], sink: /(?<![\w.])(?:eval|exec)\s*\(/, severity: 'high', expr: (l, m) => codeArgument(tail(l, m)) },
   { id: 'sem.py.shell', cls: 'command-injection', families: ['py'], sink: /\bsubprocess\.(?:call|run|Popen|check_output|check_call)\s*\((?=.*shell\s*=\s*True)|\bos\.(?:system|popen)\s*\(/, severity: 'high', expr: (l, m) => tail(l, m) },
   { id: 'sem.js.exec', cls: 'command-injection', families: ['js'], sink: /\b(?:child_process\.)?exec(?:Sync)?\s*\(/, severity: 'high', expr: (l, m) => concatenated(tail(l, m)) },
   { id: 'sem.go.shell', cls: 'command-injection', families: ['go'], sink: /exec\.Command(?:Context)?\s*\((?:[^,]*,)?\s*"(?:sh|bash|cmd(?:\.exe)?)"\s*,\s*"(?:-c|\/c|\/C)"\s*,/, severity: 'high', expr: (l, m) => tail(l, m) },
+  // تنفيذ استعلام من متغير بُني في مكان آخر: db.execute(sql)، r.DB.Query(q)، db.prepare(statement).
+  { id: 'sem.sql.exec-var', cls: 'sqli', families: ['js', 'py', 'go'], sink: /\.(?:execute|executemany|executescript|query|prepare|raw|Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext)\s*\(\s*(?:ctx\s*,\s*)?(?=[A-Za-z_$][\w$]*\s*[,)])/, severity: 'high', expr: (l, m) => /^[A-Za-z_$][\w$]*/.exec(tail(l, m))?.[0] ?? null, requireFlow: true },
   { id: 'sem.sql.concat', cls: 'sqli', families: ['js', 'py', 'go'], sink: SQL, severity: 'high', expr: (l, m) => concatenated(l.slice(m.index)) },
   { id: 'sem.js.html', cls: 'xss', families: ['js'], sink: /\.(?:inner|outer)HTML\s*=(?!=)|\bdocument\.write(?:ln)?\s*\(|dangerouslySetInnerHTML\s*=\s*\{\{\s*__html\s*:/, severity: 'medium', expr: (l, m) => nonConstant(tail(l, m)) },
   { id: 'sem.py.deser', cls: 'deserialization', families: ['py'], sink: /\bpickle\.loads?\s*\(|\bmarshal\.loads?\s*\(|\byaml\.load\s*\((?![^)]*Loader\s*=\s*(?:yaml\.)?(?:Safe|Base)Loader)|\byaml\.unsafe_load\s*\(/, severity: 'high', expr: (l, m) => tail(l, m) },
   { id: 'sem.py.path', cls: 'path-traversal', families: ['py'], sink: /\bopen\s*\(\s*(?=os\.path\.join\(|f["']|[^)]*\+)/, severity: 'medium', expr: (l, m) => tail(l, m) },
   { id: 'sem.js.path', cls: 'path-traversal', families: ['js'], sink: /\b(?:fs\.)?(?:readFile|readFileSync|createReadStream|sendFile)\s*\(\s*(?=path\.join\(|[^)]*\+|`)/, severity: 'medium', expr: (l, m) => tail(l, m) },
+  // دالة تعيد HTML بقالب نصي يُدرج قيمة بلا تهريب.
+  { id: 'sem.js.html-return', cls: 'xss', families: ['js'], sink: /\breturn\s*`[^`]*<[a-z!][^`]*\$\{/i, severity: 'medium', expr: (l, m) => l.slice(m.index), requireFlow: true },
   // استجابة HTML مبنية بقالب نصي يُدرج قيمة: res.send(`<div>${x}</div>`)
   { id: 'sem.js.send-html', cls: 'xss', families: ['js'], sink: /\.send\s*\(\s*`[^`]*<[a-z][^`]*\$\{/i, severity: 'medium', expr: (l, m) => l.slice(m.index) },
   // pathlib: (BASE / name).read_bytes() — الاسم المتغير يُلحق بالمسار مباشرة.
   { id: 'sem.py.pathlib', cls: 'path-traversal', families: ['py'], sink: /\(\s*[A-Za-z_][\w.]*\s*\/\s*[A-Za-z_]\w*\s*\)\s*\.(?:read_bytes|read_text|open|write_text|write_bytes)\s*\(/, severity: 'medium', expr: (_l, m) => m[0] },
+  // قراءة/كتابة ملف من متغير يحمل مساراً مُركّباً من مدخل (السطر السابق: join أو /).
+  { id: 'sem.js.path-var', cls: 'path-traversal', families: ['js'], sink: /\b(?:fs\.)?(?:promises\.)?(?:readFile|readFileSync|createReadStream|createWriteStream|writeFile|writeFileSync|unlink|unlinkSync|sendFile|download)\s*\(\s*(?=[A-Za-z_$][\w$]*\s*[,)])/, severity: 'medium', expr: (l, m) => /^[A-Za-z_$][\w$]*/.exec(tail(l, m))?.[0] ?? null, requireFlow: true },
+  { id: 'sem.py.path-var', cls: 'path-traversal', families: ['py'], sink: /\b([A-Za-z_]\w*)\.(?:read_bytes|read_text|write_text|write_bytes|open|unlink)\s*\(|\bopen\s*\(\s*(?=[A-Za-z_]\w*\s*[,)])|\bsend_file\s*\(\s*(?=[A-Za-z_]\w*\s*[,)])/, severity: 'medium', expr: (l, m) => m[1] ?? /^[A-Za-z_]\w*/.exec(tail(l, m))?.[0] ?? null, requireFlow: true },
+  { id: 'sem.go.path-var', cls: 'path-traversal', families: ['go'], sink: /\bos\.(?:ReadFile|Open|OpenFile|Create|WriteFile|Remove)\s*\(\s*(?=[A-Za-z_]\w*\s*[,)])|\bhttp\.ServeFile\s*\(\s*\w+\s*,\s*\w+\s*,\s*(?=[A-Za-z_]\w*\s*\))/, severity: 'medium', expr: (l, m) => /^[A-Za-z_]\w*/.exec(tail(l, m))?.[0] ?? null, requireFlow: true },
   { id: 'sem.go.path', cls: 'path-traversal', families: ['go'], sink: /\bos\.(?:ReadFile|Open|OpenFile|Create|WriteFile)\s*\(\s*(?=filepath\.Join\(|path\.Join\(|[^)]*\+)/, severity: 'medium', expr: (l, m) => tail(l, m) },
+  // معالج Flask يعيد نصاً ملوّثاً: الاستجابة الافتراضية text/html.
+  { id: 'sem.py.flask-return', cls: 'xss', families: ['py'], sink: /^\s*return\s+(?!(?:jsonify|json\.dumps|escape|markupsafe\.escape|html\.escape|Response|make_response|redirect|render_template|abort|send_file|send_from_directory|url_for)\s*\()/, severity: 'medium', expr: (l, m) => nonConstant(tail(l, m)), context: inFlaskRoute, requireFlow: true },
   // كتابة HTML منسّق مباشرة إلى ResponseWriter.
   { id: 'sem.go.html', cls: 'xss', families: ['go'], sink: /\bfmt\.Fprintf\s*\(\s*\w+\s*,\s*"[^"]*<[a-z][^"]*%[sv]/i, severity: 'medium', expr: (l, m) => tail(l, m) },
   { id: 'sem.js.tls', cls: 'tls', families: ['js'], sink: /rejectUnauthorized\s*:\s*false\b|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0/, severity: 'high' },
@@ -102,8 +151,11 @@ function secretAt(line: string, family: LangFamily): boolean {
     const match = /^\s*(?:export\s+)?([A-Za-z_][\w]*)\s*=\s*['"]?([^'"#\s]+)/.exec(line)
     return Boolean(match && SECRET_NAME.test(match[1]) && looksLikeSecret(match[2]))
   }
-  const match = new RegExp(`${SECRET_NAME.source}['"]?\\s*(?::=|=|:)\\s*(['"])([^'"\\n]{8,})\\2`, 'i').exec(line)
-  return Boolean(match && looksLikeSecret(match[3] ?? ''))
+  const match = new RegExp(`${SECRET_NAME.source}['"]?\\s*(?::=|=|:)\\s*[bBrRuU]{0,2}(['"])([^'"\\n]{8,})\\2`, 'i').exec(line)
+  if (match && looksLikeSecret(match[3] ?? '')) return true
+  // اسم ينتهي بـ KEY (SIGNING_KEY…): يكفي فقط مع جسم عالي العشوائية (16 hex أو 24 base64).
+  const keyed = /\b([A-Za-z_]\w*_KEY|[a-z]\w*Key)\b['"]?\s*(?::=|=|:)\s*[bBrRuU]{0,2}(['"])([^'"\n]{16,})\2/.exec(line)
+  return Boolean(keyed && /[A-Fa-f0-9]{16,}|[A-Za-z0-9+/]{24,}/.test(keyed[3]) && looksLikeSecret(keyed[3]))
 }
 
 /** blankStrings يحفظ الطول، فالحرف يبقى كما هو فقط إن كان خارج نص حرفي. */
@@ -111,17 +163,31 @@ function startsInCode(line: string, at: number): boolean {
   return blankStrings(line)[at] === line[at]
 }
 
+/** أسماء مستعارة لمصارف الأوامر: const sh = util.promisify(exec). */
+function aliasRules(code: string[], family: LangFamily): Rule[] {
+  if (family !== 'js') return []
+  const names = new Set<string>()
+  for (const line of code) {
+    const match = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:util\.)?promisify\s*\(\s*(?:child_process\.|cp\.)?(?:exec|execFile)\s*\)/.exec(line)
+    if (match) names.add(match[1])
+  }
+  if (names.size === 0) return []
+  const sink = new RegExp(String.raw`(?<![\w$.])(?:${[...names].map((n) => n.replace(/\$/g, '\\$')).join('|')})\s*\(`)
+  return [{ id: 'sem.js.exec-alias', cls: 'command-injection', families: ['js'], sink, severity: 'high', expr: (l, m) => nonConstant(tail(l, m)), requireFlow: true }]
+}
+
 export function analyzeFile(file: string, text: string): SemanticFinding[] {
   const family = familyOf(file)
   if (family === 'other' || family === 'sh') return []
   const code = stripComments(text, family)
   const out: SemanticFinding[] = []
+  const rules = [...RULES, ...aliasRules(code, family)]
   code.forEach((line, index) => {
     if (!line.trim()) return
     if ((family === 'js' || family === 'py' || family === 'go' || family === 'env') && secretAt(line, family)) {
       out.push({ cls: 'secret', cwe: CWE.secret, file, line: index + 1, ruleId: 'sem.secret.literal', severity: 'high', flow: null, literal: true })
     }
-    for (const rule of RULES) {
+    for (const rule of rules) {
       if (!rule.families.includes(family)) continue
       // المصرف يجب أن يبدأ في الكود لا داخل نص حرفي؛ تبقى الوسائط الحرفية (مثل "sh" "-c") قابلة للمطابقة.
       // SQL وحده نصّي بطبيعته.
@@ -132,13 +198,17 @@ export function analyzeFile(file: string, text: string): SemanticFinding[] {
         out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: rule.severity, flow: null, literal: true })
         continue
       }
+      if (rule.context && !rule.context(code, index)) continue
       const expr = rule.expr ? rule.expr(line, match) : line
       if (expr == null) continue
-      const flow = traceFlow(code, index, expr, family)
+      const flow = traceFlow(code, index, expr, family, SANITIZER[rule.cls])
+      if (rule.requireFlow && !flow) continue
       out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: flow ? rule.severity : 'low', flow, literal: false })
     }
   })
-  return dedupe(out)
+  // استعلام مُنفَّذ مرّ تدفقه بسطر دمج SQL مُبلَّغ عنه: ثغرة واحدة تُعرض عند سطر الدمج.
+  const concatLines = new Set(out.filter((item) => item.ruleId === 'sem.sql.concat' && item.flow).map((item) => item.line))
+  return dedupe(out.filter((item) => item.ruleId !== 'sem.sql.exec-var' || !item.flow?.some((step) => concatLines.has(step.line))))
 }
 
 function dedupe(items: SemanticFinding[]): SemanticFinding[] {

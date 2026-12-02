@@ -9,22 +9,29 @@ import { scanProject } from '@core/orchestrator/scan'
 import type { ExternalScan } from '@core/scanners/external'
 
 interface Label { file: string; line: number; cls: string; modelOnly?: boolean }
-interface Hit { file?: string; line?: number }
+interface Hit { file?: string; line?: number; cls?: string; verification?: { cls?: string } }
 
-// BENCH_CORPUS=corpus-blind يقيس على المجموعة العمياء المستقلة (ملصقاتها في مجلدها).
+// BENCH_CORPUS=corpus-blind يقيس على مجموعة ملصقاتها في مجلدها؛ BENCH_CORPUS_DIR مسار مطلق
+// لمجموعة محجوبة خارج المستودع (لا يقرؤها الوكيل، تُقرأ ملصقاتها هنا فقط للتسجيل).
 const corpusName = process.env.BENCH_CORPUS ?? 'corpus'
-const blind = corpusName !== 'corpus'
-const corpus = path.join(process.cwd(), 'bench', corpusName)
+const corpus = process.env.BENCH_CORPUS_DIR ?? path.join(process.cwd(), 'bench', corpusName)
+const blind = Boolean(process.env.BENCH_CORPUS_DIR) || corpusName !== 'corpus'
 const HARDENING = new Set(['no-tests', 'wildcard-deps', 'typescript-without-config', 'registry-newer'])
 const quiet: ExternalScan = { statuses: [], findings: [] }
 const near = (hit: Hit, label: Label) => hit.file === label.file && Math.abs((hit.line ?? 0) - label.line) <= 1
+const classOfHit = (hit: Hit) => hit.cls ?? hit.verification?.cls
+/** المطابقة تتطلب الفئة نفسها؛ نتيجة بلا فئة معروفة (قاعدة عامة) تُقبل بالموقع فقط وتُعدّ في wrongClass إن خالفت. */
+const sameClass = (hit: Hit, label: Label) => {
+  const cls = classOfHit(hit)
+  return !cls || cls.startsWith('rule:') || cls === label.cls
+}
 
 async function confirmedHits(root: string, stateDir: string): Promise<Hit[]> {
   for (const dir of [path.join(stateDir), path.join(root, '.octopus', 'security-audit')]) {
     const found = await findFile(dir, 'findings.json')
     if (!found) continue
     const records = JSON.parse(await readFile(found, 'utf8')) as Array<{ verdict: string; evidence?: Array<{ file: string; line: number }> }>
-    return records.filter((r) => r.verdict === 'confirmed').map((r) => ({ file: r.evidence?.[0]?.file, line: r.evidence?.[0]?.line }))
+    return records.filter((r) => r.verdict === 'confirmed').map((r) => ({ file: r.evidence?.[0]?.file, line: r.evidence?.[0]?.line, cls: (r as { cls?: string }).cls }))
   }
   return []
 }
@@ -45,11 +52,18 @@ async function findFile(dir: string, name: string): Promise<string | null> {
   return null
 }
 
+/** مطابقة واحد-لواحد بالفئة والموقع: نتيجة واحدة لا تغطي ملصقين، وفئة خاطئة قرب ملصق ليست إصابة. */
 function score(hits: Hit[], labels: Label[]) {
-  const tp = labels.filter((label) => hits.some((hit) => near(hit, label))).length
-  const fp = hits.filter((hit) => !labels.some((label) => near(hit, label))).length
-  const fpList = hits.filter((hit) => !labels.some((label) => near(hit, label))).map((hit) => `${hit.file}:${hit.line}:${(hit as { ruleId?: string }).ruleId ?? "audit"}`)
-  return { tp, fp, fn: labels.length - tp, total: hits.length, fpList }
+  const used = new Set<number>()
+  let tp = 0
+  for (const label of labels) {
+    const index = hits.findIndex((hit, i) => !used.has(i) && near(hit, label) && sameClass(hit, label))
+    if (index >= 0) { used.add(index); tp++ }
+  }
+  const unused = hits.map((hit, i) => ({ hit, i })).filter(({ i }) => !used.has(i))
+  const wrongClass = unused.filter(({ hit }) => labels.some((label) => near(hit, label) && !sameClass(hit, label))).length
+  const fpList = unused.map(({ hit }) => `${hit.file}:${hit.line}:${(hit as { ruleId?: string }).ruleId ?? 'audit'}:${classOfHit(hit) ?? '-'}`)
+  return { tp, fp: unused.length, fn: labels.length - tp, total: hits.length, wrongClass, fpList }
 }
 
 it('precision / recall on the labeled corpus', async () => {
@@ -95,7 +109,8 @@ it('precision / recall on the labeled corpus', async () => {
   }]))
   const label = process.env.BENCH_LABEL ?? 'run'
   await mkdir(path.join(process.cwd(), 'bench', 'results'), { recursive: true })
-  await writeFile(path.join(process.cwd(), 'bench', 'results', `${label}.json`), JSON.stringify({ label, catalogSize: agents.length, scanMillis: Math.round(millis), metrics, rows }, null, 2))
+  // مجموعة مختومة: تُكتب المقاييس الإجمالية فقط كي لا تكشف المواقع لأي وكيل لاحق.
+  await writeFile(path.join(process.cwd(), 'bench', 'results', `${label}.json`), JSON.stringify({ label, catalogSize: agents.length, scanMillis: Math.round(millis), metrics, ...(process.env.BENCH_CORPUS_DIR ? {} : { rows }) }, null, 2))
   console.log(JSON.stringify({ label, catalogSize: agents.length, scanMillis: Math.round(millis), metrics }, null, 1))
   expect(Object.keys(rows).length).toBeGreaterThanOrEqual(blind ? 1 : 7)
   // المجموعة العمياء للقياس والإبلاغ فقط؛ عتبات القبول تخص المجموعة المرجعية.
