@@ -1,7 +1,7 @@
 /** يبني المزوّد من الإعدادات. جلسة الأداة لا تتحول إلى مفتاح HTTP. */
 
 import { createCliProvider } from '@core/cli/provider'
-import { specByProviderId, usableCliModel } from '@core/cli/specs'
+import { specByProviderId, usableAsSession, usableCliModel } from '@core/cli/specs'
 import { detectInstalledClis } from '@core/cli/system-probe'
 import { createProvider, keyProblem } from '@core/providers/factory'
 import type { LlmProvider } from '@core/providers/types'
@@ -26,7 +26,7 @@ export async function resolveProvider(role: RoleChoice, cwd?: string): Promise<{
 
 async function resolveCli(providerId: string, requested: string, cwd?: string): Promise<{ provider: LlmProvider | null; model: string; note?: string }> {
   const spec = specByProviderId(providerId)
-  if (!spec || spec.selectable !== 'when-logged-in') {
+  if (!spec || !usableAsSession(spec)) {
     return { provider: null, model: '', note: 'هذه الأداة لا تُستخدم كجلسة. / This CLI is not used as a session.' }
   }
   const model = usableCliModel(spec, requested)

@@ -28,7 +28,9 @@ function canonical(root: string): string {
 }
 
 /** مجلد حالة مشروع واحد، مفهرس ببصمة مساره الحقيقي. */
-export function projectStateDir(projectRoot: string, base: string = stateRoot()): string {
-  const key = canonical(projectRoot).replace(/\\/g, '/').toLowerCase()
+export function projectStateDir(projectRoot: string, base: string = stateRoot(), platform: NodeJS.Platform = process.platform): string {
+  // تصغير الأحرف فقط حيث نظام الملفات لا يميّزها افتراضياً؛ على لينكس Repo وrepo مشروعان مختلفان (P02).
+  const slashed = canonical(projectRoot).replace(/\\/g, '/')
+  const key = platform === 'win32' || platform === 'darwin' ? slashed.toLowerCase() : slashed
   return path.join(base, 'projects', shortHash(key).slice(0, 16))
 }

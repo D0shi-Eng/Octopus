@@ -1,6 +1,6 @@
 /** كشف التثبيت والدخول بأوامر الحالة فقط. لا قراءة لملفات الرموز. */
 
-import { CLI_SPECS } from './specs'
+import { CLI_SPECS, usableAsSession } from './specs'
 import type { CliProbe, CliReport } from './types'
 
 export async function detectClis(probe: CliProbe): Promise<CliReport[]> {
@@ -40,7 +40,7 @@ export async function detectClis(probe: CliProbe): Promise<CliReport[]> {
       path: bin,
       detailAr: loggedIn ? spec.detailAr : `${spec.detailAr} الحالة الآن: مثبتة وغير مؤكدة الدخول.`,
       detailEn: loggedIn ? spec.detailEn : `${spec.detailEn} Current state: installed, login not confirmed.`,
-      selectable: loggedIn && spec.selectable !== 'never',
+      selectable: loggedIn && usableAsSession(spec),
       subscriptionAr: spec.subscriptionAr,
       subscriptionEn: spec.subscriptionEn,
       models

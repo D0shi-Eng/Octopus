@@ -233,3 +233,8 @@ export function usableCliModel(spec: CliSpec, requested: string | undefined): st
   if (raw.length > 80 || /[\0\r\n\s]/.test(raw) || raw.startsWith('-')) return spec.defaultModel
   return raw
 }
+
+/** شرط واحد يشترك فيه الكشف والواجهة وحلّ المزوّد: الأداة تُستخدم جلسةً إن لم تكن «never» (A02). */
+export function usableAsSession(spec: CliSpec): boolean {
+  return spec.selectable !== 'never'
+}

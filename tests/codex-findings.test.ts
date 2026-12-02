@@ -90,3 +90,25 @@ describe('S05: size limits are enforced before reading', () => {
     expect(result.files[0].reasonEn).toContain('size cap')
   })
 })
+
+describe('P02 and S11: path identity and IPC sender', () => {
+  it('keeps case-distinct project state on Linux but merges it on Windows', async () => {
+    const { projectStateDir } = await import('../src/core/state/paths')
+    expect(projectStateDir('/srv/Repo', '/state', 'linux')).not.toBe(projectStateDir('/srv/repo', '/state', 'linux'))
+    expect(projectStateDir('/srv/Repo', '/state', 'win32')).toBe(projectStateDir('/srv/repo', '/state', 'win32'))
+  })
+
+  it('accepts only the renderer file the app loaded', async () => {
+    const { isTrustedSender } = await import('../src/shared/ipc-sender')
+    const app = 'file:///C:/Program%20Files/Octopus/resources/app.asar/out/renderer/index.html'
+    expect(isTrustedSender(app, undefined, app)).toBe(true)
+    expect(isTrustedSender('file:///C:/Users/x/Downloads/evil/renderer/index.html', undefined, app)).toBe(false)
+  })
+})
+
+describe('A02: one session predicate for detection and resolution', () => {
+  it('treats a configured Gemini CLI as a usable session', async () => {
+    const { specByProviderId, usableAsSession } = await import('../src/core/cli/specs')
+    expect(usableAsSession(specByProviderId('cli:gemini')!)).toBe(true)
+  })
+})
