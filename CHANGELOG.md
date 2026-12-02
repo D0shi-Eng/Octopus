@@ -2,7 +2,7 @@
 
 Notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.3.1] - 2026-12-02
 
 ### Security
 - Repository content sent to analysis models is fenced with a per-message random key and marked as untrusted data; tool results carry the same marking. A file can no longer close the fence and pose as instructions (audit item §4-P2).

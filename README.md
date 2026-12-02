@@ -9,7 +9,7 @@
 
 <p align="center">
   <img alt="الترخيص" src="https://img.shields.io/badge/license-Apache--2.0-8fbfa2">
-  <img alt="الإصدار" src="https://img.shields.io/badge/version-0.3.0-e4c27a">
+  <img alt="الإصدار" src="https://img.shields.io/badge/version-0.3.1-e4c27a">
   <img alt="المنصة" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8eb4c4">
   <img alt="SARIF" src="https://img.shields.io/badge/SARIF-2.1.0-93a89c">
   <img alt="SBOM" src="https://img.shields.io/badge/SBOM-CycloneDX%201.5-93a89c">
@@ -189,7 +189,7 @@ flowchart LR
 **من الإصدارات:** نزّل مثبّت ويندوز من [صفحة الإصدارات](https://github.com/D0shi-Eng/Octopus/releases) وتحقق من بصمته:
 
 ```powershell
-Get-FileHash .\Octopus-Setup-0.3.0.exe -Algorithm SHA256
+Get-FileHash .\Octopus-Setup-0.3.1.exe -Algorithm SHA256
 ```
 
 قارن الناتج بملف `SHA256SUMS.txt` المرفق بالإصدار. المثبّت **غير موقّع رقمياً**، فقد يعرض Windows SmartScreen تحذيراً.
