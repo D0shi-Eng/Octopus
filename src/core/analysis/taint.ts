@@ -15,19 +15,23 @@ const REQUEST_SOURCE: Record<string, RegExp> = {
   js: /\b(?:req|request)\.(?:query|body|params|headers|cookies)\b|\bprocess\.argv\b|\blocation\.(?:search|hash)\b|\bdocument\.cookie\b/,
   py: /\brequest\.(?:args|form|values|json|data|GET|POST|cookies|headers)\b|\bsys\.argv\b|\binput\s*\(/,
   go: /\br\.URL\.Query\(\)|\br\.FormValue\s*\(|\br\.PostFormValue\s*\(|\bos\.Args\b|\br\.Body\b/,
+  // واجهة Servlet القياسية: كل ما يقرؤه الخادم من الطلب.
+  java: /\b\w*[rR]equest\.(?:getParameter(?:Values|Map|Names)?|getHeader(?:s|Names)?|getCookies|getQueryString|getInputStream|getReader|getPathInfo|getRequestURI|getRequestURL|getPart|getParts)\s*\(|\bargs\s*\[/,
   sh: /\$[1-9@*]/
 }
 
 const FUNC_HEAD: Record<string, RegExp> = {
   js: /(?:function\s*\*?\s*[\w$]*\s*\(([^)]*)\)|\(([^()]*)\)\s*=>|([\w$]+)\s*=>|^\s*(?:async\s+)?[\w$]+\s*\(([^)]*)\)\s*\{)/,
   py: /^\s*(?:async\s+)?def\s+\w+\s*\(([^)]*)\)/,
-  go: /^\s*func\s+(?:\([^)]*\)\s*)?\w+\s*\(([^)]*)\)/
+  go: /^\s*func\s+(?:\([^)]*\)\s*)?\w+\s*\(([^)]*)\)/,
+  java: /^\s*(?:(?:public|private|protected|static|final|synchronized|abstract)\s+)*(?:<[^>]+>\s*)?(?!(?:else|return|new|throw)\b)[\w.<>\[\],?]+\s+(?!(?:if|for|while|switch|catch|synchronized)\b)\w+\s*\(([^)]*)\)\s*(?:throws\s+[\w.,\s]+)?\{?\s*$/
 }
 
 const ASSIGN: Record<string, RegExp> = {
   js: /(?:\b(?:const|let|var)\s+)?([\w$]+)\s*=(?!=)\s*(.+)/,
   py: /^\s*([A-Za-z_]\w*)\s*=(?!=)\s*(.+)/,
-  go: /([A-Za-z_]\w*)(?:\s*,\s*[A-Za-z_]\w*)*\s*:?=(?!=)\s*(.+)/
+  go: /([A-Za-z_]\w*)(?:\s*,\s*[A-Za-z_]\w*)*\s*:?=(?!=)\s*(.+)/,
+  java: /^\s*(?:final\s+)?(?:[\w.<>\[\],?]+\s+)?([A-Za-z_]\w*)\s*=(?!=)\s*(.+)/
 }
 
 export function paramNames(raw: string, family: LangFamily): string[] {
@@ -38,6 +42,8 @@ export function paramNames(raw: string, family: LangFamily): string[] {
     .map((part) => {
       const cleaned = part.replace(/=.*$/, '').replace(/^\.\.\./, '').replace(/^[*]+/, '').trim()
       if (family === 'go') return cleaned.split(/\s+/)[0] ?? ''
+      // Java: النوع قبل الاسم؛ كائنات الطلب والاستجابة ليست قيماً ملوّثة بذاتها، المصدر ما يُقرأ منها.
+      if (family === 'java') return /^(?:final\s+)?[\w.]*(?:Request|Response|Session|Context|Model|Connection|Statement)\b/.test(cleaned) ? '' : (cleaned.split(/\s+/).pop() ?? '')
       return cleaned.split(/[:\s]/)[0] ?? ''
     })
     .filter((name) => /^[A-Za-z_$][\w$]*$/.test(name) && name !== 'self' && name !== 'cls')
@@ -61,9 +67,10 @@ const AUGMENTED = /^\s*([A-Za-z_$][\w$]*)\s*(?:\+|\|\||\?\?|\|)=\s*(.+)/
 
 /** الطرف الأيمن كله استدعاء تحويل رقمي واحد (لا جزء من تعبير أكبر). */
 const NUMERIC_CONVERSION: Record<string, RegExp> = {
-  py: /^(?:int|float|bool|decimal\.Decimal|Decimal|uuid\.UUID)\s*\([^()]*\)$/,
-  js: /^(?:Number|parseInt|parseFloat|Boolean|Math\.(?:floor|ceil|round|trunc))\s*\([^()]*\)\s*;?$/,
-  go: /^strconv\.(?:Atoi|ParseInt|ParseUint|ParseFloat|ParseBool)\s*\([^()]*\)$/
+  py: /^(?:int|float|bool|decimal\.Decimal|Decimal|uuid\.UUID)\s*\((?:[^()]|\([^()]*\))*\)$/,
+  js: /^(?:Number|parseInt|parseFloat|Boolean|Math\.(?:floor|ceil|round|trunc))\s*\((?:[^()]|\([^()]*\))*\)\s*;?$/,
+  go: /^strconv\.(?:Atoi|ParseInt|ParseUint|ParseFloat|ParseBool)\s*\((?:[^()]|\([^()]*\))*\)$/,
+  java: /^(?:Integer|Long|Short|Byte|Double|Float|Boolean)\.(?:parse\w+|valueOf)\s*\((?:[^()]|\([^()]*\))*\)\s*;?$/
 }
 
 const word = (name: string) => new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}(?![\\w$])`)
@@ -121,6 +128,11 @@ export function traceFlow(lines: string[], sinkIndex: number, rawSinkExpr: strin
     const [, target, rawRhs] = match
     if (!target || !rawRhs) continue
     const rhs = withoutSanitizers(rawRhs, sanitizer)
+    // التحويل الرقمي الكامل يقطع التلوث قبل فحص المصدر: int(request.args["id"]) عدد لا شيفرة.
+    if (NUMERIC_CONVERSION[family]?.test(rhs.trim().replace(/;$/, ''))) {
+      tainted.delete(target)
+      continue
+    }
     if (source && source.test(rhs)) {
       tainted.set(target, [{ line: index + 1, kind: 'source', name: (source.exec(rhs)?.[0] ?? 'request').trim() }])
       continue

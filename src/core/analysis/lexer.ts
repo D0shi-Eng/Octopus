@@ -3,11 +3,11 @@
  * ليس شجرة نحوية؛ يكفي لفصل الكود عن التعليق قبل أي حكم.
  */
 
-export type LangFamily = 'js' | 'py' | 'go' | 'sh' | 'docker' | 'env' | 'other'
+export type LangFamily = 'js' | 'py' | 'go' | 'java' | 'sh' | 'docker' | 'env' | 'other'
 
 const EXT: Record<string, LangFamily> = {
   js: 'js', mjs: 'js', cjs: 'js', jsx: 'js', ts: 'js', tsx: 'js', mts: 'js', cts: 'js',
-  py: 'py', go: 'go', sh: 'sh', bash: 'sh'
+  py: 'py', go: 'go', java: 'java', sh: 'sh', bash: 'sh'
 }
 
 export function familyOf(file: string): LangFamily {
@@ -21,7 +21,7 @@ export function familyOf(file: string): LangFamily {
 /** يعيد الأسطر نفسها بعد استبدال كل تعليق بمسافات، فيبقى ترقيم الأسطر والأعمدة. */
 export function stripComments(text: string, family: LangFamily): string[] {
   const hash = family === 'py' || family === 'sh' || family === 'docker' || family === 'env'
-  const slash = family === 'js' || family === 'go'
+  const slash = family === 'js' || family === 'go' || family === 'java'
   if (!hash && !slash) return text.split('\n')
   let out = ''
   let quote: string | null = null

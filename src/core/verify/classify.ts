@@ -70,6 +70,7 @@ const SEMANTIC_CLASS: Record<string, string> = {
   'sem.js.function': 'code-injection', 'sem.sql.exec-var': 'sqli', 'sem.js.exec-alias': 'command-injection',
   'sem.js.path-var': 'path-traversal', 'sem.py.path-var': 'path-traversal', 'sem.go.path-var': 'path-traversal',
   'sem.js.tls': 'tls', 'sem.py.tls': 'tls', 'sem.go.tls': 'tls', 'sem.py.debug': 'debug',
+  'sem.java.sql': 'sqli', 'sem.java.exec': 'command-injection', 'sem.java.path': 'path-traversal', 'sem.java.xss': 'xss',
   'sem.docker.root': 'container-root', 'sem.docker.latest': 'image-pin'
 }
 

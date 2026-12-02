@@ -33,7 +33,7 @@ export interface SemanticFinding {
 
 /** معقِّمات معروفة لكل فئة (أسماء الدوال). */
 const SANITIZER: Partial<Record<VulnClass, RegExp>> = {
-  xss: /\b(?:[\w.]*escape\w*|[\w.]*sanitiz\w*|bleach\.clean|DOMPurify\.sanitize|encodeURIComponent|html\.EscapeString|template\.HTMLEscapeString)/,
+  xss: /\b(?:[\w.]*escape\w*|[\w.]*sanitiz\w*|bleach\.clean|DOMPurify\.sanitize|encodeURIComponent|html\.EscapeString|template\.HTMLEscapeString|encodeForHTML\w*|Encode\.forHtml\w*|htmlEscape)/,
   'command-injection': /\b(?:shlex\.quote|pipes\.quote|shellescape|escapeshellarg)/,
   'path-traversal': /\b(?:os\.path\.basename|path\.basename|filepath\.Base|secure_filename)/
 }
@@ -85,6 +85,9 @@ const functionBody = (expr: string) => {
 }
 const concatenated = (expr: string) => (/\+|\$\{|%\s*[(\w]|\.format\s*\(|\bf["']/.test(expr) ? expr : null)
 
+// Java بلا استيفاء نصي: محتوى النص الحرفي لا يحمل متغيراً، فيُفرَّغ قبل تتبع التلوث ("... id = ?").
+const javaArgs = (l: string, m: RegExpExecArray) => blankStrings(tail(l, m))
+
 const SQL = /(['"`]|\bf["'])\s*(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b[^'"`]*\1?/i
 
 const RULES: Rule[] = [
@@ -96,7 +99,12 @@ const RULES: Rule[] = [
   { id: 'sem.go.shell', cls: 'command-injection', families: ['go'], sink: /exec\.Command(?:Context)?\s*\((?:[^,]*,)?\s*"(?:sh|bash|cmd(?:\.exe)?)"\s*,\s*"(?:-c|\/c|\/C)"\s*,/, severity: 'high', expr: (l, m) => tail(l, m) },
   // تنفيذ استعلام من متغير بُني في مكان آخر: db.execute(sql)، r.DB.Query(q)، db.prepare(statement).
   { id: 'sem.sql.exec-var', cls: 'sqli', families: ['js', 'py', 'go'], sink: /\.(?:execute|executemany|executescript|query|prepare|raw|Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext)\s*\(\s*(?:ctx\s*,\s*)?(?=[A-Za-z_$][\w$]*\s*[,)])/, severity: 'high', expr: (l, m) => /^[A-Za-z_$][\w$]*/.exec(tail(l, m))?.[0] ?? null, requireFlow: true },
-  { id: 'sem.sql.concat', cls: 'sqli', families: ['js', 'py', 'go'], sink: SQL, severity: 'high', expr: (l, m) => concatenated(l.slice(m.index)) },
+  { id: 'sem.sql.concat', cls: 'sqli', families: ['js', 'py', 'go', 'java'], sink: SQL, severity: 'high', expr: (l, m) => concatenated(l.slice(m.index)) },
+  // Java: واجهات JDBC وRuntime وjava.io وServlet القياسية. التدفق يأتي من getParameter وأخواتها.
+  { id: 'sem.java.sql', cls: 'sqli', families: ['java'], sink: /\.(?:executeQuery|executeUpdate|executeLargeUpdate|execute|addBatch|prepareStatement|prepareCall|queryForObject|queryForList|queryForMap|queryForRowSet|query|update|batchUpdate)\s*\(/, severity: 'high', expr: javaArgs, requireFlow: true },
+  { id: 'sem.java.exec', cls: 'command-injection', families: ['java'], sink: /\bRuntime\.getRuntime\(\)\s*\.exec\s*\(|\.exec\s*\((?=[^)]*\b(?:cmd|command|args)\b)|\bnew\s+ProcessBuilder\s*\(|\.command\s*\(/, severity: 'high', expr: javaArgs, requireFlow: true },
+  { id: 'sem.java.path', cls: 'path-traversal', families: ['java'], sink: /\bnew\s+(?:java\.io\.)?(?:File|FileInputStream|FileOutputStream|FileReader|FileWriter|RandomAccessFile)\s*\(|\b(?:Paths\.get|Path\.of|Files\.(?:newInputStream|newOutputStream|readAllBytes|readAllLines|readString|write|lines|newBufferedReader))\s*\(/, severity: 'medium', expr: javaArgs, requireFlow: true },
+  { id: 'sem.java.xss', cls: 'xss', families: ['java'], sink: /\.getWriter\(\)\s*\.(?:print|println|write|printf|format|append)\s*\(|\b(?:out|writer|pw|printWriter)\.(?:print|println|write|printf|format|append)\s*\(/, severity: 'medium', expr: javaArgs, requireFlow: true },
   { id: 'sem.js.html', cls: 'xss', families: ['js'], sink: /\.(?:inner|outer)HTML\s*=(?!=)|\bdocument\.write(?:ln)?\s*\(|dangerouslySetInnerHTML\s*=\s*\{\{\s*__html\s*:/, severity: 'medium', expr: (l, m) => nonConstant(tail(l, m)) },
   { id: 'sem.py.deser', cls: 'deserialization', families: ['py'], sink: /\bpickle\.loads?\s*\(|\bmarshal\.loads?\s*\(|\byaml\.load\s*\((?![^)]*Loader\s*=\s*(?:yaml\.)?(?:Safe|Base)Loader)|\byaml\.unsafe_load\s*\(/, severity: 'high', expr: (l, m) => tail(l, m) },
   { id: 'sem.py.path', cls: 'path-traversal', families: ['py'], sink: /\bopen\s*\(\s*(?=os\.path\.join\(|f["']|[^)]*\+)/, severity: 'medium', expr: (l, m) => tail(l, m) },
