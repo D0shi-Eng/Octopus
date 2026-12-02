@@ -1,37 +1,105 @@
-/** نسخة من الملفات قبل الكتابة حتى يبقى التراجع كاملاً. */
+/**
+ * نسخة من الملفات قبل الكتابة حتى يبقى التراجع كاملاً، مع بصمة كل ملف:
+ * لا يُكتب فوق ملف تغيّر خارج أخطبوط بعد اللقطة (تعديل المستخدم أو أداة أخرى).
+ */
 
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { resolveInside } from '../util/path'
 import { projectStateDir } from '../state/paths'
 
+interface Manifest {
+  files: string[]
+  /** بصمة المحتوى الأصلي لحظة اللقطة. */
+  original: Record<string, string>
+  /** بصمة آخر محتوى كتبه أخطبوط لكل ملف. */
+  written: Record<string, string>
+}
+
+export class SnapshotConflictError extends Error {
+  constructor(readonly files: string[]) {
+    super(`تغيّرت ملفات خارج أخطبوط بعد اللقطة، أُوقفت الكتابة: ${files.join(', ')}`)
+    this.name = 'SnapshotConflictError'
+  }
+}
+
+const digest = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
+
 export function snapshotDir(root: string, runId: string): string {
   return path.join(projectStateDir(root), 'snapshots', runId.replace(/[^\w-]/g, ''))
+}
+
+async function readManifest(dir: string): Promise<Manifest> {
+  const raw = JSON.parse(await readFile(path.join(dir, '_manifest.json'), 'utf8')) as Manifest | string[]
+  return Array.isArray(raw) ? { files: raw, original: {}, written: {} } : raw
+}
+
+async function writeManifest(dir: string, manifest: Manifest): Promise<void> {
+  await writeFile(path.join(dir, '_manifest.json'), JSON.stringify(manifest), 'utf8')
 }
 
 export async function saveSnapshot(root: string, runId: string, relativeFiles: string[]): Promise<void> {
   const dir = snapshotDir(root, runId)
   await mkdir(dir, { recursive: true })
-  const unique = [...new Set(relativeFiles)]
-  for (const file of unique) {
+  const manifest: Manifest = { files: [...new Set(relativeFiles)], original: {}, written: {} }
+  for (const file of manifest.files) {
     const source = resolveInside(root, file)
     if (!source) continue
     const target = path.join(dir, file)
     await mkdir(path.dirname(target), { recursive: true })
-    await writeFile(target, await readFile(source, 'utf8'), 'utf8')
+    const text = await readFile(source, 'utf8')
+    await writeFile(target, text, 'utf8')
+    manifest.original[file] = digest(text)
   }
-  await writeFile(path.join(dir, '_manifest.json'), JSON.stringify(unique), 'utf8')
+  await writeManifest(dir, manifest)
 }
 
+async function currentDigest(root: string, file: string): Promise<string | null> {
+  const abs = resolveInside(root, file)
+  if (!abs) return null
+  try {
+    return digest(await readFile(abs, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+/** كل ملف في اللقطة إما بمحتواه الأصلي أو بآخر ما كتبه أخطبوط؛ غير ذلك تعارض يوقف الكتابة. */
+export async function assertUnchangedSinceSnapshot(root: string, runId: string): Promise<void> {
+  const manifest = await readManifest(snapshotDir(root, runId))
+  const conflicts: string[] = []
+  for (const file of manifest.files) {
+    const known = [manifest.original[file], manifest.written[file]].filter(Boolean)
+    if (known.length === 0) continue
+    const now = await currentDigest(root, file)
+    if (now == null || !known.includes(now)) conflicts.push(file)
+  }
+  if (conflicts.length) throw new SnapshotConflictError(conflicts)
+}
+
+/** يسجل بصمة ما كتبه أخطبوط حتى لا يُعدّ تعارضاً في الخطوة التالية. */
+export async function recordWritten(root: string, runId: string, file: string, text: string): Promise<void> {
+  const dir = snapshotDir(root, runId)
+  const manifest = await readManifest(dir)
+  manifest.written[file] = digest(text)
+  await writeManifest(dir, manifest)
+}
+
+/** يعيد الملفات إلى أصلها بعد التحقق من غياب تعديل خارجي. لا يلمس ملفاً بمحتواه الأصلي أصلاً. */
 export async function restoreSnapshot(root: string, runId: string): Promise<string[]> {
   const dir = snapshotDir(root, runId)
-  const manifest = JSON.parse(await readFile(path.join(dir, '_manifest.json'), 'utf8')) as string[]
-  for (const file of manifest) {
+  await assertUnchangedSinceSnapshot(root, runId)
+  const manifest = await readManifest(dir)
+  for (const file of manifest.files) {
     const target = resolveInside(root, file)
     if (!target) continue
+    if (manifest.original[file] && (await currentDigest(root, file)) === manifest.original[file]) continue
     await writeFile(target, await readFile(path.join(dir, file), 'utf8'), 'utf8')
   }
-  return manifest
+  manifest.written = {}
+  await writeManifest(dir, manifest)
+  return manifest.files
 }
 
 export async function snapshotExists(root: string, runId: string): Promise<boolean> {

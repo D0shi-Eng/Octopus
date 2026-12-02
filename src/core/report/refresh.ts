@@ -3,6 +3,7 @@
 import type { Finding } from '../domain/finding'
 import type { ScanReport } from '../domain/report'
 import { honesty } from './honesty'
+import { engineOf } from '../verify/classify'
 
 export function reportWithFindings(report: ScanReport, findings: Finding[]): ScanReport {
   const words = honesty(report.coverage, findings.length)
@@ -12,4 +13,20 @@ export function reportWithFindings(report: ScanReport, findings: Finding[]): Sca
 export function reportWithoutFingerprints(report: ScanReport, fingerprints: Iterable<string>): ScanReport {
   const drop = new Set(fingerprints)
   return reportWithFindings(report, report.findings.filter((finding) => !drop.has(finding.fingerprint)))
+}
+
+/** محركات تعيد التحقق بعد الإصلاح تشغيلها فعلاً (الفحص الحتمي). غيرها لا يُعاد. */
+const RECHECKED = new Set(['catalog', 'project-rule'])
+
+/**
+ * التقرير بعد التحقق من الإصلاح: نتائج المحركات المعاد تشغيلها تُستبدل بنتيجة إعادة الفحص،
+ * ونتائج بقية المحركات (دلالي، نموذج، اعتماديات، بنيوي، خارجي) تبقى معلّمة «لم يُعَد فحصها»
+ * بدل أن تختفي كأنها حُلّت.
+ */
+export function reportAfterFixVerify(report: ScanReport, rescanned: Finding[]): ScanReport {
+  const kept = report.findings
+    .filter((finding) => !RECHECKED.has(engineOf(finding)))
+    .map((finding) => ({ ...finding, recheck: 'not-rechecked' as const }))
+  const seen = new Set(kept.map((finding) => finding.fingerprint))
+  return reportWithFindings(report, [...kept, ...rescanned.filter((finding) => !seen.has(finding.fingerprint))])
 }

@@ -70,6 +70,7 @@ export function ReportScreen() {
                     <span className={`sev sev-${finding.severity}`}>{finding.severity}</span>
                     <strong>{presentText(finding.title, finding.copy?.titleAr, finding.copy?.titleEn, locale)}</strong>
                     <VerdictBadge verification={finding.verification} ar={ar} />
+                    {finding.recheck === 'not-rechecked' ? <span className="chip" data-recheck="stale">{ar ? 'لم يُعَد فحصها بعد الإصلاح' : 'Not rechecked after fix'}</span> : null}
                     <span className="muted">{finding.line ? `:${finding.line}` : ''}</span>
                   </button>
                   {open && (

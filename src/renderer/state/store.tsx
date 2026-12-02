@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import type { ScanEvent } from '@core/domain/events'
 import type { GitBackupReason } from '@core/fix/git-reason'
 import type { FixProposal, ScanReport, VerifyResult } from '@core/domain/report'
-import { reportWithFindings, reportWithoutFingerprints } from '@core/report/refresh'
+import { reportAfterFixVerify, reportWithoutFingerprints } from '@core/report/refresh'
 import type { CliReport } from '@core/cli/types'
 import { defaultSettings, type AppSettings } from '@shared/settings'
 import type { ProjectShape } from '@shared/project-shape'
@@ -229,7 +229,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       stepFix(runId, 'verify')
       try {
         const verify = await window.octopus.verifyFix(runId)
-        setReport((current) => (current ? reportWithFindings(current, verify.unresolvedFindings) : current))
+        setReport((current) => (current ? reportAfterFixVerify(current, verify.unresolvedFindings) : current))
         stepFix(runId, 'verified', { verify })
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : 'تعذّر التحقق')

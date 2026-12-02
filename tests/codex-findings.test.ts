@@ -30,3 +30,40 @@ describe('S03: model output cannot impersonate a trusted engine', () => {
     expect(out.kept.concat(out.rejected).every((f) => f.verification?.verdict !== 'confirmed')).toBe(true)
   })
 })
+
+describe('F01: applying fixes never overwrites external edits', () => {
+  it('stops with a conflict when a snapshotted file changed outside Octopus', async () => {
+    const { mkdtemp, writeFile, readFile, rm } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const { saveSnapshot, restoreSnapshot, recordWritten, SnapshotConflictError } = await import('../src/core/fix/snapshot')
+    const root = await mkdtemp(path.join(tmpdir(), 'oct-f01-'))
+    try {
+      await writeFile(path.join(root, 'a.js'), 'original\n')
+      await saveSnapshot(root, 'r1', ['a.js'])
+      await writeFile(path.join(root, 'a.js'), 'octopus wrote\n')
+      await recordWritten(root, 'r1', 'a.js', 'octopus wrote\n')
+      await restoreSnapshot(root, 'r1')
+      expect(await readFile(path.join(root, 'a.js'), 'utf8')).toBe('original\n')
+      await writeFile(path.join(root, 'a.js'), 'user edit\n')
+      await expect(restoreSnapshot(root, 'r1')).rejects.toBeInstanceOf(SnapshotConflictError)
+      expect(await readFile(path.join(root, 'a.js'), 'utf8')).toBe('user edit\n')
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('V02: fix verification keeps findings it did not recheck', () => {
+  it('keeps semantic/model/dependency findings marked not-rechecked and replaces catalog ones', async () => {
+    const { reportAfterFixVerify } = await import('../src/core/report/refresh')
+    const base = { severity: 'high' as const, title: 't', explanation: 'e', suggestion: 's', confidence: 'low' as const }
+    const report = { findings: [
+      { ...base, id: 'f_1', agentId: 'lang.js', ruleId: 'js-eval', fingerprint: 'cat1', file: 'a.js', line: 1 },
+      { ...base, id: 's_1', agentId: 'semantic-analyzer', ruleId: 'sem.js.path-var', fingerprint: 'sem1', file: 'b.js', line: 2 },
+      { ...base, id: 'o_1', agentId: 'osv', ruleId: 'osv-GHSA-x', fingerprint: 'dep1', file: 'package.json' }
+    ], coverage: { catalogSize: 1, agentsSelected: 1, agentsRan: 1, agentsSkippedNoLlm: [], filesSeen: 2, filesRead: 2, truncated: false, binaries: 0, dependencyFiles: 0, ignored: [] } } as unknown as Parameters<typeof reportAfterFixVerify>[0]
+    const after = reportAfterFixVerify(report, [])
+    expect(after.findings.map((f) => f.fingerprint).sort()).toEqual(['dep1', 'sem1'])
+    expect(after.findings.every((f) => f.recheck === 'not-rechecked')).toBe(true)
+  })
+})

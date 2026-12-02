@@ -6,7 +6,7 @@ import type { FixProposal } from '../domain/report'
 import { Blackboard } from '../memory/blackboard'
 import { resolveInside } from '../util/path'
 import { applySafePatch } from '../fix/apply-patch'
-import { restoreSnapshot } from '../fix/snapshot'
+import { recordWritten, restoreSnapshot } from '../fix/snapshot'
 
 export interface MaterializeResult {
   applied: string[]
@@ -54,6 +54,7 @@ export async function materializeAccepted(
     const abs = resolveInside(root, file)
     if (!abs) continue
     await writeFile(abs, text, 'utf8')
+    await recordWritten(root, runId, file, text)
   }
   return { applied, failed, notes: board.notes, touched: [...texts.keys()] }
 }

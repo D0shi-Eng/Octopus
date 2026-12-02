@@ -41,6 +41,8 @@ export interface Finding {
   baseline?: 'new' | 'unchanged'
   /** حكم بوابات التحقق. غيابه يعني أن النتيجة لم تمر بالتحقق بعد. */
   verification?: Verification
+  /** بعد التحقق من إصلاح: نتيجة محرك لم يُعِد التحقق تشغيله، فبقيت كما هي دون حكم جديد. */
+  recheck?: 'not-rechecked'
 }
 
 export interface DecisionRecord {
