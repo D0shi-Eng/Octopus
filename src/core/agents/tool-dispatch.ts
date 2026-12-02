@@ -65,17 +65,12 @@ export async function dispatchReadTool(
   return { error: 'أداة غير متاحة في الفحص' }
 }
 
-/** يرفض الكمّيات المتداخلة التي تعلق الخيط. البحث يبقى على نافذة قصيرة من كل سطر. */
+/**
+ * البحث نص حرفي لا تعبير منتظم: لا تراجع أسّي مهما كان شكل الطلب (S07). | يفصل بدائل حرفية.
+ */
 export function compileSearch(query: string): RegExp | null {
   if (query.length < 2 || query.length > 80) return null
-  if (/(\([^)]*[+*{][^)]*\))\s*[+*{]/.test(query) || /[+*{]\s*[+*{]/.test(query)) return null
-  // مجموعة بتناوب مُكمَّمة ((a|a)*) أو مرجع خلفي: تراجع أسّي محتمل.
-  if (/\([^)]*\|[^)]*\)\s*[+*{?]/.test(query) || /\\[1-9]/.test(query)) return null
-  const quantifiers = query.match(/[+*{]/g)?.length ?? 0
-  if (quantifiers > 3) return null
-  try {
-    return new RegExp(query, 'i')
-  } catch {
-    return null
-  }
+  const parts = query.split('|').map((part) => part.trim()).filter((part) => part.length >= 2)
+  if (parts.length === 0 || parts.length > 8) return null
+  return new RegExp(parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i')
 }

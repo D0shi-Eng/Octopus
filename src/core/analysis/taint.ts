@@ -6,6 +6,8 @@
 import type { LangFamily } from './lexer'
 
 export interface FlowStep {
+  /** الملف عند عبور التدفق حدود الملف؛ غيابه يعني ملف النتيجة. */
+  file?: string
   line: number
   kind: 'source' | 'propagation' | 'sink'
   name: string
@@ -129,8 +131,9 @@ export function traceFlow(lines: string[], sinkIndex: number, rawSinkExpr: strin
     if (!target || !rawRhs) continue
     const rhs = withoutSanitizers(rawRhs, sanitizer)
     // التحويل الرقمي الكامل يقطع التلوث قبل فحص المصدر: int(request.args["id"]) عدد لا شيفرة.
+    // داخل فرع لا يقطعه (N02): مسار آخر قد يترك القيمة نصاً ملوّثاً.
     if (NUMERIC_CONVERSION[family]?.test(rhs.trim().replace(/;$/, ''))) {
-      tainted.delete(target)
+      if (indentOf(text) <= bodyIndent) tainted.delete(target)
       continue
     }
     if (source && source.test(rhs)) {
@@ -138,11 +141,9 @@ export function traceFlow(lines: string[], sinkIndex: number, rawSinkExpr: strin
       continue
     }
     // التحويل الرقمي الكامل يقطع التلوث: الناتج عدد لا يحمل شيفرة أو مساراً.
-    if (NUMERIC_CONVERSION[family]?.test(rhs.trim())) {
-      tainted.delete(target)
-      continue
-    }
     const carried = withoutLookups(rhs, tainted)
+    // إسناد يعتمد على قيمته السابقة يبقيها ملوّثة (N01): v = v.strip().
+    if (tainted.has(target) && word(target).test(carried)) continue
     const from = [...tainted].find(([name]) => name !== target && word(name).test(carried))
     if (from) {
       tainted.set(target, [...from[1], { line: index + 1, kind: 'propagation', name: target }])
@@ -177,5 +178,5 @@ function bodyIndentOf(lines: string[], fnIndex: number | null): number {
 export function withoutLookups(expr: string, tainted: Map<string, unknown>): string {
   return expr
     .replace(/\b([A-Za-z_$][\w$]*)\s*\[[^\[\]]*\]/g, (whole, base: string) => (tainted.has(base) ? whole : '""'))
-    .replace(/\b([A-Za-z_][\w]*)\.get\s*\([^()]*\)/g, (whole, base: string) => (tainted.has(base) || /^(?:request|req|r|params|query|args|form|os)$/.test(base) ? whole : '""'))
+    .replace(/\b([A-Za-z_][\w]*)\.get\s*\(([^()]*)\)/g, (whole, base: string, inner: string) => (tainted.has(base) || inner.includes(',') || /^(?:request|req|r|params|query|args|form|os)$/.test(base) ? whole : '""'))
 }

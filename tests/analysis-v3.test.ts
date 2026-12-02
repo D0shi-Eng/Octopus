@@ -123,7 +123,7 @@ describe('الكاشفات البنيوية', () => {
 
 describe('البوابة 4', () => {
   it('يقرأ ناتج الحزمة ويتجاهل الأسطر الأخرى', () => {
-    const keys = new Set(['a.js:2:sqli', 'b.js:3:xss'])
+    const keys = new Set(['a.js:2:sqli'])
     const rows = parsePocOutput('noise\nOCTOPUS_POC n1 {"begin":"a.js:2:sqli"}\nOCTOPUS_POC n1 {"key":"a.js:2:sqli","status":"pass","detail":"d"}\nOCTOPUS_POC n1 {"done":1}\n', 'n1', keys)
     expect(rows).toEqual([{ key: 'a.js:2:sqli', status: 'pass', detail: 'd' }])
   })

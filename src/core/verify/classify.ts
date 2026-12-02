@@ -77,7 +77,15 @@ const SEMANTIC_CLASS: Record<string, string> = {
 export function classOf(finding: Finding, lineText: string | null): string {
   const semantic = SEMANTIC_CLASS[finding.ruleId]
   if (semantic) return semantic
-  for (const [pattern, cls] of DIRECT) if (pattern.test(finding.ruleId)) return cls
+  // نتيجة النموذج: البادئة model. تحفظ هوية المحرك، والفئة من بقية المعرّف (N08). sem.* لا تُقبل منه.
+  const rule = finding.ruleId.startsWith('model.') ? finding.ruleId.slice(6) : finding.ruleId
+  if (rule !== finding.ruleId && rule.startsWith('sem.')) return `rule:${finding.ruleId}`
+  for (const [pattern, cls] of DIRECT) {
+    if (!pattern.test(rule)) continue
+    // من النموذج تُقبل فئات التدفق فقط؛ فئات الدليل الحرفي أو الاعتماديات تبقى لمحركاتها.
+    if (rule !== finding.ruleId && !FLOW.has(cls)) return `rule:${finding.ruleId}`
+    return cls
+  }
   if (/^(?:lang\.[\w-]+\.(?:security|reliability)|fw\.[\w-]+\.security|semgrep-.+)$/.test(finding.ruleId) && lineText) {
     for (const [pattern, cls] of BY_TEXT) if (pattern.test(lineText)) return cls
   }

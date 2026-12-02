@@ -5,7 +5,9 @@
  */
 
 import { familyOf, stripComments, type LangFamily } from './lexer'
-import { CWE, type SemanticFinding } from './semantic'
+import { CWE, SANITIZER, type SemanticFinding } from './semantic'
+
+const XSS_SANITIZER = SANITIZER.xss
 import { traceFlow, type FlowStep } from './taint'
 
 interface Binding {
@@ -30,8 +32,20 @@ function namedArgs(call: string, family: LangFamily): Array<{ name: string; expr
   return marks.map((mark, i) => {
     const start = mark.index! + mark[0].length
     const end = i + 1 < marks.length ? marks[i + 1].index! : call.length
-    return { name: mark[1], expr: call.slice(start, end).replace(/[,)}\s]+$/, '') }
+    return { name: mark[1], expr: balancedTail(call.slice(start, end)) }
   })
+}
+
+/** يحذف من الذيل الفواصل وأقواس الإغلاق الزائدة فقط، فيبقى escape(x(…)) متوازناً. */
+function balancedTail(expr: string): string {
+  let out = expr.replace(/[,\s]+$/, '')
+  const count = (text: string, ch: string) => text.split(ch).length - 1
+  while (/[)}]$/.test(out)) {
+    const close = out.endsWith(')') ? [')', '('] : ['}', '{']
+    if (count(out, close[0]) <= count(out, close[1])) break
+    out = out.slice(0, -1).replace(/[,\s]+$/, '')
+  }
+  return out
 }
 
 /** نص الاستدعاء من السطر حتى توازن الأقواس (يمتد عبر أسطر). */
@@ -62,7 +76,8 @@ function bindings(file: string, text: string): Binding[] {
     if (!match) return
     const call = callText(lines, index, match.index)
     for (const arg of namedArgs(call.text.slice(match[0].length), family)) {
-      const flow = traceFlow(lines, index, arg.expr, family)
+      // تهريب HTML قبل تمرير القيمة للقالب يقطع التدفق (N05).
+      const flow = traceFlow(lines, index, arg.expr, family, XSS_SANITIZER)
       if (flow?.[0]?.kind === 'source' && !/^\s*(['"`])[^'"`]*\1\s*$/.test(arg.expr)) {
         out.push({ template: match[2], variable: arg.name, flow, file })
       }
@@ -82,11 +97,16 @@ function rawOutputs(text: string, variable: string): number[] {
   const lines = text.split('\n')
   const out: number[] = []
   let autoescapeOff = false
+  const interpolation = new RegExp(`^\\{\\{-?\\s*${v}\\b`)
   lines.forEach((line, index) => {
-    if (/\{%-?\s*autoescape\s+false/.test(line)) autoescapeOff = true
-    if (/\{%-?\s*endautoescape/.test(line)) autoescapeOff = false
-    const escapedOff = autoescapeOff && new RegExp(`\\{\\{-?\\s*${v}\\b`).test(line)
-    if (escapedOff || raw.some((re) => re.test(line))) out.push(index + 1)
+    // الرموز بترتيبها في السطر: {% autoescape false %}{{ x }}{% endautoescape %} على سطر واحد (N11).
+    let hit = raw.some((re) => re.test(line))
+    for (const token of line.matchAll(/\{%-?\s*(autoescape\s+false|autoescape\s+true|endautoescape)\b|\{\{-?\s*[\w$.]+/g)) {
+      if (token[1]?.startsWith('autoescape') && /false/.test(token[1])) autoescapeOff = true
+      else if (token[1]) autoescapeOff = false
+      else if (autoescapeOff && interpolation.test(token[0])) hit = true
+    }
+    if (hit) out.push(index + 1)
   })
   return out
 }
@@ -139,8 +159,8 @@ export function analyzeTemplates(texts: Map<string, string>): SemanticFinding[] 
           out.push({
             cls: 'xss', cwe: CWE.xss, file: tpl, line, ruleId: 'sem.template.raw', severity: 'medium', literal: false,
             flow: [
-              { ...origin, name: `${binding.file}:${origin.line} ${origin.name}` },
-              { line: binding.flow[binding.flow.length - 1].line, kind: 'propagation', name: `${binding.file} → ${binding.template}.${binding.variable}` },
+              { ...origin, file: binding.file },
+              { file: binding.file, line: binding.flow[binding.flow.length - 1].line, kind: 'propagation', name: `${binding.template}.${binding.variable}` },
               { line, kind: 'sink', name: binding.variable }
             ]
           })

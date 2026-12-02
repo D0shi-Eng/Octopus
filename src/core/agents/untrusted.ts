@@ -11,7 +11,16 @@ export interface FencedText {
 
 export function fenceUntrusted(content: string): FencedText {
   const nonce = randomBytes(8).toString('hex')
-  return { nonce, text: `<<<UNTRUSTED ${nonce}>>>\n${content}\n<<<END_UNTRUSTED ${nonce}>>>` }
+  return { nonce, text: `<<<UNTRUSTED ${nonce}>>>\n${neutralizeMarkers(content)}\n<<<END_UNTRUSTED ${nonce}>>>` }
+}
+
+/**
+ * علامة سياج مزيفة داخل المحتوى (حتى بلا المفتاح) تُكسر شكلياً فلا تشبه حدود السياج إطلاقاً.
+ * السياج طبقة واحدة فقط: الحدود الفعلية حتمية (أدوات قراءة فقط، نتائج النموذج لا تحمل رقعاً
+ * ولا تنتحل محركاً ولا تُؤكَّد وحدها، والمدقق النموذجي لا يُسقط نتيجة حتمية).
+ */
+export function neutralizeMarkers(content: string): string {
+  return content.replace(/<<<\s*(END_)?UNTRUSTED/gi, (_m, end: string | undefined) => `‹‹‹${end ?? ''}UNTRUSTED`)
 }
 
 // القاعدة نفسها تُضاف لموجّه النظام بكل لغة، وتُرفق بكل نتيجة أداة تقرأ من المستودع.

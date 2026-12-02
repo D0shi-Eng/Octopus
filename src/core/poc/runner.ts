@@ -82,6 +82,7 @@ function readSequence(records: Array<Record<string, unknown>>, keys: Set<string>
       open = record.begin
     } else if (typeof record.done === 'number') {
       if (open !== null || record.done !== begun.length || index !== records.length - 1) return { begun, reason: FORGED }
+      if (begun.length !== keys.size) return { begun, reason: 'proof run did not cover every requested case' }
       return { rows }
     } else if (typeof record.key === 'string' && ['pass', 'fail', 'blocked'].includes(String(record.status))) {
       if (record.key !== open) return { begun, reason: FORGED }

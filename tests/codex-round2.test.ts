@@ -1,0 +1,58 @@
+/** انحدارات المراجعة المستقلة الثانية (N01–N11): كل اختبار يثبّت السيناريو الذي وصفه المدقق. */
+import { describe, expect, it } from 'vitest'
+import { analyzeFile } from '../src/core/analysis/semantic'
+import { analyzeTemplates } from '../src/core/analysis/template-flow'
+import { parsePocOutput } from '../src/core/poc/runner'
+import { classOf } from '../src/core/verify/classify'
+import type { Finding } from '../src/core/domain/finding'
+
+const flows = (file: string, text: string) => analyzeFile(file, text).filter((item) => item.flow).map((item) => item.cls)
+
+describe('taint regressions', () => {
+  it('N01: self-dependent reassignment keeps taint', () => {
+    expect(flows('a.py', 'def f(v):\n    v = v.strip()\n    eval(v)\n')).toContain('code-injection')
+  })
+  it('N02: numeric conversion inside a branch does not kill taint', () => {
+    expect(flows('a.py', 'def f(v, clean):\n    if clean:\n        v = int(v)\n    eval(v)\n')).toContain('code-injection')
+    expect(flows('a.py', 'def f(v):\n    v = int(v)\n    eval(v)\n')).toEqual([])
+  })
+  it('N03: a lookup with a tainted default carries taint', () => {
+    expect(flows('a.py', 'DEFAULTS = {}\ndef f(v):\n    expr = DEFAULTS.get("missing", v)\n    eval(expr)\n')).toContain('code-injection')
+  })
+  it('N04: a SQL escaper is not an HTML sanitizer', () => {
+    expect(flows('a.js', 'export function card(v) {\n  return `<div>${escapeSql(v)}</div>`\n}\n')).toContain('xss')
+    expect(flows('a.js', 'export function card(v) {\n  return `<div>${escapeHtml(v)}</div>`\n}\n')).toEqual([])
+  })
+  it('N07: promisified execFile is not shell execution', () => {
+    expect(flows('a.js', "const run = promisify(execFile)\nexport async function f(v) {\n  await run('/bin/echo', [v])\n}\n")).not.toContain('command-injection')
+  })
+})
+
+describe('templates', () => {
+  const view = (expr: string) => `from flask import request, render_template\n@app.route('/c')\ndef card():\n    return render_template('card.html', body=${expr})\n`
+  it('N05: HTML-escaped bindings do not flow into raw output', () => {
+    const tainted = analyzeTemplates(new Map([['views.py', view('request.args.get("q")')], ['templates/card.html', '{{ body|safe }}']]))
+    expect(tainted.length).toBe(1)
+    expect(tainted[0].flow?.[0].file).toBe('views.py')
+    const escaped = analyzeTemplates(new Map([['views.py', view('escape(request.args.get("q"))')], ['templates/card.html', '{{ body|safe }}']]))
+    expect(escaped).toEqual([])
+  })
+  it('N11: same-line autoescape block is honored', () => {
+    const out = analyzeTemplates(new Map([['views.py', view('request.args.get("q")')], ['templates/card.html', '{% autoescape false %}{{ body }}{% endautoescape %}']]))
+    expect(out.length).toBe(1)
+  })
+})
+
+describe('verification', () => {
+  it('N08: a model flow class is recognized, a literal class is not', () => {
+    const f = (ruleId: string) => ({ id: 'm_1', agentId: 'llm', ruleId, severity: 'high', title: '', explanation: '', suggestion: '', file: 'a.js', line: 1, confidence: 'low', fingerprint: 'x' }) as unknown as Finding
+    expect(classOf(f('model.js-eval'), null)).toBe('code-injection')
+    expect(classOf(f('model.npm-audit'), null)).toBe('rule:model.npm-audit')
+    expect(classOf(f('model.sem.js.eval'), null)).toBe('rule:model.sem.js.eval')
+  })
+  it('N10: a completion record must cover every requested case', () => {
+    const keys = new Set(['a', 'b'])
+    const rows = parsePocOutput(['{"begin":"a"}', '{"key":"a","status":"pass","detail":"x"}', '{"done":1}'].map((r) => 'OCTOPUS_POC n ' + r).join('\n'), 'n', keys)
+    expect(rows.every((row) => row.status === 'blocked')).toBe(true)
+  })
+})

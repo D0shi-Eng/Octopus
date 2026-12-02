@@ -32,8 +32,8 @@ export interface SemanticFinding {
 }
 
 /** معقِّمات معروفة لكل فئة (أسماء الدوال). */
-const SANITIZER: Partial<Record<VulnClass, RegExp>> = {
-  xss: /\b(?:[\w.]*escape\w*|[\w.]*sanitiz\w*|bleach\.clean|DOMPurify\.sanitize|encodeURIComponent|html\.EscapeString|template\.HTMLEscapeString|encodeForHTML\w*|Encode\.forHtml\w*|htmlEscape)/,
+export const SANITIZER: Partial<Record<VulnClass, RegExp>> = {
+  xss: /\b(?:(?:[\w]+\.)*(?:escape|escapeHtml|escapeHTML|escape_html|html_escape|htmlEscape|htmlspecialchars|escapeHtml4|escapeXml|sanitize|sanitizeHtml|sanitize_html|xss)(?![\w])|bleach\.clean|DOMPurify\.sanitize|encodeURIComponent|html\.EscapeString|template\.HTMLEscapeString|encodeForHTML\w*|Encode\.forHtml\w*|htmlEscape)/,
   'command-injection': /\b(?:shlex\.quote|pipes\.quote|shellescape|escapeshellarg)/,
   'path-traversal': /\b(?:os\.path\.basename|path\.basename|filepath\.Base|secure_filename)/
 }
@@ -176,7 +176,7 @@ function aliasRules(code: string[], family: LangFamily): Rule[] {
   if (family !== 'js') return []
   const names = new Set<string>()
   for (const line of code) {
-    const match = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:util\.)?promisify\s*\(\s*(?:child_process\.|cp\.)?(?:exec|execFile)\s*\)/.exec(line)
+    const match = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:util\.)?promisify\s*\(\s*(?:child_process\.|cp\.)?exec\s*\)/.exec(line)
     if (match) names.add(match[1])
   }
   if (names.size === 0) return []

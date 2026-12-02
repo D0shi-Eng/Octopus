@@ -16,13 +16,12 @@ import type { ScanReport } from '@core/domain/report'
 const skillDir = path.join(process.cwd(), 'catalog', 'skills', 'security-audit')
 
 describe('أدوات الوكلاء والذاكرة', () => {
-  it('يرفض بحثاً متداخلاً ويقبل كلمة ومرشحاً بسيطاً', () => {
-    expect(compileSearch('(a+)+')).toBeNull()
-    expect(compileSearch('eval(')).toBeNull()
+  it('البحث نص حرفي لا تعبير منتظم من النموذج (S07)', () => {
+    // الرموز تُطابق حرفياً، فلا تراجع أسّي ممكن مهما كان الشكل.
+    expect(compileSearch('(?:(?:a|aa))*$')?.test('a'.repeat(5000) + 'b')).toBe(false)
+    expect(compileSearch('eval(')?.test('x = eval(code)')).toBe(true)
     expect(compileSearch('innerHTML')?.test('el.innerHTML = name')).toBe(true)
     expect(compileSearch('a')).toBeNull()
-    expect(compileSearch('(a|a)*b')).toBeNull()
-    expect(compileSearch('(x)\\1')).toBeNull()
     expect(compileSearch('eval|exec')?.test('exec(x)')).toBe(true)
   })
 
