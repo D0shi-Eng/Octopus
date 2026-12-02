@@ -46,7 +46,8 @@ export async function runModelAgents(run: ScanRun, options: {
       guard: run.guard,
       maxSteps: run.limits.maxStepsPerAgent,
       maxFileBytes: run.limits.maxFileBytes,
-      maxFindings: Math.max(0, run.limits.maxLlmFindings - modelFindings)
+      maxFindings: Math.max(0, run.limits.maxLlmFindings - modelFindings),
+      signal: run.abortSignal
     })
     run.addUsage(result)
     if (result.note) {

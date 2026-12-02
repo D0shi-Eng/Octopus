@@ -50,7 +50,7 @@ function keepTail(text: string, cap: number): string {
 export function spawnCaptured(
   file: string,
   args: string[],
-  options: { cwd?: string; timeoutMs: number; env?: NodeJS.ProcessEnv; stdin?: string; reportBytes?: number }
+  options: { cwd?: string; timeoutMs: number; env?: NodeJS.ProcessEnv; stdin?: string; reportBytes?: number; signal?: AbortSignal }
 ): Promise<SpawnResult> {
   let child
   try {
@@ -85,8 +85,16 @@ export function spawnCaptured(
       if (settled) return
       settled = true
       clearTimeout(timer)
+      options.signal?.removeEventListener('abort', onAbort)
       resolve(result)
     }
+    // الإلغاء يقتل شجرة العملية كما تفعل المهلة؛ النتيجة تُعامل كمنتهية المهلة.
+    const onAbort = () => {
+      timedOut = true
+      killTree(child.pid, () => child.kill())
+    }
+    if (options.signal?.aborted) onAbort()
+    else options.signal?.addEventListener('abort', onAbort, { once: true })
     const timer = setTimeout(() => {
       timedOut = true
       killTree(child.pid, () => child.kill())

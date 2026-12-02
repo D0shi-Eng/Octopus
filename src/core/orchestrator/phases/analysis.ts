@@ -69,7 +69,7 @@ async function adversarialVotes(
     .filter((item) => item.verification?.verdict === 'needs_validation' && item.file && item.line && FLOW.has(item.verification.cls) && item.verification.gates.corroboration.status === 'fail')
     .map((item) => ({ file: item.file!, line: item.line!, cls: item.verification!.cls }))
   if (candidates.length === 0) return []
-  const verifier = await runModelVerifier({ provider: options.provider, model: options.model || options.provider.defaultModel, guard: run.guard, candidates, texts: options.texts, max: 10 })
+  const verifier = await runModelVerifier({ provider: options.provider, model: options.model || options.provider.defaultModel, guard: run.guard, candidates, texts: options.texts, max: 10, signal: run.abortSignal })
   run.addUsage(verifier)
   run.scanner({ id: 'model-verifier', state: 'ran', detail: `${verifier.votes.length} vote(s), ${verifier.dropped} dropped for unverifiable quotes` })
   return verifier.votes

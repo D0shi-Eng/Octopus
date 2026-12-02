@@ -29,7 +29,7 @@ async function* completeCli(spec: CliSpec, bin: string, request: CompletionReque
   const prompt = request.messages.map((message) => `${message.role}: ${message.content}`).join('\n\n')
   const plan = deliverCliPrompt(spec, model || spec.defaultModel, prompt)
   const isolated = spec.isolatedCwd ? await mkdtemp(path.join(tmpdir(), 'octopus-cli-')) : null
-  const result = await runSpec(bin, plan.args, timeoutMs, isolated ?? cwd, plan.stdin).finally(() => (isolated ? rm(isolated, { recursive: true, force: true }) : undefined))
+  const result = await runSpec(bin, plan.args, timeoutMs, isolated ?? cwd, plan.stdin, request.signal).finally(() => (isolated ? rm(isolated, { recursive: true, force: true }) : undefined))
   const stdout = (result.stdout ?? '').trim()
   const stderr = (result.stderr ?? '').trim()
   const answer = stdout || (result.exitCode === 0 ? stderr : '')

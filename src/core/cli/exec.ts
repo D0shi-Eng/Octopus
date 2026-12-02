@@ -24,7 +24,7 @@ export function invocationAllowed(bin: string, spec: CliSpec): boolean {
   return names.some((name) => name.toLowerCase() === base)
 }
 
-export async function runSpec(bin: string, args: string[], timeoutMs: number, cwd?: string, stdin?: string): Promise<CliRunResult> {
+export async function runSpec(bin: string, args: string[], timeoutMs: number, cwd?: string, stdin?: string, signal?: AbortSignal): Promise<CliRunResult> {
   if (args.some((arg) => /[\0\r\n]/.test(arg)) || (stdin != null && stdin.includes('\0'))) {
     return { exitCode: null, output: 'وسيط غير مقبول', stdout: '', stderr: 'وسيط غير مقبول', timedOut: false }
   }
@@ -41,7 +41,7 @@ export async function runSpec(bin: string, args: string[], timeoutMs: number, cw
       return { exitCode: null, output: message, stdout: '', stderr: message, timedOut: false }
     }
   }
-  const result = await spawnCaptured(command, finalArgs, { cwd, timeoutMs, env: sanitizedEnv(), stdin })
+  const result = await spawnCaptured(command, finalArgs, { cwd, timeoutMs, env: sanitizedEnv(), stdin, signal })
   return {
     exitCode: result.exitCode,
     stdout: result.stdout.slice(-12_000),

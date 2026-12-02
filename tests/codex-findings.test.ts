@@ -125,3 +125,15 @@ describe('V05: external reports are kept from the start and truncation is declar
     expect(cut.stdoutTruncated).toBe(true)
   })
 })
+
+describe('S06: cancellation reaches running work', () => {
+  it('kills a running subprocess when the signal aborts', async () => {
+    const { spawnCaptured } = await import('../src/core/tools/spawn-file')
+    const controller = new AbortController()
+    const started = Date.now()
+    setTimeout(() => controller.abort(), 300)
+    const result = await spawnCaptured(process.execPath, ['-e', 'setTimeout(() => {}, 30000)'], { timeoutMs: 60_000, signal: controller.signal })
+    expect(result.timedOut).toBe(true)
+    expect(Date.now() - started).toBeLessThan(10_000)
+  })
+})

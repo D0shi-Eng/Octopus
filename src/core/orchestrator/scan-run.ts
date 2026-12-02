@@ -20,7 +20,13 @@ export class ScanRun {
     readonly guard: RunGuard,
     readonly emit: (event: ScanEvent) => void,
     private readonly signal?: AbortSignal
-  ) {}
+  ) {
+    // إشارة واحدة للإلغاء ومهلة الجولة تصل إلى الطلبات الجارية نفسها، لا إلى حلقة الاستطلاع فقط (S06).
+    const deadline = AbortSignal.timeout(Math.max(1, limits.maxDurationMs))
+    this.abortSignal = signal ? AbortSignal.any([signal, deadline]) : deadline
+  }
+
+  readonly abortSignal: AbortSignal
 
   /** يوقف الجولة عند الإلغاء أو عند أي سقف من أسقف الحارس. */
   stopped(): boolean {

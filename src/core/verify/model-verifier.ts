@@ -47,6 +47,7 @@ export async function runModelVerifier(options: {
   candidates: VerifyCandidate[]
   texts: Map<string, string>
   max: number
+  signal?: AbortSignal
 }): Promise<{ votes: ModelVote[]; inputTokens: number; outputTokens: number; costUsd: number; dropped: number }> {
   const votes: ModelVote[] = []
   let inputTokens = 0
@@ -64,6 +65,7 @@ export async function runModelVerifier(options: {
       model: options.model,
       temperature: 0,
       maxTokens: 400,
+      signal: options.signal,
       messages: [
         {
           role: 'system',

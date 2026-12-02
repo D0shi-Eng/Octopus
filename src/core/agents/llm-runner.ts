@@ -44,6 +44,8 @@ export async function runLlmAgent(options: {
   texts?: Map<string, string>
   skillExcerpt?: string
   maxFindings?: number
+  /** إلغاء المستخدم أو مهلة الجولة: يقطع الطلب الجاري. */
+  signal?: AbortSignal
 }): Promise<{ findings: Finding[]; inputTokens: number; outputTokens: number; costUsd: number; estimated: boolean; note?: string }> {
   const known = new Set(options.files.map((file) => file.path))
   const cli = options.provider.kind === 'cli'
@@ -134,6 +136,7 @@ async function completeStep(
     maxSteps: number
     root: string
     files: FileEntry[]
+    signal?: AbortSignal
     texts?: Map<string, string>
   },
   agentId: string,
@@ -150,7 +153,7 @@ async function completeStep(
   const steps = cli ? 1 : options.maxSteps
   for (let step = 0; step < steps; step++) {
     if (options.guard.poll().action === 'stop') return { inputTokens, outputTokens, costUsd, estimated, stopped: true }
-    const collected = await collectCompletion(options.provider, { model: options.model, messages, tools: cli ? undefined : tools, temperature: 0.1, maxTokens: 1200 })
+    const collected = await collectCompletion(options.provider, { model: options.model, messages, tools: cli ? undefined : tools, temperature: 0.1, maxTokens: 1200, signal: options.signal })
     inputTokens += collected.usage.inputTokens
     outputTokens += collected.usage.outputTokens
     costUsd += collected.costUsd
