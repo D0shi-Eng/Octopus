@@ -21,8 +21,9 @@ describe.skipIf(!ready)('البوابة 4 في Docker (يتطلب خدمة Docke
       await cp(path.join(process.cwd(), 'examples', 'vulnerable-shop'), root, { recursive: true })
       const { agents } = await loadCatalog(path.join(process.cwd(), 'catalog', 'agents'))
       const report = await scanProject({ root, catalog: agents, provider: null, external: async () => ({ statuses: [], findings: [] }), poc: true })
+      const note = report.coverage.scanners.find((item) => item.id === 'poc-sandbox')?.detail
       const executed = report.findings.filter((item) => item.verification?.gates.execution.status === 'pass')
-      expect(executed.map((item) => item.verification!.cls).sort()).toEqual(expect.arrayContaining(['code-injection', 'sqli', 'xss']))
+      expect(executed.map((item) => item.verification!.cls).sort(), String(note)).toEqual(expect.arrayContaining(['code-injection', 'sqli', 'xss']))
       expect(report.coverage.scanners.find((item) => item.id === 'poc-sandbox')?.state).toBe('ran')
       expect(existsSync(path.join(root, '.octopus-poc'))).toBe(false)
     } finally {

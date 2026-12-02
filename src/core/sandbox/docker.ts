@@ -51,6 +51,15 @@ export function dockerBinary(): string | null {
 }
 
 /** وسائط docker run المعزولة. مفصولة لتُختبر دون تشغيل حاوية. */
+/**
+ * مستخدم الحاوية: على لينكس/ماك نفس مستخدم المضيف غير الجذر، لأن المجلد المؤقت (0700) ملكه
+ * ولا يقرؤه مستخدم آخر. على ويندوز (Docker Desktop لا يفرض الملكية) أو إن كان المضيف جذراً: 1000:1000.
+ */
+export function containerUser(platform: NodeJS.Platform = process.platform, uid = process.getuid?.(), gid = process.getgid?.()): string {
+  if (platform === 'win32' || uid == null || gid == null || uid === 0) return '1000:1000'
+  return `${uid}:${gid}`
+}
+
 export function sandboxArgs(image: string, workDir: string, command: string, args: string[], extra: { name?: string; env?: Record<string, string> } = {}): string[] {
   return [
     'run', '--rm',
@@ -64,7 +73,7 @@ export function sandboxArgs(image: string, workDir: string, command: string, arg
     '--cpus', '2',
     '--read-only',
     '--tmpfs', '/tmp:rw,size=256m',
-    '--user', '1000:1000',
+    '--user', containerUser(),
     '-e', 'HOME=/tmp',
     '-e', 'CI=1',
     '-v', `${workDir}:/work:rw`,

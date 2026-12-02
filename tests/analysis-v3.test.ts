@@ -311,3 +311,12 @@ describe('حزم الإثبات لا تكسر حزمة العملية الرئي
     }
   })
 })
+
+describe('مستخدم الحاوية', async () => {
+  const { containerUser } = await import('@core/sandbox/docker')
+  it('يطابق مستخدم المضيف على لينكس ويثبت 1000 على ويندوز أو للجذر', () => {
+    expect(containerUser('linux', 1001, 127)).toBe('1001:127')
+    expect(containerUser('linux', 0, 0)).toBe('1000:1000')
+    expect(containerUser('win32', 1001, 127)).toBe('1000:1000')
+  })
+})
