@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { findInPath } from '../cli/locate'
 import { sanitizedEnv } from '../cli/exec'
+import { randomBytes } from 'node:crypto'
 import { spawnCaptured } from '../tools/spawn-file'
 import { knownToolDirs } from '../tools/tool-dirs'
 import { accessSync, constants } from 'node:fs'
@@ -106,7 +107,10 @@ export async function runInSandbox(root: string, command: string, args: string[]
   const work = await mkdtemp(path.join(tmpdir(), 'octopus-sandbox-'))
   try {
     await cp(root, work, { recursive: true, filter: (source) => !SKIP.has(path.basename(source)) })
-    const result = await spawnCaptured(bin, sandboxArgs(image, work, command, args), { timeoutMs, env: dockerEnv(bin) })
+    // اسم معروف حتى تُزال الحاوية فعلاً عند المهلة؛ قتل عميل docker وحده يتركها تعمل.
+    const name = `octopus-sandbox-${randomBytes(6).toString('hex')}`
+    const result = await spawnCaptured(bin, sandboxArgs(image, work, command, args, { name }), { timeoutMs, env: dockerEnv(bin) })
+    if (result.timedOut) await spawnCaptured(bin, ['rm', '-f', name], { timeoutMs: 30_000, env: dockerEnv(bin) })
     return { exitCode: result.exitCode, timedOut: result.timedOut, output: `${result.stdout}${result.stderr}`.slice(-8_000) }
   } finally {
     await rm(work, { recursive: true, force: true })

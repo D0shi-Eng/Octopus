@@ -69,6 +69,8 @@ export async function dispatchReadTool(
 export function compileSearch(query: string): RegExp | null {
   if (query.length < 2 || query.length > 80) return null
   if (/(\([^)]*[+*{][^)]*\))\s*[+*{]/.test(query) || /[+*{]\s*[+*{]/.test(query)) return null
+  // مجموعة بتناوب مُكمَّمة ((a|a)*) أو مرجع خلفي: تراجع أسّي محتمل.
+  if (/\([^)]*\|[^)]*\)\s*[+*{?]/.test(query) || /\\[1-9]/.test(query)) return null
   const quantifiers = query.match(/[+*{]/g)?.length ?? 0
   if (quantifiers > 3) return null
   try {

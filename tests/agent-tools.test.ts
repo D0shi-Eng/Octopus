@@ -21,6 +21,9 @@ describe('أدوات الوكلاء والذاكرة', () => {
     expect(compileSearch('eval(')).toBeNull()
     expect(compileSearch('innerHTML')?.test('el.innerHTML = name')).toBe(true)
     expect(compileSearch('a')).toBeNull()
+    expect(compileSearch('(a|a)*b')).toBeNull()
+    expect(compileSearch('(x)\\1')).toBeNull()
+    expect(compileSearch('eval|exec')?.test('exec(x)')).toBe(true)
   })
 
   it('تُنفَّذ أدوات التدقيق المعلنة وترفض مساراً خارج المجلد', async () => {

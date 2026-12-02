@@ -7,7 +7,7 @@ import { withLocale } from '../domain/present'
 import { matchAnyGlob } from '../tools/glob'
 import { readProjectText } from '../tools/inventory'
 import { resolveInside } from '../util/path'
-import { disableEvalLine, sqlPlaceholderLine } from '../fix/apply-patch'
+import { disableEvalLine } from '../fix/apply-patch'
 import { envNameFromIdentifier, redactQuoted } from '../util/text'
 import { shortHash } from '../util/hash'
 
@@ -85,7 +85,6 @@ function buildPatch(file: string, line: string, lineNo: number, pattern: Detecti
     return { kind: 'replace-span', file, line: lineNo, search: match[0], replace: pattern.fix.to }
   }
   if (pattern.fix.kind === 'disable-eval' && disableEvalLine(line)) return { kind: 'disable-eval', file, line: lineNo }
-  if (pattern.fix.kind === 'sql-placeholder' && sqlPlaceholderLine(line)) return { kind: 'sql-placeholder', file, line: lineNo }
   return undefined
 }
 

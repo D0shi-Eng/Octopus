@@ -86,9 +86,10 @@ describe('المنسق', () => {
     expect(render).toContain('textContent')
     expect(render).not.toContain('innerHTML')
     expect(auth).not.toContain('eval(')
-    expect(auth).toContain('return undefined')
-    expect(query).toContain('id = ?')
-    expect(query).not.toContain('+ id')
+    expect(auth).toContain('eval disabled by Octopus security patch')
+    // لا رقعة SQL آلية (F02): وضع ? بلا ربط قيمة يكسر الاستعلام، فيبقى السطر للمراجعة اليدوية.
+    expect(query).toContain('+ id')
+    expect(query).not.toContain('id = ?')
     expect(http).toContain('rejectUnauthorized: true')
     expect(http).not.toContain('rejectUnauthorized: false')
 

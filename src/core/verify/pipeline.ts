@@ -4,6 +4,7 @@
  * البوابات تُسقط أو تُبقي «يحتاج تحقق»؛ لا ترفع نتيجة بلا شاهد مستقل.
  */
 
+import { createHash } from 'node:crypto'
 import { familyOf, isTestOrFixturePath, stripComments, stripStrings } from '../analysis/lexer'
 import { CWE, type SemanticFinding, type VulnClass } from '../analysis/semantic'
 import type { Finding } from '../domain/finding'
@@ -286,7 +287,7 @@ export function semanticAsFindings(items: SemanticFinding[], existing: Finding[]
     if (claimed) continue
     const fingerprint = `sem:${item.file}:${item.line}:${item.cls}`
     out.push({
-      id: `s_${Buffer.from(fingerprint).toString('base64url').slice(0, 12)}`,
+      id: `s_${createHash('sha256').update(fingerprint).digest('hex').slice(0, 16)}`,
       agentId: 'semantic-analyzer',
       ruleId: item.ruleId,
       severity: item.severity,

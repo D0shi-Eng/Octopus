@@ -43,17 +43,22 @@ describe('الفرق والرقعة', () => {
   it('يعطّل eval بمعرّف واحد ويرفض استدعاءً مركباً', () => {
     const simple = applySafePatch('  return eval(code);\n', { kind: 'disable-eval', file: 'src/auth.js', line: 1 })
     expect(simple.ok).toBe(true)
-    if (simple.ok) expect(simple.text).toBe('  return undefined;\n')
+    if (simple.ok) expect(simple.text).toBe("  throw new Error('eval disabled by Octopus security patch: review required');\n")
     const nested = applySafePatch('return foo(eval(code));\n', { kind: 'disable-eval', file: 'src/auth.js', line: 1 })
     expect(nested.ok).toBe(false)
   })
 
-  it('يضع معاملاً مكان جمع SQL واحد', () => {
+  it('لا يطبّق رقعة SQL قديمة تضع ? بلا ربط قيمة (F02)', () => {
     const applied = applySafePatch('  return "SELECT * FROM users WHERE id = " + id;\n', { kind: 'sql-placeholder', file: 'src/query.js', line: 1 })
-    expect(applied.ok).toBe(true)
-    if (applied.ok) expect(applied.text).toBe('  return "SELECT * FROM users WHERE id = ?";\n')
-    const doubled = applySafePatch('return "SELECT " + table + id;\n', { kind: 'sql-placeholder', file: 'src/query.js', line: 1 })
-    expect(doubled.ok).toBe(false)
+    expect(applied.ok).toBe(false)
+  })
+
+  it('يضيف import os لرقعة Python إن غاب (F02)', () => {
+    const patch = { kind: 'literal-to-env' as const, file: 'a.py', line: 1, envName: 'API_KEY', style: 'python' as const }
+    const bare = applySafePatch('API_KEY = "sk_live_abcdef123456"\n', patch)
+    expect(bare.ok && bare.text).toBe('import os\nAPI_KEY = os.environ["API_KEY"]\n')
+    const present = applySafePatch('API_KEY = "sk_live_abcdef123456"\nimport sys, os\n', patch)
+    expect(present.ok && present.text.startsWith('API_KEY')).toBe(true)
   })
 
   it('يحوّل innerHTML إلى textContent', () => {

@@ -12,13 +12,14 @@ export function applySafePatch(content: string, patch: SafePatch): { ok: true; t
   if (next == null) return { ok: false, error: 'السطر لا يطابق رقعة آمنة' }
   const updated = replaceLine(content, patch.line, next)
   if (updated == null) return { ok: false, error: 'السطر لم يتغير' }
-  return { ok: true, text: updated }
+  return { ok: true, text: withPythonOsImport(updated, patch) }
 }
 
 function rewriteLine(line: string, patch: SafePatch): string | null {
   if (patch.kind === 'replace-span') return replaceSpan(line, patch.search, patch.replace)
   if (patch.kind === 'disable-eval') return disableEvalLine(line)
-  if (patch.kind === 'sql-placeholder') return sqlPlaceholderLine(line)
+  // رقعة SQL القديمة كانت تضع ? بلا ربط قيمة فتكسر الاستعلام؛ لم تعد تُعرض ولا تُطبَّق.
+  if (patch.kind === 'sql-placeholder') return null
   return replaceLiteral(line, patch.envName, patch.style, patch.ident)
 }
 
@@ -26,15 +27,8 @@ function rewriteLine(line: string, patch: SafePatch): string | null {
 export function disableEvalLine(line: string): string | null {
   const match = line.match(/^(\s*)(return\s+)?eval\s*\(\s*[A-Za-z_$][\w$]*\s*\)\s*;?\s*$/)
   if (!match) return null
-  return `${match[1]}${match[2] ? 'return undefined;' : 'undefined;'}`
-}
-
-/** يبدّل جمع معرّف واحد في سلسلة SQL بمعامل ?. يفشل إن كان في السطر أكثر من علامة +. */
-export function sqlPlaceholderLine(line: string): string | null {
-  if ((line.match(/\+/g) ?? []).length !== 1) return null
-  const match = line.match(/^(\s*)(return\s+)?(["'])((?:SELECT|INSERT|UPDATE|DELETE)(?:(?!\3).)*)\3\s*\+\s*[A-Za-z_$][\w$]*\s*;?\s*$/i)
-  if (!match) return null
-  return `${match[1]}${match[2] ?? ''}${match[3]}${match[4]}?${match[3]};`
+  // فشل صريح بدل قيمة صامتة: السلوك المعتمد على eval يظهر للمطوّر فوراً ولا يُخفى.
+  return `${match[1]}throw new Error('eval disabled by Octopus security patch: review required');`
 }
 
 function replaceSpan(line: string, search: string, replace: string): string | null {
@@ -55,6 +49,14 @@ function replaceLiteral(line: string, envName: string, style: PatchStyle, ident?
   const match = line.match(/(['"`])[^'"`\n]{6,}\1/)
   if (!match || match.index === undefined) return null
   return line.slice(0, match.index) + expression + line.slice(match.index + match[0].length)
+}
+
+/** رقعة Python تستعمل os.environ: يُضاف import os إن غاب حتى لا تنكسر الوحدة. */
+function withPythonOsImport(text: string, patch: SafePatch): string {
+  if (patch.kind !== 'literal-to-env' || patch.style !== 'python') return text
+  if (/^\s*import\s+(?:[\w.]+\s*,\s*)*os\b/m.test(text)) return text
+  const eol = text.includes('\r\n') ? '\r\n' : '\n'
+  return `import os${eol}${text}`
 }
 
 function split(content: string): string[] {
