@@ -118,3 +118,12 @@ describe('CI: every local semgrep rule maps to an explicit class', () => {
     }
   })
 })
+
+describe('real-project findings (Faiq)', () => {
+  it('a lowercase word label is not a secret, a random key still is', async () => {
+    const { looksLikeSecret } = await import('../src/core/analysis/semantic')
+    expect(looksLikeSecret('private_key_block')).toBe(false)
+    expect(looksLikeSecret('secret_assignment')).toBe(false)
+    expect(looksLikeSecret('q8Zt2vLx9RkP4mW7')).toBe(true)
+  })
+})

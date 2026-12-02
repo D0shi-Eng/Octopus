@@ -152,16 +152,18 @@ export function entropy(value: string): number {
 }
 
 /** قيمة حرفية تبدو سراً حقيقياً: بادئة معروفة، أو طول وتنوع كافيان. */
-export function looksLikeSecret(value: string): boolean {
+/** named: مفتاح ملف بيئة اسمه اسم سر؛ الاسم نفسه دليل فتُقبل قيمة كلمات بشرطات. */
+export function looksLikeSecret(value: string, named = false): boolean {
   if (value.length < 8 || PLACEHOLDER.test(value) || /\s/.test(value)) return false
   if (KNOWN_PREFIX.test(value)) return true
-  return value.length >= 10 && entropy(value) >= 3.0 && /[A-Za-z]/.test(value) && /[\d\-_]/.test(value)
+  // قيمة عشوائية تحمل رقماً أو حالة أحرف مختلطة؛ تسمية كلمات بشرطات (private_key_block) ليست سراً.
+  return value.length >= 10 && entropy(value) >= 3.0 && /[A-Za-z]/.test(value) && (/\d/.test(value) || (/[a-z]/.test(value) && /[A-Z]/.test(value)) || (named && /[-_]/.test(value)))
 }
 
 function secretAt(line: string, family: LangFamily): boolean {
   if (family === 'env') {
     const match = /^\s*(?:export\s+)?([A-Za-z_][\w]*)\s*=\s*['"]?([^'"#\s]+)/.exec(line)
-    return Boolean(match && SECRET_NAME.test(match[1]) && looksLikeSecret(match[2]))
+    return Boolean(match && SECRET_NAME.test(match[1]) && looksLikeSecret(match[2], true))
   }
   const match = new RegExp(`${SECRET_NAME.source}['"]?\\s*(?::=|=|:)\\s*[bBrRuU]{0,2}(['"])([^'"\\n]{8,})\\2`, 'i').exec(line)
   if (match && looksLikeSecret(match[3] ?? '')) return true
