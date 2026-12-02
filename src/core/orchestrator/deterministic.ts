@@ -6,6 +6,7 @@ import type { Finding } from '../domain/finding'
 import { findingsFromPatterns } from '../scanners/patterns'
 import { findingsFromProjectRules } from '../scanners/project-rules'
 import { Blackboard } from '../memory/blackboard'
+import { classOf } from '../verify/classify'
 import { priorDecision, type ProjectMemory } from '../memory/project-memory'
 import { TaskQueue } from './queue'
 
@@ -20,7 +21,8 @@ export async function runDeterministic(options: {
   onAgent?: (agent: AgentDefinition, status: 'start' | 'done', count?: number) => void
   shouldStop?: () => boolean
 }): Promise<{ findings: Finding[]; notes: string[]; ran: string[] }> {
-  const board = new Blackboard()
+  // فئة الثغرة جزء من مفتاح التكرار: وكيل format-string لا يُخفي شاهد XSS على السطر نفسه.
+  const board = new Blackboard((finding) => classOf(finding, finding.snippet ?? null))
   const queue = new TaskQueue<AgentDefinition>()
   for (const agent of options.agents) queue.push(agent)
   const ran: string[] = []

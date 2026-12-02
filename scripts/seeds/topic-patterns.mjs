@@ -1,13 +1,14 @@
 /** تعبير واحد لكل موضوع أمن. الغائب يوقف توليد الكتالوج. */
 
 const rules = {
-  xss: String.raw`\binnerHTML\b|dangerouslySetInnerHTML|document\.write\s*\(`,
+  // \x60 = علامة القالب النصي في JS؛ تُكتب مُهرّبة لأنها تُنهي String.raw.
+  xss: String.raw`\binnerHTML\b|dangerouslySetInnerHTML|document\.write\s*\(|\.send\s*\(\s*\x60[^\x60]*<[a-z][^\x60]*\$\{|\{\{[^}]*\|\s*safe\b|\{%-?\s*autoescape\s+false|<%-|\{\{\{|\bv-html\b|\bmark_safe\s*\(|\bMarkup\s*\(|template\.HTML\s*\(|fmt\.Fprintf\s*\(\s*\w+\s*,\s*"[^"]*<[a-z][^"]*%[sv]`,
   csrf: String.raw`SameSite\s*=\s*None|csrf\s*=\s*false|csrfProtection\s*:\s*false`,
   ssrf: String.raw`http\.get\s*\(\s*(?:req\.|request\.|url)|fetch\s*\(\s*(?:req\.|request\.)`,
   sqli: String.raw`SELECT[\s\S]{0,80}\+\s*(?:id|req\.|request\.)|execute\s*\(\s*["'][^"']*["']\s*\+`,
   nosqli: String.raw`\$where|\$ne\b|\$gt\b`,
   'command-injection': String.raw`child_process|exec\s*\(\s*[^)]*\+|shell\s*=\s*True|os\.system\s*\(`,
-  'path-traversal': String.raw`\.\./|path\.join\s*\([^)]*req\.`,
+  'path-traversal': String.raw`\.\./|path\.join\s*\([^)]*req\.|\bos\.(?:ReadFile|Open|OpenFile|Create|WriteFile)\s*\(\s*(?:filepath|path)\.Join\s*\(|\/\s*[A-Za-z_]\w*\s*\)\s*\.(?:read_bytes|read_text|write_bytes|write_text|open)\s*\(|\bopen\s*\(\s*os\.path\.join\s*\(|\bsend_file\s*\(\s*os\.path\.join|\b(?:readFile|readFileSync|createReadStream|sendFile)\s*\(\s*path\.(?:join|resolve)\s*\(`,
   xxe: String.raw`DOCTYPE|resolve_entities\s*=\s*True|loadXML\s*\(`,
   ssti: String.raw`render_template_string\s*\(|Template\s*\(\s*(?:req\.|request\.)`,
   'open-redirect': String.raw`res\.redirect\s*\(\s*req\.|redirect\s*\(\s*request\.`,

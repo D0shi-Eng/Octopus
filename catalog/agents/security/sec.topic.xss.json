@@ -8,7 +8,7 @@
   "languages": [],
   "frameworks": [],
   "globs": [
-    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}"
+    "**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf,html,htm,jinja,jinja2,j2,ejs,hbs,handlebars,mustache,njk,vue}"
   ],
   "tools": [
     "list_files",
@@ -34,7 +34,7 @@
   "patterns": [
     {
       "id": "sec.topic.xss",
-      "regex": "\\binnerHTML\\b|dangerouslySetInnerHTML|document\\.write\\s*\\(",
+      "regex": "\\binnerHTML\\b|dangerouslySetInnerHTML|document\\.write\\s*\\(|\\.send\\s*\\(\\s*\\x60[^\\x60]*<[a-z][^\\x60]*\\$\\{|\\{\\{[^}]*\\|\\s*safe\\b|\\{%-?\\s*autoescape\\s+false|<%-|\\{\\{\\{|\\bv-html\\b|\\bmark_safe\\s*\\(|\\bMarkup\\s*\\(|template\\.HTML\\s*\\(|fmt\\.Fprintf\\s*\\(\\s*\\w+\\s*,\\s*\"[^\"]*<[a-z][^\"]*%[sv]",
       "flags": "i",
       "severity": "info",
       "confidence": "low",

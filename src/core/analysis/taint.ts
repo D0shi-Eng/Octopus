@@ -57,6 +57,13 @@ export function enclosingFunction(lines: string[], sinkIndex: number, family: La
   return null
 }
 
+/** الطرف الأيمن كله استدعاء تحويل رقمي واحد (لا جزء من تعبير أكبر). */
+const NUMERIC_CONVERSION: Record<string, RegExp> = {
+  py: /^(?:int|float|bool|decimal\.Decimal|Decimal|uuid\.UUID)\s*\([^()]*\)$/,
+  js: /^(?:Number|parseInt|parseFloat|Boolean|Math\.(?:floor|ceil|round|trunc))\s*\([^()]*\)\s*;?$/,
+  go: /^strconv\.(?:Atoi|ParseInt|ParseUint|ParseFloat|ParseBool)\s*\([^()]*\)$/
+}
+
 const word = (name: string) => new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}(?![\\w$])`)
 
 /**
@@ -84,6 +91,11 @@ export function traceFlow(lines: string[], sinkIndex: number, sinkExpr: string, 
     if (!target || !rhs) continue
     if (source && source.test(rhs)) {
       tainted.set(target, [{ line: index + 1, kind: 'source', name: (source.exec(rhs)?.[0] ?? 'request').trim() }])
+      continue
+    }
+    // التحويل الرقمي الكامل يقطع التلوث: الناتج عدد لا يحمل شيفرة أو مساراً.
+    if (NUMERIC_CONVERSION[family]?.test(rhs.trim())) {
+      tainted.delete(target)
       continue
     }
     for (const [name, steps] of tainted) {

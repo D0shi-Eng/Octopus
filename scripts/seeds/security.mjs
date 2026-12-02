@@ -112,7 +112,10 @@ export function securityAgents() {
       summaryEn: `${en} skill. It is selected within the agent cap and is not a guarantee by itself.`,
       languages: [],
       frameworks: [],
-      globs: ['**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}'],
+      // XSS يقع أيضاً في القوالب (|safe، <%-، {{{ }}}) لا في الكود وحده.
+      globs: id === 'xss'
+        ? ['**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf,html,htm,jinja,jinja2,j2,ejs,hbs,handlebars,mustache,njk,vue}']
+        : ['**/*.{js,jsx,ts,tsx,py,go,rs,java,php,rb,cs,sol,yml,yaml,tf}'],
       tools: ['list_files', 'read_file', 'search', 'report_finding'],
       keywords: id.split('-'),
       checklistAr,

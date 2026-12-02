@@ -96,7 +96,7 @@ export function verifyFindings(input: VerifyInput): VerifyOutput {
   const summary = { confirmed: 0, needsValidation: 0, rejected: 0, hardening: 0, structural: 0 }
   for (const cluster of clusters) {
     const verification = judge(cluster, input)
-    const representative = pickRepresentative(cluster)
+    const representative = withEvidenceSeverity(pickRepresentative(cluster), cluster, verification.verdict)
     const finding: Finding = { ...representative, verification }
     if (verification.verdict === 'rejected') {
       rejected.push(finding)
@@ -110,6 +110,20 @@ export function verifyFindings(input: VerifyInput): VerifyOutput {
     kept.push(finding)
   }
   return { kept, rejected, summary }
+}
+
+const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low', 'info'] as const
+
+/**
+ * تطابق رمز من الكتالوج (info) قد يمثّل عنقوداً أثبت المحلل الدلالي فيه تدفقاً:
+ * الخطورة تتبع أقوى دليل في العنقود لا أول محرك ادّعاه.
+ */
+function withEvidenceSeverity(finding: Finding, cluster: Cluster, verdict: Verdict): Finding {
+  if (verdict !== 'confirmed' && verdict !== 'needs_validation') return finding
+  const traced = cluster.semantic.filter((item) => item.flow || item.literal)
+  if (traced.length === 0) return finding
+  const best = traced.map((item) => item.severity).sort((a, b) => SEVERITY_ORDER.indexOf(a) - SEVERITY_ORDER.indexOf(b))[0]
+  return SEVERITY_ORDER.indexOf(best) < SEVERITY_ORDER.indexOf(finding.severity) ? { ...finding, severity: best } : finding
 }
 
 function pickRepresentative(cluster: Cluster): Finding {

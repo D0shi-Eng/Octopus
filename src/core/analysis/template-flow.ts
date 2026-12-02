@@ -1,0 +1,125 @@
+/**
+ * تدفق القوالب عبر الملفات: قيمة طلب تُمرَّر إلى قالب (render_template / res.render)
+ * ثم يعرضها القالب بلا تهريب (`|safe`، `<%-`، `{{{ }}}`، autoescape false).
+ * المصدر في ملف الكود والمصرف في ملف القالب؛ كل حلقة تُثبت بالسطر.
+ */
+
+import { familyOf, stripComments, type LangFamily } from './lexer'
+import { CWE, type SemanticFinding } from './semantic'
+import { traceFlow, type FlowStep } from './taint'
+
+interface Binding {
+  template: string
+  variable: string
+  /** مسار التدفق من مصدر الطلب حتى سطر الاستدعاء. */
+  flow: FlowStep[]
+  file: string
+}
+
+const RENDER: Partial<Record<LangFamily, RegExp>> = {
+  py: /\brender_template\s*\(\s*(['"])([^'"]+)\1\s*,/,
+  js: /\.render\s*\(\s*(['"`])([^'"`]+)\1\s*,\s*\{/
+}
+
+const TEMPLATE_EXT = /\.(?:html?|jinja2?|j2|ejs|hbs|handlebars|mustache|njk)$/i
+
+/** تعبير المعامل المسمّى من نص الاستدعاء: name=expr (بايثون) أو name: expr (JS). */
+function namedArgs(call: string, family: LangFamily): Array<{ name: string; expr: string }> {
+  const sep = family === 'py' ? /([A-Za-z_]\w*)\s*=(?!=)\s*/g : /([A-Za-z_$][\w$]*)\s*:\s*/g
+  const marks = [...call.matchAll(sep)]
+  return marks.map((mark, i) => {
+    const start = mark.index! + mark[0].length
+    const end = i + 1 < marks.length ? marks[i + 1].index! : call.length
+    return { name: mark[1], expr: call.slice(start, end).replace(/[,)}\s]+$/, '') }
+  })
+}
+
+/** نص الاستدعاء من السطر حتى توازن الأقواس (يمتد عبر أسطر). */
+function callText(lines: string[], start: number, from: number): { text: string; lastLine: number } {
+  let depth = 0
+  let text = ''
+  for (let index = start; index < lines.length && index < start + 30; index++) {
+    const line = index === start ? lines[index].slice(from) : lines[index]
+    for (const ch of line) {
+      if (ch === '(') depth++
+      else if (ch === ')') depth--
+      text += ch
+      if (depth === 0 && text.includes('(')) return { text, lastLine: index }
+    }
+    text += ' '
+  }
+  return { text, lastLine: start }
+}
+
+function bindings(file: string, text: string): Binding[] {
+  const family = familyOf(file)
+  const render = RENDER[family]
+  if (!render) return []
+  const lines = stripComments(text, family)
+  const out: Binding[] = []
+  lines.forEach((line, index) => {
+    const match = render.exec(line)
+    if (!match) return
+    const call = callText(lines, index, match.index)
+    for (const arg of namedArgs(call.text.slice(match[0].length), family)) {
+      const flow = traceFlow(lines, index, arg.expr, family)
+      if (flow?.[0]?.kind === 'source' && !/^\s*(['"`])[^'"`]*\1\s*$/.test(arg.expr)) {
+        out.push({ template: match[2], variable: arg.name, flow, file })
+      }
+    }
+  })
+  return out
+}
+
+/** أسطر القالب التي تعرض المتغير بلا تهريب. */
+function rawOutputs(text: string, variable: string): number[] {
+  const v = variable.replace(/\$/g, '\\$')
+  const raw = [
+    new RegExp(`\\{\\{-?\\s*${v}\\b[^}]*\\|\\s*safe\\b`),
+    new RegExp(`<%-\\s*${v}\\b`),
+    new RegExp(`\\{\\{\\{\\s*${v}\\b`)
+  ]
+  const lines = text.split('\n')
+  const out: number[] = []
+  let autoescapeOff = false
+  lines.forEach((line, index) => {
+    if (/\{%-?\s*autoescape\s+false/.test(line)) autoescapeOff = true
+    if (/\{%-?\s*endautoescape/.test(line)) autoescapeOff = false
+    const escapedOff = autoescapeOff && new RegExp(`\\{\\{-?\\s*${v}\\b`).test(line)
+    if (escapedOff || raw.some((re) => re.test(line))) out.push(index + 1)
+  })
+  return out
+}
+
+/** مطابقة اسم القالب بملفه: نفس المسار النسبي أو ملف ينتهي به (مع امتداد افتراضي لـ res.render). */
+function templateFiles(name: string, files: string[]): string[] {
+  const wanted = name.replace(/^\.?\//, '')
+  return files.filter((file) => TEMPLATE_EXT.test(file) && (file.endsWith(`/${wanted}`) || file === wanted || file.replace(TEMPLATE_EXT, '').endsWith(`/${wanted}`) || file.replace(TEMPLATE_EXT, '') === wanted))
+}
+
+export function analyzeTemplates(texts: Map<string, string>): SemanticFinding[] {
+  const files = [...texts.keys()]
+  const out: SemanticFinding[] = []
+  const seen = new Set<string>()
+  for (const [file, text] of texts) {
+    for (const binding of bindings(file, text)) {
+      for (const tpl of templateFiles(binding.template, files)) {
+        for (const line of rawOutputs(texts.get(tpl) ?? '', binding.variable)) {
+          const key = `${tpl}:${line}`
+          if (seen.has(key)) continue
+          seen.add(key)
+          const origin = binding.flow[0]
+          out.push({
+            cls: 'xss', cwe: CWE.xss, file: tpl, line, ruleId: 'sem.template.raw', severity: 'medium', literal: false,
+            flow: [
+              { ...origin, name: `${binding.file}:${origin.line} ${origin.name}` },
+              { line: binding.flow[binding.flow.length - 1].line, kind: 'propagation', name: `${binding.file} → ${binding.template}.${binding.variable}` },
+              { line, kind: 'sink', name: binding.variable }
+            ]
+          })
+        }
+      }
+    }
+  }
+  return out
+}

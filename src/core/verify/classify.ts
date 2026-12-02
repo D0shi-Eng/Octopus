@@ -64,7 +64,7 @@ const SEMANTIC_CLASS: Record<string, string> = {
   'sem.py.shell': 'command-injection', 'sem.js.exec': 'command-injection', 'sem.go.shell': 'command-injection',
   'sem.sql.concat': 'sqli', 'sem.js.html': 'xss', 'sem.py.deser': 'deserialization',
   'sem.py.path': 'path-traversal', 'sem.js.path': 'path-traversal', 'sem.py.pathlib': 'path-traversal', 'sem.go.path': 'path-traversal',
-  'sem.js.send-html': 'xss', 'sem.go.html': 'xss',
+  'sem.js.send-html': 'xss', 'sem.go.html': 'xss', 'sem.template.raw': 'xss',
   'sem.js.tls': 'tls', 'sem.py.tls': 'tls', 'sem.go.tls': 'tls', 'sem.py.debug': 'debug',
   'sem.docker.root': 'container-root', 'sem.docker.latest': 'image-pin'
 }

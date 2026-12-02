@@ -35,7 +35,7 @@
   "patterns": [
     {
       "id": "sec.topic.path-traversal",
-      "regex": "\\.\\./|path\\.join\\s*\\([^)]*req\\.",
+      "regex": "\\.\\./|path\\.join\\s*\\([^)]*req\\.|\\bos\\.(?:ReadFile|Open|OpenFile|Create|WriteFile)\\s*\\(\\s*(?:filepath|path)\\.Join\\s*\\(|\\/\\s*[A-Za-z_]\\w*\\s*\\)\\s*\\.(?:read_bytes|read_text|write_bytes|write_text|open)\\s*\\(|\\bopen\\s*\\(\\s*os\\.path\\.join\\s*\\(|\\bsend_file\\s*\\(\\s*os\\.path\\.join|\\b(?:readFile|readFileSync|createReadStream|sendFile)\\s*\\(\\s*path\\.(?:join|resolve)\\s*\\(",
       "flags": "i",
       "severity": "info",
       "confidence": "low",

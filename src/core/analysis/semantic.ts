@@ -43,13 +43,15 @@ interface Rule {
 
 const tail = (line: string, match: RegExpExecArray) => line.slice(match.index + match[0].length)
 const nonConstant = (expr: string) => (/^\s*(['"`])[^'"`$]*\1\s*[,);]?\s*$/.test(expr) ? null : expr)
+/** الوسيط الأول نص حرفي ثابت: الشيفرة المنفذة ثابتة والبيانات تصل كقيم فقط (globals/locals). */
+const codeArgument = (expr: string) => (/^\s*(['"])(?:(?!\1)[^\\]|\\.)*\1\s*(?:,|\))/.test(expr) ? null : nonConstant(expr))
 const concatenated = (expr: string) => (/\+|\$\{|%\s*[(\w]|\.format\s*\(|\bf["']/.test(expr) ? expr : null)
 
 const SQL = /(['"`]|\bf["'])\s*(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b[^'"`]*\1?/i
 
 const RULES: Rule[] = [
-  { id: 'sem.js.eval', cls: 'code-injection', families: ['js'], sink: /\beval\s*\(|\bnew\s+Function\s*\(/, severity: 'high', expr: (l, m) => nonConstant(tail(l, m)) },
-  { id: 'sem.py.eval', cls: 'code-injection', families: ['py'], sink: /(?<![\w.])(?:eval|exec)\s*\(/, severity: 'high', expr: (l, m) => nonConstant(tail(l, m)) },
+  { id: 'sem.js.eval', cls: 'code-injection', families: ['js'], sink: /\beval\s*\(|\bnew\s+Function\s*\(/, severity: 'high', expr: (l, m) => codeArgument(tail(l, m)) },
+  { id: 'sem.py.eval', cls: 'code-injection', families: ['py'], sink: /(?<![\w.])(?:eval|exec)\s*\(/, severity: 'high', expr: (l, m) => codeArgument(tail(l, m)) },
   { id: 'sem.py.shell', cls: 'command-injection', families: ['py'], sink: /\bsubprocess\.(?:call|run|Popen|check_output|check_call)\s*\((?=.*shell\s*=\s*True)|\bos\.(?:system|popen)\s*\(/, severity: 'high', expr: (l, m) => tail(l, m) },
   { id: 'sem.js.exec', cls: 'command-injection', families: ['js'], sink: /\b(?:child_process\.)?exec(?:Sync)?\s*\(/, severity: 'high', expr: (l, m) => concatenated(tail(l, m)) },
   { id: 'sem.go.shell', cls: 'command-injection', families: ['go'], sink: /exec\.Command(?:Context)?\s*\((?:[^,]*,)?\s*"(?:sh|bash|cmd(?:\.exe)?)"\s*,\s*"(?:-c|\/c|\/C)"\s*,/, severity: 'high', expr: (l, m) => tail(l, m) },

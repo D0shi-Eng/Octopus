@@ -7,6 +7,7 @@ import type { FileEntry } from '../../domain/events'
 import type { LlmProvider } from '../../providers/types'
 import { analyzeFile, type SemanticFinding } from '../../analysis/semantic'
 import { analyzeReach } from '../../analysis/callgraph'
+import { analyzeTemplates } from '../../analysis/template-flow'
 import { buildModels } from '../../analysis/syntax/project'
 import { detectArchitecture } from '../../architecture/detectors'
 import { archFindings } from '../../architecture/findings'
@@ -33,6 +34,9 @@ export async function analyzeAndVerify(run: ScanRun, options: {
     const text = texts.get(file.path)
     if (text != null && file.kind === 'text' && file.zone === 'project') semantic.push(...analyzeFile(file.path, text))
   }
+  // تدفق عبر الملفات من قيمة طلب إلى قالب يعرضها بلا تهريب.
+  const projectTexts = new Map(options.files.filter((file) => file.kind === 'text' && file.zone === 'project' && texts.has(file.path)).map((file) => [file.path, texts.get(file.path)!]))
+  semantic.push(...analyzeTemplates(projectTexts))
   run.findings.push(...semanticAsFindings(semantic, run.findings, texts))
   run.scanner({ id: 'semantic-analyzer', state: 'ran', detail: `${semantic.length} candidate(s), ${semantic.filter((item) => item.flow).length} with a traced flow` })
 
