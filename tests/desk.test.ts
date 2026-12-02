@@ -67,6 +67,7 @@ describe('ترتيب التقرير والمحادثة', () => {
   it('لا يربط المحادثة بحالة الصفحة ولا يحصر السياق في أول 24', () => {
     const chat = readFileSync('src/renderer/screens/chat.tsx', 'utf8')
     const store = readFileSync('src/renderer/state/store.tsx', 'utf8')
+    const fixState = readFileSync('src/renderer/state/fix-slice.ts', 'utf8')
     const report = readFileSync('src/renderer/screens/report.tsx', 'utf8')
     const scan = readFileSync('src/core/orchestrator/phases/model-agents.ts', 'utf8')
     const ipc = readFileSync('src/main/ipc/handlers/memory.ts', 'utf8')
@@ -78,8 +79,8 @@ describe('ترتيب التقرير والمحادثة', () => {
     expect(report).toContain('store.askAbout(finding.fingerprint)')
     expect(scan).toContain("'clean-code', 'SKILL.md'")
     expect(scan).toContain('agentSkillText')
-    expect(store).toContain('accepted[proposal.id] = false')
-    expect(store).not.toContain("proposal.confidence === 'high'")
+    expect(fixState).toContain('accepted[proposal.id] = false')
+    expect(fixState).not.toContain("proposal.confidence === 'high'")
     expect(ipc).not.toContain('findings.slice(0, 24)')
     expect(ipc).not.toContain('context.slice(0, 6_000)')
   })
