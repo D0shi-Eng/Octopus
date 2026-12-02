@@ -1,12 +1,12 @@
 /** إعادة الملفات من اللقطة ثم تطبيق الرقع المقبولة بالترتيب. */
 
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import type { Finding } from '../domain/finding'
 import type { FixProposal } from '../domain/report'
 import { Blackboard } from '../memory/blackboard'
 import { resolveInside } from '../util/path'
 import { applySafePatch } from '../fix/apply-patch'
-import { recordWritten, restoreSnapshot } from '../fix/snapshot'
+import { contentDigest, guardedWrite, recordWritten, restoreSnapshot } from '../fix/snapshot'
 
 export interface MaterializeResult {
   applied: string[]
@@ -27,6 +27,7 @@ export async function materializeAccepted(
   const applied: string[] = []
   const failed: Array<{ id: string; error: string }> = []
   const texts = new Map<string, string>()
+  const bases = new Map<string, string>()
   const accepted = proposals.filter((item) => acceptedIds.has(item.id))
   for (const proposal of accepted) {
     const finding = findings.find((item) => item.id === proposal.findingId)
@@ -42,6 +43,7 @@ export async function materializeAccepted(
       failed.push({ id: proposal.id, error: 'تعذّرت قراءة الملف' })
       continue
     }
+    if (!bases.has(patch.file)) bases.set(patch.file, current)
     const next = applySafePatch(current, patch)
     if (!next.ok) {
       failed.push({ id: proposal.id, error: next.error })
@@ -53,7 +55,8 @@ export async function materializeAccepted(
   for (const [file, text] of texts) {
     const abs = resolveInside(root, file)
     if (!abs) continue
-    await writeFile(abs, text, 'utf8')
+    // الملف يجب أن يبقى بالمحتوى الذي بُنيت عليه الرقعة حتى لحظة الاستبدال.
+    await guardedWrite(abs, [contentDigest(bases.get(file) ?? '')], text)
     await recordWritten(root, runId, file, text)
   }
   return { applied, failed, notes: board.notes, touched: [...texts.keys()] }

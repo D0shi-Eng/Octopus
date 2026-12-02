@@ -3,8 +3,8 @@
  * لا يُكتب فوق ملف تغيّر خارج أخطبوط بعد اللقطة (تعديل المستخدم أو أداة أخرى).
  */
 
-import { createHash } from 'node:crypto'
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { createHash, randomBytes } from 'node:crypto'
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { resolveInside } from '../util/path'
 import { projectStateDir } from '../state/paths'
@@ -78,6 +78,31 @@ export async function assertUnchangedSinceSnapshot(root: string, runId: string):
   if (conflicts.length) throw new SnapshotConflictError(conflicts)
 }
 
+/**
+ * كتابة ذرية مشروطة: تُكتب النسخة الجديدة إلى ملف مؤقت بجوار الهدف، ثم تُقرأ بصمة الهدف
+ * لحظة الاستبدال، ويُستبدل بإعادة تسمية ذرية فقط إن طابقت إحدى البصمات المتوقعة.
+ * تضيّق نافذة السباق من «مدة تطبيق الرقع كلها» إلى ما بين التحقق والاستبدال، ولا تترك ملفاً نصف مكتوب.
+ */
+export async function guardedWrite(abs: string, expected: string[], text: string): Promise<void> {
+  const temp = `${abs}.octopus-${randomBytes(6).toString('hex')}.tmp`
+  await writeFile(temp, text, { encoding: 'utf8', flag: 'wx' })
+  try {
+    let now: string | null = null
+    try {
+      now = digest(await readFile(abs, 'utf8'))
+    } catch {
+      now = null
+    }
+    if (now == null || !expected.includes(now)) throw new SnapshotConflictError([abs])
+    await rename(temp, abs)
+  } catch (error) {
+    await rm(temp, { force: true })
+    throw error
+  }
+}
+
+export { digest as contentDigest }
+
 /** يسجل بصمة ما كتبه أخطبوط حتى لا يُعدّ تعارضاً في الخطوة التالية. */
 export async function recordWritten(root: string, runId: string, file: string, text: string): Promise<void> {
   const dir = snapshotDir(root, runId)
@@ -94,8 +119,10 @@ export async function restoreSnapshot(root: string, runId: string): Promise<stri
   for (const file of manifest.files) {
     const target = resolveInside(root, file)
     if (!target) continue
-    if (manifest.original[file] && (await currentDigest(root, file)) === manifest.original[file]) continue
-    await writeFile(target, await readFile(path.join(dir, file), 'utf8'), 'utf8')
+    const now = await currentDigest(root, file)
+    if (manifest.original[file] && now === manifest.original[file]) continue
+    const known = [manifest.original[file], manifest.written[file]].filter(Boolean)
+    await guardedWrite(target, known.length ? known : [now ?? ''], await readFile(path.join(dir, file), 'utf8'))
   }
   manifest.written = {}
   await writeManifest(dir, manifest)
