@@ -22,7 +22,7 @@ A desktop app that reviews code written by AI or by developers **with evidence, 
 ## Contents
 
 - [What it does](#what-it-does)
-- [Measured results](#measured-results)
+- [Measured results](#measured-results-040)
 - [Architecture](#architecture)
 - [Workflow and verification gates](#workflow-and-verification-gates)
 - [Engines, tools, agents and skills](#engines-tools-agents-and-skills)
@@ -42,26 +42,25 @@ A desktop app that reviews code written by AI or by developers **with evidence, 
 5. **Proposes small safe patches** you accept or reject, with a snapshot, a git branch and full rollback, then rescans and runs the project's tests **inside an isolated Docker container** by default.
 6. **Writes nothing inside the scanned repository**: memory, snapshots and audit records live in the app's data folder.
 
-## Measured results
+## Measured results (0.4.0)
 
-Real measurements with `npm run bench` (`BENCH_POC=1` runs gate 4 in Docker). Two corpora:
-- **Reference** `bench/corpus` (7 projects, 21 labeled vulnerabilities, two clean projects and two with cross-file flows).
-- **Independent blind** `bench/corpus-blind`: built by Codex CLI without seeing Octopus rules (4 projects, 14 vulnerabilities and 22 safe look-alike decoys documented in `DECOYS.md`).
+Real measurements with class-aware one-to-one scoring (`npm run bench`; external suites in `bench/owasp.bench.ts` and `bench/juliet.bench.ts`). "Confirmed" passed the gates; "claims" is everything not rejected.
 
-| Metric | 0.2.0 (reference) | 0.3.0 reference | 0.3.0 blind |
+| Set | Confirmed P / R | Claims P / R | Note |
 |---|---|---|---|
-| Precision of "confirmed" | 1.000 | **1.000** | **1.000** |
-| Recall of "confirmed" | 0.842 | **0.952** | 0.714 |
-| Confirmed false positives | 0 | **0** | **0** |
-| Precision of vulnerability claims | 1.000 | **1.000** | 0.800 |
-| Recall of vulnerability claims | 0.842 | 0.857 | 0.857 |
-| Total scan time (7 / 4 projects, with Docker) | n/a | 26 s | 17 s |
-| Model context, multi-language run | 194,841 chars | 193,868 chars / 49 calls (205,292 after the untrusted-content fence) | n/a |
+| Reference `bench/corpus` (21 vulnerabilities) | 1.000 / 0.905 | 0.955 / 1.000 | exposed during development |
+| Regression set `bench/corpus-blind` | — | — | was "blind" in 0.3.0; now exposed by analysis, so it is not evidence of generalization |
+| Sealed holdout v2 (outside the repo, never read) | 1.000 / 0.500 | 0.850 / 0.708 | measured once after all changes (was 0.909 / 0.417 and 0.813 / 0.542) |
 
-- With external tools (`BENCH_EXTERNAL=1`: semgrep, gitleaks, osv-scanner) confirmed precision stays 1.000. The 16 OSV advisories on old pinned `requirements.txt` files are real but counted separately, since labels cover code vulnerabilities only.
-- The blind corpus is harder and more honest: 4 of its vulnerabilities stay "needs validation" because only one engine found them, which is the intended gate behavior.
-- Decoys: `transforms.py:6` was actually executed in the container, did not reproduce, and was not confirmed.
-- The numbers describe behavior on known cases and do not promise the same accuracy on every project. Details in `bench/results/v030-*.json`.
+| External suite | Confirmed | Claims |
+|---|---|---|
+| OWASP BenchmarkPython (covered classes) | Youden 0.138 (TPR 0.228, FPR 0.090) | Youden 0.046 |
+| OWASP BenchmarkJava 1.2 (covered classes) | Youden 0.008 | Youden 0.050 (was 0.000 before Java support) |
+| Juliet Java 1.3 (7 CWEs, 7,357 cases) | TPR 0.007, FPR 0.003 | TPR 0.337, FPR 0.431 (not discriminative) |
+
+- The confirmed tier is conservative: very few false positives on every suite, limited coverage.
+- The claims tier discriminates poorly on OWASP and Juliet: analysis is intra-procedural, not path-sensitive, and does not follow data through objects and collections. This is a known limitation.
+- Numbers measure behavior on known cases and do not promise the same accuracy on every project. Details in `bench/results/`.
 
 ## Architecture
 

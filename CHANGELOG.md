@@ -2,6 +2,47 @@
 
 Notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.4.0] - 2026-12-03
+
+Engineering acceptance release: two independent Codex reviews of the whole project, recall root causes, OWASP Benchmark (Python and Java) and Juliet Java 1.3 measurements, and a sealed holdout measured once.
+
+### Security
+- PoC records must follow a strict sequence (begin → one result → done covering every requested case); duplicate, out-of-order or incomplete records block every case. The random key lives in closures, not in module globals (S04, N10).
+- The Windows helper script resolves only from packaged resources and the code tree, never the working directory (S01). Model rule IDs are namespaced `model.*`, cannot impersonate engines, and must cite a file in the project (S03).
+- Fix sessions use the report held by the main process; the renderer can only narrow it (S02). Fix snapshots record content hashes and stop on external edits (F01).
+- Size caps are enforced in the shared reading primitive (8 MB per text file, 512 MB per run, 50 000 inventory entries), so no consumer rereads an excluded file (S05).
+- One cancellation/deadline signal reaches model requests, CLI subprocesses and retry waits; Retry-After is bounded (S06). Timed-out sandbox containers are removed by name (S09).
+- Model search requests are literal text (linear time), not regular expressions (S07). IPC senders must be the exact renderer file the app loaded (S11).
+- Fake fence markers inside repository text are neutralized; a system-level test runs a fully compromised model against the boundaries (no hidden deterministic findings, no forged engines, no patches, no writes, no reads outside the root).
+- CI pins actions by commit SHA and semgrep by version, and audits the full toolchain including Electron (R01).
+
+### Fixed
+- "Safe" patches: eval patches now throw explicitly instead of returning `undefined`; the SQL placeholder patch (unbound `?`) is retired; Python secret patches add `import os` after the docstring and `__future__` imports (F02).
+- Findings not rechecked after a fix, or in files the rescan could not read, stay visible as "not rechecked" (V02).
+- External tool reports are read from the start with an explicit cap; truncated reports fail loudly and capped result lists say "partial: N of M" (V05).
+- Exports keep the verdict, all four gates and each flow step's own file in Markdown, HTML, PDF, SARIF and audit records; audit records describe the PoC that actually ran (V07).
+- Semantic finding IDs use SHA-256 (V06). Gemini CLI detection and provider resolution share one eligibility predicate (A02). Late scan, chat and fix results cannot overwrite another project (A03). Project state keeps path case outside Windows (P02).
+
+### Analysis (recall without sacrificing precision)
+- Numeric conversion, class-specific sanitizers (known identities only), compound assignment, self-dependent reassignment, branch-aware kills and lookups with tainted defaults in the taint tracker.
+- Cross-file template flows (Jinja/EJS/Handlebars raw output), Flask return HTML, JS HTML templates, `new Function`, promisified `exec`, path joins in JS/Python/Go, SQL sinks gated by a database receiver.
+- New Java family: Servlet sources to JDBC, Runtime/ProcessBuilder, java.io and response-writer sinks.
+- Functions passed as callbacks or exported through `module.exports = { … }` count as entry points.
+- Class-aware one-to-one benchmark scoring; unknown classes no longer match any label (B01).
+
+### Measured (class-aware, see bench/results)
+- Reference corpus: confirmed P 1.000 / R 0.905; claims P 0.955 / R 1.000.
+- Sealed holdout v2 (never read, measured once after all changes): confirmed P 1.000 / R 0.500 (was 0.909 / 0.417); claims P 0.850 / R 0.708 (was 0.813 / 0.542).
+- OWASP BenchmarkPython: confirmed Youden 0.138 on covered classes (was 0.065). BenchmarkJava 1.2: claims Youden 0.050 (was 0.000).
+- Juliet Java 1.3 (7 CWEs, 7 357 single-file cases): confirmed TPR 0.007 / FPR 0.003; claims TPR 0.337 / FPR 0.431. Not discriminative at the claims tier: analysis is intra-procedural and not path-sensitive.
+
+### Known limitations
+- Python PoC targets run in the same interpreter as the harness; a target built to tamper with the harness can still alter its own result (it cannot remove a finding, only block or fake its own confirmation).
+- Fix writes and snapshot restores are compare-then-write; a concurrent editor save in that window can be overwritten (F01). Project reads use path re-resolution, not handle-relative opens (S10).
+- Vendor CLI sessions run with the vendor's own tool permissions; Octopus cannot enforce read-only behaviour there (S08). The non-Windows safe-file helper relies on `/proc/self/fd` and is untested on macOS (P01).
+- Rejection of sinks reached only by constants stays a rejection (visible in the rejected list), not "needs validation" (V03). Nested object template bindings are not traced (N06).
+- Path-sensitive guards and data carried through config/collection objects are the main false-positive sources on OWASP and Juliet.
+
 ## [0.3.1] - 2026-12-02
 
 ### Security
