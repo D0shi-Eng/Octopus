@@ -14,8 +14,6 @@ export interface CliSpec {
   models: string[]
   /** إن وُجدت علامة نموذج موثّقة تُمرَّر في الأمر. */
   passesModel: boolean
-  /** تشغيل في مجلد مؤقت فارغ، فلا تُحمَّل إعدادات أو امتدادات من المشروع المفحوص. */
-  isolatedCwd?: boolean
   promptArgs: (model: string) => { args: string[]; stdin: boolean }
   detailAr: string
   detailEn: string
@@ -39,7 +37,7 @@ export const CLI_SPECS: CliSpec[] = [
     models: ['sonnet', 'opus', 'haiku', 'fable', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2', 'claude-sonnet-5', 'claude-opus-5', 'claude-fable-5-1'],
     passesModel: true,
     promptArgs: (model) => ({
-      args: ['-p', '--output-format', 'text', '--permission-mode', 'dontAsk', '--max-turns', '2', '--no-session-persistence', '--model', model],
+      args: ['-p', '--output-format', 'text', '--permission-mode', 'dontAsk', '--tools', '', '--setting-sources', '', '--strict-mcp-config', '--max-turns', '2', '--no-session-persistence', '--model', model],
       stdin: true
     }),
     detailAr: 'الجلسة تُستخدم عبر claude -p. أمر الدخول: claude auth login في الطرفية.',
@@ -119,8 +117,7 @@ export const CLI_SPECS: CliSpec[] = [
     defaultModel: 'gemini-3.5-flash-lite',
     models: ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-pro-preview'],
     passesModel: true,
-    // --skip-trust آمن فقط لأن المجلد مؤقت فارغ (isolatedCwd)؛ الموجّه يأتي مباشرة بعد -p
-    isolatedCwd: true,
+    // --skip-trust آمن لأن كل أداة تعمل في مجلد مؤقت فارغ (cli/provider)؛ الموجّه يأتي مباشرة بعد -p
     promptArgs: (model) => ({ args: ['--skip-trust', ...(model ? ['-m', model] : []), '-p'], stdin: false }),
     detailAr: 'تُختار عند وجود نوع مصادقة محفوظ في ~/.gemini/settings.json. قد يرفض المزوّد النموذج بسبب الحصة.',
     detailEn: 'Selectable when an auth type is saved in ~/.gemini/settings.json. The vendor may still refuse a model on quota.',

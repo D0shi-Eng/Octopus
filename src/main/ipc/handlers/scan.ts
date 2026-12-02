@@ -53,7 +53,7 @@ export function registerScanHandlers(): void {
     if (!project) throw new Error(settings.locale === 'en' ? 'Choose a folder, not a file.' : 'اختر مجلدًا، لا ملفًا.')
     const shape = await assessProjectFolder(project)
     if (shape.kind !== 'project') throw new Error(settings.locale === 'en' ? shape.messageEn : shape.messageAr)
-    const resolved = await resolveProvider(settings.roles.analyze, project)
+    const resolved = await resolveProvider(settings.roles.analyze)
     if (resolved.note) event.sender.send('scan:event', { type: 'log', message: resolved.note })
     const report = await scanProject({
       root: project,
@@ -83,7 +83,7 @@ export function registerScanHandlers(): void {
     const trusted = trustedReports.get(project)
     if (!trusted) throw new Error(settings.locale === 'en' ? 'Scan this project before opening fixes.' : 'افحص المشروع قبل فتح الإصلاح.')
     const authoritative = narrowTrustedReport(trusted, report)
-    const fix = await resolveProvider(settings.roles.fix, project)
+    const fix = await resolveProvider(settings.roles.fix)
     const session = new FixSession({
       root: project, catalog: agents, limits: settings.limits, locale: settings.locale,
       fixProvider: fix.provider, fixModel: fix.model, checksPolicy: settings.checksPolicy
@@ -98,7 +98,7 @@ export function registerScanHandlers(): void {
   })
   handle('fix:verify', async (_event, runId: string) => {
     const session = sessionOf(runId)
-    const reviewer = await resolveProvider(readSettings().roles.verify, session.root)
+    const reviewer = await resolveProvider(readSettings().roles.verify)
     return session.verify(true, reviewer.provider ? { provider: reviewer.provider, model: reviewer.model } : null)
   })
   handle('fix:rollback', async (_event, runId: string) => {

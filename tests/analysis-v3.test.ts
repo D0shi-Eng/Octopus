@@ -257,7 +257,6 @@ describe('ترتيب وسائط الأدوات وإعداد جيميناي', asy
   it('Gemini: -m ثم -p ثم الموجّه، وتُختار فقط مع إعداد مصادقة محفوظ', async () => {
     const spec = CLI_SPECS.find((item) => item.id === 'gemini')!
     expect(deliverCliPrompt(spec, 'gemini-3.5-flash-lite', 'hi').args).toEqual(['--skip-trust', '-m', 'gemini-3.5-flash-lite', '-p', 'hi'])
-    expect(spec.isolatedCwd).toBe(true)
     const probe = (configured: boolean) => ({ locate: async (names: string[]) => (names.includes('gemini') ? 'gemini' : null), run: async () => ({ exitCode: 1, output: '', timedOut: false }), configured: async () => configured })
     expect((await detectClis(probe(true))).find((item) => item.id === 'gemini')?.selectable).toBe(true)
     expect((await detectClis(probe(false))).find((item) => item.id === 'gemini')?.selectable).toBe(false)

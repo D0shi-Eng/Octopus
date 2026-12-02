@@ -8,7 +8,7 @@ import type { CompletionRequest, LlmProvider, StreamPart } from '../providers/ty
 import { invocationAllowed, runSpec } from './exec'
 import { deliverCliPrompt, usableCliModel, type CliSpec } from './specs'
 
-export function createCliProvider(spec: CliSpec, bin: string, model: string, options?: { timeoutMs?: number; cwd?: string }): LlmProvider {
+export function createCliProvider(spec: CliSpec, bin: string, model: string, options?: { timeoutMs?: number }): LlmProvider {
   if (!invocationAllowed(bin, spec)) throw new Error('الأمر لا يطابق الأداة المعرّفة')
   const chosen = usableCliModel(spec, model)
   return {
@@ -19,17 +19,19 @@ export function createCliProvider(spec: CliSpec, bin: string, model: string, opt
     defaultModel: chosen || spec.defaultModel,
     models: spec.models.length ? spec.models : [chosen || spec.id],
     complete(request) {
-      return completeCli(spec, bin, request, options?.timeoutMs ?? 120_000, options?.cwd)
+      return completeCli(spec, bin, request, options?.timeoutMs ?? 120_000)
     }
   }
 }
 
-async function* completeCli(spec: CliSpec, bin: string, request: CompletionRequest, timeoutMs: number, cwd?: string): AsyncIterable<StreamPart> {
+async function* completeCli(spec: CliSpec, bin: string, request: CompletionRequest, timeoutMs: number): AsyncIterable<StreamPart> {
   const model = spec.passesModel ? usableCliModel(spec, request.model) : spec.defaultModel
   const prompt = request.messages.map((message) => `${message.role}: ${message.content}`).join('\n\n')
   const plan = deliverCliPrompt(spec, model || spec.defaultModel, prompt)
-  const isolated = spec.isolatedCwd ? await mkdtemp(path.join(tmpdir(), 'octopus-cli-')) : null
-  const result = await runSpec(bin, plan.args, timeoutMs, isolated ?? cwd, plan.stdin, request.signal).finally(() => (isolated ? rm(isolated, { recursive: true, force: true }) : undefined))
+  // كل أداة مزوّد تعمل في مجلد مؤقت فارغ، لا في مجلد المشروع: الشيفرة تصلها داخل الموجّه فقط،
+  // فأي أداة قراءة أو كتابة لدى المزوّد لا تصل إلى ملفات المستخدم مهما كانت صلاحياتها.
+  const isolated = await mkdtemp(path.join(tmpdir(), 'octopus-cli-'))
+  const result = await runSpec(bin, plan.args, timeoutMs, isolated, plan.stdin, request.signal).finally(() => rm(isolated, { recursive: true, force: true }))
   const stdout = (result.stdout ?? '').trim()
   const stderr = (result.stderr ?? '').trim()
   const answer = stdout || (result.exitCode === 0 ? stderr : '')

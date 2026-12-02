@@ -9,12 +9,12 @@ import type { RoleChoice } from '@shared/settings'
 import { readSettings } from './settings-file'
 import { getSecret } from './secrets/store'
 
-export async function resolveProvider(role: RoleChoice, cwd?: string): Promise<{ provider: LlmProvider | null; model: string; note?: string }> {
+export async function resolveProvider(role: RoleChoice): Promise<{ provider: LlmProvider | null; model: string; note?: string }> {
   const settings = readSettings()
   const providerId = role.providerId || settings.providerId
   const model = role.model || settings.model
   if (providerId === 'local-rules') return { provider: null, model: 'rules' }
-  if (providerId.startsWith('cli:')) return resolveCli(providerId, model, cwd)
+  if (providerId.startsWith('cli:')) return resolveCli(providerId, model)
   const apiKey = getSecret(providerId)
   const problem = keyProblem(providerId, apiKey)
   if (problem) return { provider: null, model, note: problem }
@@ -24,7 +24,7 @@ export async function resolveProvider(role: RoleChoice, cwd?: string): Promise<{
   }
 }
 
-async function resolveCli(providerId: string, requested: string, cwd?: string): Promise<{ provider: LlmProvider | null; model: string; note?: string }> {
+async function resolveCli(providerId: string, requested: string): Promise<{ provider: LlmProvider | null; model: string; note?: string }> {
   const spec = specByProviderId(providerId)
   if (!spec || !usableAsSession(spec)) {
     return { provider: null, model: '', note: 'هذه الأداة لا تُستخدم كجلسة. / This CLI is not used as a session.' }
@@ -38,5 +38,5 @@ async function resolveCli(providerId: string, requested: string, cwd?: string): 
   if (report.state !== 'logged-in') {
     return { provider: null, model, note: `${report.detailAr}\n${report.detailEn}` }
   }
-  return { provider: createCliProvider(spec, report.path, model, { cwd }), model }
+  return { provider: createCliProvider(spec, report.path, model), model }
 }
