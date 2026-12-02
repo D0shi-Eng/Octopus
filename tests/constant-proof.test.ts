@@ -43,6 +43,8 @@ describe('constant-only proof', () => {
     ['self as the sink value', ['def run(self):', '    SINK(self)'].join('\n'), 'py'],
     ['this as the sink value', ['function f() {', '  SINK(this)', '}'].join('\n'), 'js'],
     ['an escaping address (Go Fscan)', ['func f(r *http.Request) {', '  q := "safe"', '  fmt.Fscan(r.Body, &q)', '  SINK(q)', '}'].join('\n'), 'go'],
+    // وُجد بقياس OWASP Java (BenchmarkTest00109): الإسناد يمتد على عدة أسطر.
+    ['a multi-line assignment', ['void f(HttpServletRequest r) {', '  String bar = "";', '  if (p != null) {', '    bar =', '        new String(decode(p));', '  }', '  SINK("x" + bar);', '}'].join('\n'), 'java'],
     ['Java declaration via return only', ['void f() {', '  if (c) return data;', '  SINK("x" + data);', '}'].join('\n'), 'java']
   ]
   for (const [label, code, family] of unproved) {

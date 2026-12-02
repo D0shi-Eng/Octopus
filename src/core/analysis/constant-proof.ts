@@ -114,7 +114,8 @@ function literalWritesOnly(body: string[], name: string): boolean {
     if (!match) continue
     writes++
     const rhs = match[1].replace(/;\s*$/, '').trim()
-    if (rhs && !LITERAL_EXPR.test(rhs)) return false
+    // طرف أيمن فارغ يعني إسناداً يكمل في السطر التالي: قيمته غير مرئية فلا تُعدّ حرفية.
+    if (!rhs || !LITERAL_EXPR.test(rhs)) return false
   }
   return writes > 0
 }
