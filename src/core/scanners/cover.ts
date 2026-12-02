@@ -6,6 +6,9 @@ import type { FileCoverage } from '../domain/report'
 import { readProjectText } from '../tools/inventory'
 import { scanBinary } from './binaries'
 
+/** سقف ثابت لحجم الملف النصي الواحد: يمنع استنزاف الذاكرة بملف مولَّد أو معادٍ. */
+export const TEXT_FILE_CAP_BYTES = 8 * 1024 * 1024
+
 export interface CoverResult {
   texts: Map<string, string>
   files: FileCoverage[]
@@ -62,6 +65,19 @@ export async function coverInventory(
         mode: 'binary',
         reasonAr: file.zone === 'dependency' ? 'فُحص كملف ثنائي داخل الاعتماديات، لا كنص مشروع.' : 'فُحص كملف ثنائي: ترويسة وتجزئة ونصوص مضمّنة.',
         reasonEn: file.zone === 'dependency' ? 'Scanned as a dependency binary, not as project source.' : 'Scanned as binary: header, hash, and embedded text.'
+      })
+      continue
+    }
+    if (file.size > TEXT_FILE_CAP_BYTES) {
+      // ملف نصي ضخم لا يُحمَّل في الذاكرة؛ يُسمّى في التغطية بدل ادعاء قراءته.
+      unreadable.push(file.path)
+      files.push({
+        path: file.path,
+        size: file.size,
+        bytesScanned: 0,
+        mode: 'unreadable',
+        reasonAr: `تجاوز سقف حجم النص (${TEXT_FILE_CAP_BYTES} بايت) فلم يُقرأ.`,
+        reasonEn: `Exceeded the text size cap (${TEXT_FILE_CAP_BYTES} bytes) and was not read.`
       })
       continue
     }

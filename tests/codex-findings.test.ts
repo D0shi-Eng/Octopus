@@ -79,3 +79,14 @@ describe('S02: the fix session only uses the trusted main-process report', () =>
     expect(out.findings[0]).toBe(trusted.findings[0])
   })
 })
+
+describe('S05: size limits are enforced before reading', () => {
+  it('names an oversized text file as unreadable without loading it', async () => {
+    const { coverInventory, TEXT_FILE_CAP_BYTES } = await import('../src/core/scanners/cover')
+    const entry = { path: 'huge.js', absPath: path.join('Z:', 'missing', 'huge.js'), size: TEXT_FILE_CAP_BYTES + 1, language: 'javascript', sensitive: false, kind: 'text' as const, zone: 'project' as const }
+    const result = await coverInventory([entry], 'en', () => false)
+    expect(result.texts.size).toBe(0)
+    expect(result.files[0]).toMatchObject({ path: 'huge.js', mode: 'unreadable', bytesScanned: 0 })
+    expect(result.files[0].reasonEn).toContain('size cap')
+  })
+})

@@ -112,6 +112,9 @@ export async function scanBinaryBytes(
   return { bytes, sha256: hash.digest('hex'), header }
 }
 
+/** سقف عدد الملفات المجرودة: يمنع استنزاف الذاكرة بمشروع ضخم أو مولَّد. */
+export const MAX_INVENTORY_ENTRIES = 50_000
+
 async function walk(
   rootReal: string,
   current: string,
@@ -125,6 +128,11 @@ async function walk(
     const abs = path.join(current, entry.name)
     const rel = toPosix(path.relative(rootReal, abs))
     if (!rel) continue
+    if (files.length >= MAX_INVENTORY_ENTRIES) {
+      // سقف صريح لعدد الملفات: ما بعده يُسمّى متجاهلاً لا مفحوصاً.
+      ignored.push({ path: rel, reasonAr: `تجاوز سقف عدد الملفات (${MAX_INVENTORY_ENTRIES}).`, reasonEn: `Exceeded the file count cap (${MAX_INVENTORY_ENTRIES}).` })
+      continue
+    }
     if (SKIP_DIRS.has(entry.name)) {
       ignored.push(skipReason(rel, entry.name))
       continue
