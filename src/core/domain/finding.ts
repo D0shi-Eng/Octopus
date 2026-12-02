@@ -37,6 +37,8 @@ export interface Finding {
   fingerprint: string
   safePatch?: SafePatch
   priorDecision?: 'accepted' | 'rejected'
+  /** موقعها من آخر تشغيل للمشروع؛ يغيب في أول تشغيل. */
+  baseline?: 'new' | 'unchanged'
   /** حكم بوابات التحقق. غيابه يعني أن النتيجة لم تمر بالتحقق بعد. */
   verification?: Verification
 }

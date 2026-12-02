@@ -6,6 +6,7 @@ import { readTextFile } from '../tools/inventory'
 import { isSensitivePath } from '../tools/sensitive'
 import { resolveInside } from '../util/path'
 import { redactQuoted } from '../util/text'
+import { UNTRUSTED_TOOL_NOTE, fenceUntrusted } from './untrusted'
 
 export async function dispatchReadTool(
   name: string,
@@ -32,13 +33,14 @@ export async function dispatchReadTool(
     const slice = text.slice(from, from + 12_000)
     const to = from + slice.length
     return {
+      trust: UNTRUSTED_TOOL_NOTE,
       path: rel,
       totalCharacters: text.length,
       from,
       to,
       complete: to >= text.length,
       note: to >= text.length ? 'this response is the rest of the file' : 'this response is a slice; other characters were not included',
-      text: slice
+      text: fenceUntrusted(slice).text
     }
   }
   if (name === 'search') {
@@ -58,7 +60,7 @@ export async function dispatchReadTool(
         if (regex.test(window)) hits.push({ path: file.path, line: index + 1, text: redactQuoted(line.trim()).slice(0, 160) })
       }
     }
-    return { hits, capped: hits.length >= 20 }
+    return { trust: UNTRUSTED_TOOL_NOTE, hits, capped: hits.length >= 20 }
   }
   return { error: 'أداة غير متاحة في الفحص' }
 }

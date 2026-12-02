@@ -11,6 +11,7 @@ import { systemPrompt } from './prompt'
 import { readProjectText } from '../tools/inventory'
 import { matchAnyGlob } from '../tools/glob'
 import { dispatchReadTool } from './tool-dispatch'
+import { fenceUntrusted } from './untrusted'
 
 const TOOLS: ToolSchema[] = [
   { name: 'list_files', description: 'أسماء الملفات المرشحة', parameters: { type: 'object', properties: { glob: { type: 'string' } } } },
@@ -81,7 +82,7 @@ export async function runLlmAgent(options: {
             `FILE ${file.path}`,
             `characters ${start}-${covered} of ${total}. Bytes of this file on disk: ${file.size}.`,
             'You have not seen any other characters of this file in this message. Report only evidence present in this slice. Do not invent issues.',
-            slice || '(empty file)'
+            fenceUntrusted(slice || '(empty file)').text
           ].join('\n')
         }
       ]

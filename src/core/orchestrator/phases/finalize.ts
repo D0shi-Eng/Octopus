@@ -11,6 +11,7 @@ import { projectStateDir } from '../../state/paths'
 import { shortHash } from '../../util/hash'
 import type { VerifyOutput } from '../../verify/pipeline'
 import type { ScanRun } from '../scan-run'
+import { applyBaseline } from '../../report/baseline'
 
 export async function writeAudit(run: ScanRun, options: { root: string; stateDir?: string; skillRoot: string; verified: VerifyOutput; stack: StackProfile; files: FileEntry[] }): Promise<void> {
   try {
@@ -59,7 +60,8 @@ export async function buildReport(run: ScanRun, options: {
     honestyEn: words.en,
     stopReason: run.stopReason,
     rejected: options.verified.rejected,
-    verdicts: options.verified.summary
+    verdicts: options.verified.summary,
+    baseline: applyBaseline(run.findings, { hadPreviousRun: options.memory.runs.length > 0, previous: options.memory.findings.map((item) => item.fingerprint) })
   }
   options.memory.runs.push({ id: report.id, at: report.finishedAt, findingCount: run.findings.length, stopReason: run.stopReason })
   options.memory.findings = run.findings.map((finding) => ({

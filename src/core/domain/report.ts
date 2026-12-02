@@ -77,6 +77,14 @@ export interface ScanReport {
   rejected?: Finding[]
   /** ملخص الأحكام بعد البوابات. */
   verdicts?: VerdictSummary
+  /** المقارنة مع آخر تشغيل؛ null في أول تشغيل. */
+  baseline?: BaselineSummary | null
+}
+
+export interface BaselineSummary {
+  new: number
+  unchanged: number
+  absent: number
 }
 
 export interface VerdictSummary {

@@ -36,7 +36,8 @@ async function* stream(base: string, apiKey: string, request: CompletionRequest,
       model: request.model,
       max_tokens: request.maxTokens ?? 1600,
       temperature: request.temperature ?? 0.1,
-      system: system || undefined,
+      // كتلة النظام ثابتة عبر مقاطع الملف الواحد، فتُعلَّم للتخزين المؤقت (تُتجاهل تحت حد الطول الأدنى).
+      system: system ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : undefined,
       stream: true,
       messages: request.messages.filter((item) => item.role !== 'system').map(toAnthropic),
       tools: request.tools?.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.parameters }))

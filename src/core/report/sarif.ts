@@ -38,6 +38,8 @@ export function reportToSarif(report: ScanReport, version: string): string {
       message: { text: `${finding.copy?.titleEn || finding.title}. ${finding.verification?.reason ?? ''}`.trim() },
       locations: location,
       partialFingerprints: { octopusFingerprint: finding.fingerprint },
+      ...(finding.baseline ? { baselineState: finding.baseline } : {}),
+      ...(finding.priorDecision === 'rejected' ? { suppressions: [{ kind: 'external', justification: 'Dismissed by the user in Octopus' }] } : {}),
       ...(flow?.length && finding.file
         ? {
             codeFlows: [{

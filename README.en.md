@@ -56,7 +56,7 @@ Real measurements with `npm run bench` (`BENCH_POC=1` runs gate 4 in Docker). Tw
 | Precision of vulnerability claims | 1.000 | **1.000** | 0.800 |
 | Recall of vulnerability claims | 0.842 | 0.857 | 0.857 |
 | Total scan time (7 / 4 projects, with Docker) | n/a | 26 s | 17 s |
-| Model context, multi-language run | 194,841 chars | 193,868 chars / 49 calls | n/a |
+| Model context, multi-language run | 194,841 chars | 193,868 chars / 49 calls (205,292 after the untrusted-content fence) | n/a |
 
 - With external tools (`BENCH_EXTERNAL=1`: semgrep, gitleaks, osv-scanner) confirmed precision stays 1.000. The 16 OSV advisories on old pinned `requirements.txt` files are real but counted separately, since labels cover code vulnerabilities only.
 - The blind corpus is harder and more honest: 4 of its vulnerabilities stay "needs validation" because only one engine found them, which is the intended gate behavior.
