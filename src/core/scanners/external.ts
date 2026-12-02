@@ -1,5 +1,6 @@
 /** أدوات خارجية اختيارية. غيابها لا يوقف الفحص. semgrep يعمل بلا شبكة وبقواعد المستودع فقط. */
 
+import { knownToolDirs } from '../tools/tool-dirs'
 import { accessSync, constants, existsSync } from 'node:fs'
 import path from 'node:path'
 import { findInPath } from '../cli/locate'
@@ -8,6 +9,7 @@ import { withLocale } from '../domain/present'
 import type { ScannerStatus } from '../domain/report'
 import { runAllowed, runKnownBinary } from '../tools/command'
 import { shortHash } from '../util/hash'
+import { runCodeql } from './codeql'
 import { runGitleaks, runOsv } from './supply-chain'
 
 export interface ExternalScan {
@@ -28,7 +30,8 @@ export function offlineSemgrepRules(): string {
   return candidates.find((item) => item && existsSync(item)) ?? candidates[0]
 }
 
-export async function runExternalScanners(root: string, timeoutMs: number, locale: 'ar' | 'en' = 'ar'): Promise<ExternalScan> {
+/** codeql: إقرار المستخدم برخصة CodeQL؛ بدونه لا يُشغَّل. */
+export async function runExternalScanners(root: string, timeoutMs: number, locale: 'ar' | 'en' = 'ar', options: { codeql?: boolean } = {}): Promise<ExternalScan> {
   const budget = Math.min(timeoutMs, 20_000)
   // الأدوات مستقلة، فتعمل بالتوازي.
   const results = await Promise.all([
@@ -36,7 +39,9 @@ export async function runExternalScanners(root: string, timeoutMs: number, local
     runSemgrep(root, budget, locale),
     runAntivirus(root, budget, locale),
     runGitleaks(root, budget, which),
-    runOsv(root, budget, which)
+    runOsv(root, budget, which),
+    // CodeQL أبطأ بكثير، فيأخذ المهلة الكاملة لا ميزانية الأدوات السريعة.
+    runCodeql(root, timeoutMs, locale, options.codeql === true, which)
   ])
   return { statuses: results.map((item) => item.status), findings: results.flatMap((item) => item.findings) }
 }
@@ -175,7 +180,7 @@ function which(command: string): Promise<boolean> {
   const found = findInPath({
     names: [command],
     pathEnv: process.env.PATH ?? '',
-    extraDirs: [],
+    extraDirs: knownToolDirs(),
     platform: process.platform,
     exists: (full) => {
       try {

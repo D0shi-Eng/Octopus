@@ -29,7 +29,8 @@ describe('فجوات الواجهة والنموذج', () => {
     expect(openai?.models).toContain('gpt-6.1-sol')
     expect(openai?.defaultModel).toBe('gpt-6.1-sol')
     for (const preset of PROVIDER_PRESETS) {
-      if (preset.id === 'openai-local') expect(preset.models).toEqual([])
+      // المزوّدات المحلية تكتشف نماذجها من الخادم، فلا قائمة ثابتة.
+      if (preset.id === 'openai-local' || preset.id === 'ollama') expect(preset.models).toEqual([])
       else expect(preset.models.length).toBeGreaterThan(0)
     }
   })

@@ -19,7 +19,7 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
   {
     id: 'anthropic', labelAr: 'أنثروبيك', labelEn: 'Anthropic', kind: 'anthropic',
     baseUrl: 'https://api.anthropic.com', defaultModel: 'claude-sonnet-5-5',
-    models: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-1', 'claude-sonnet-5', 'claude-opus-5', 'claude-sonnet-4-6', 'claude-opus-4-8', 'claude-haiku-4-5-20251001'],
+    models: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2', 'claude-fable-5-1', 'claude-sonnet-5', 'claude-opus-5', 'claude-sonnet-4-6', 'claude-opus-4-8', 'claude-haiku-4-5-20251001'],
     docsAr: 'واجهة الرسائل الخاصة بأنثروبيك. الاسم في القائمة لا يعني أن الحساب يقبله حتى يُسأل المزوّد.',
     docsEn: 'Anthropic Messages API. A listed name is not accepted until the account is asked.'
   },
@@ -40,7 +40,7 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
   {
     id: 'gemini', labelAr: 'جيميناي', labelEn: 'Google Gemini', kind: 'gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta', defaultModel: 'gemini-3.8-flash',
-    models: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-pro-preview', 'gemini-2.5-pro', 'gemini-2.5-flash'],
+    models: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-pro-preview'],
     docsAr: 'واجهة التوليد من جوجل.',
     docsEn: 'Google Generative Language API.'
   },
@@ -60,8 +60,9 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
   },
   {
     id: 'ollama', labelAr: 'أولاما', labelEn: 'Ollama', kind: 'openai-compatible',
-    baseUrl: 'http://127.0.0.1:11434/v1', defaultModel: 'llama3.1',
-    models: ['llama3.1', 'llama3.2', 'qwen2.5-coder', 'deepseek-r1', 'gemma2'], keyOptional: true,
+    // النماذج المحلية تُكتشف من الخادم نفسه (provider:probe)؛ لا قائمة ثابتة تفترض نماذج غير مسحوبة.
+    baseUrl: 'http://127.0.0.1:11434/v1', defaultModel: '',
+    models: [], keyOptional: true,
     docsAr: 'نموذج محلي عبر أولاما. يجب أن يكون الاسم مسحوبًا على الجهاز، والمفتاح اختياري.',
     docsEn: 'A local Ollama model. The tag must already be pulled. The key is optional.'
   },

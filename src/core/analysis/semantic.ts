@@ -3,7 +3,7 @@
  * ويطلب لكل فئة دليلاً من نوعها: مسار تدفق لفئات الحقن، وقيمة حرفية لفئات الإعداد والأسرار.
  */
 
-import { familyOf, stripComments, type LangFamily } from './lexer'
+import { blankStrings, familyOf, stripComments, type LangFamily } from './lexer'
 import { traceFlow, type FlowStep } from './taint'
 
 export type VulnClass =
@@ -58,6 +58,13 @@ const RULES: Rule[] = [
   { id: 'sem.py.deser', cls: 'deserialization', families: ['py'], sink: /\bpickle\.loads?\s*\(|\bmarshal\.loads?\s*\(|\byaml\.load\s*\((?![^)]*Loader\s*=\s*(?:yaml\.)?(?:Safe|Base)Loader)|\byaml\.unsafe_load\s*\(/, severity: 'high', expr: (l, m) => tail(l, m) },
   { id: 'sem.py.path', cls: 'path-traversal', families: ['py'], sink: /\bopen\s*\(\s*(?=os\.path\.join\(|f["']|[^)]*\+)/, severity: 'medium', expr: (l, m) => tail(l, m) },
   { id: 'sem.js.path', cls: 'path-traversal', families: ['js'], sink: /\b(?:fs\.)?(?:readFile|readFileSync|createReadStream|sendFile)\s*\(\s*(?=path\.join\(|[^)]*\+|`)/, severity: 'medium', expr: (l, m) => tail(l, m) },
+  // استجابة HTML مبنية بقالب نصي يُدرج قيمة: res.send(`<div>${x}</div>`)
+  { id: 'sem.js.send-html', cls: 'xss', families: ['js'], sink: /\.send\s*\(\s*`[^`]*<[a-z][^`]*\$\{/i, severity: 'medium', expr: (l, m) => l.slice(m.index) },
+  // pathlib: (BASE / name).read_bytes() — الاسم المتغير يُلحق بالمسار مباشرة.
+  { id: 'sem.py.pathlib', cls: 'path-traversal', families: ['py'], sink: /\(\s*[A-Za-z_][\w.]*\s*\/\s*[A-Za-z_]\w*\s*\)\s*\.(?:read_bytes|read_text|open|write_text|write_bytes)\s*\(/, severity: 'medium', expr: (_l, m) => m[0] },
+  { id: 'sem.go.path', cls: 'path-traversal', families: ['go'], sink: /\bos\.(?:ReadFile|Open|OpenFile|Create|WriteFile)\s*\(\s*(?=filepath\.Join\(|path\.Join\(|[^)]*\+)/, severity: 'medium', expr: (l, m) => tail(l, m) },
+  // كتابة HTML منسّق مباشرة إلى ResponseWriter.
+  { id: 'sem.go.html', cls: 'xss', families: ['go'], sink: /\bfmt\.Fprintf\s*\(\s*\w+\s*,\s*"[^"]*<[a-z][^"]*%[sv]/i, severity: 'medium', expr: (l, m) => tail(l, m) },
   { id: 'sem.js.tls', cls: 'tls', families: ['js'], sink: /rejectUnauthorized\s*:\s*false\b|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0/, severity: 'high' },
   { id: 'sem.py.tls', cls: 'tls', families: ['py'], sink: /\bverify\s*=\s*False\b|ssl\._create_unverified_context\s*\(|CERT_NONE\b/, severity: 'high' },
   { id: 'sem.go.tls', cls: 'tls', families: ['go'], sink: /InsecureSkipVerify\s*:\s*true\b/, severity: 'high' },
@@ -97,6 +104,11 @@ function secretAt(line: string, family: LangFamily): boolean {
   return Boolean(match && looksLikeSecret(match[3] ?? ''))
 }
 
+/** blankStrings يحفظ الطول، فالحرف يبقى كما هو فقط إن كان خارج نص حرفي. */
+function startsInCode(line: string, at: number): boolean {
+  return blankStrings(line)[at] === line[at]
+}
+
 export function analyzeFile(file: string, text: string): SemanticFinding[] {
   const family = familyOf(file)
   if (family === 'other' || family === 'sh') return []
@@ -109,8 +121,11 @@ export function analyzeFile(file: string, text: string): SemanticFinding[] {
     }
     for (const rule of RULES) {
       if (!rule.families.includes(family)) continue
+      // المصرف يجب أن يبدأ في الكود لا داخل نص حرفي؛ تبقى الوسائط الحرفية (مثل "sh" "-c") قابلة للمطابقة.
+      // SQL وحده نصّي بطبيعته.
       const match = rule.sink.exec(line)
       if (!match) continue
+      if (rule.cls !== 'sqli' && !startsInCode(line, match.index)) continue
       if (LITERAL_CLASSES.has(rule.cls)) {
         out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: rule.severity, flow: null, literal: true })
         continue

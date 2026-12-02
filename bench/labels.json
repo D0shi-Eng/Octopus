@@ -1,31 +1,126 @@
 {
   "_doc": "Ground truth written by hand. A finding matches a label when the file is equal and |line - label.line| <= 1. Clean projects have no labels: every finding there is a false positive. 'logic' labels are only reachable by a model and are excluded from deterministic recall.",
   "vulnerable-shop": [
-    { "file": "src/auth.js", "line": 3, "cls": "code-injection" },
-    { "file": "src/config.js", "line": 2, "cls": "secret" },
-    { "file": "src/http.js", "line": 5, "cls": "tls" },
-    { "file": "src/query.js", "line": 3, "cls": "sqli" },
-    { "file": "src/render.js", "line": 3, "cls": "xss" },
-    { "file": "Dockerfile", "line": 2, "cls": "container-root" },
-    { "file": "Dockerfile", "line": 1, "cls": "image-pin" },
-    { "file": ".env", "line": 1, "cls": "secret" },
-    { "file": "src/discount.js", "line": 3, "cls": "logic", "modelOnly": true }
+    {
+      "file": "src/auth.js",
+      "line": 3,
+      "cls": "code-injection"
+    },
+    {
+      "file": "src/config.js",
+      "line": 2,
+      "cls": "secret"
+    },
+    {
+      "file": "src/http.js",
+      "line": 5,
+      "cls": "tls"
+    },
+    {
+      "file": "src/query.js",
+      "line": 3,
+      "cls": "sqli"
+    },
+    {
+      "file": "src/render.js",
+      "line": 3,
+      "cls": "xss"
+    },
+    {
+      "file": "Dockerfile",
+      "line": 2,
+      "cls": "container-root"
+    },
+    {
+      "file": "Dockerfile",
+      "line": 1,
+      "cls": "image-pin"
+    },
+    {
+      "file": ".env",
+      "line": 1,
+      "cls": "secret"
+    },
+    {
+      "file": "src/discount.js",
+      "line": 3,
+      "cls": "logic",
+      "modelOnly": true
+    }
   ],
   "py-vuln": [
-    { "file": "app/views.py", "line": 11, "cls": "command-injection" },
-    { "file": "app/views.py", "line": 15, "cls": "deserialization" },
-    { "file": "app/views.py", "line": 19, "cls": "deserialization" },
-    { "file": "app/views.py", "line": 23, "cls": "sqli" },
-    { "file": "app/views.py", "line": 27, "cls": "tls" },
-    { "file": "app/views.py", "line": 31, "cls": "path-traversal" },
-    { "file": "app/settings.py", "line": 1, "cls": "debug" },
-    { "file": "app/settings.py", "line": 2, "cls": "secret" }
+    {
+      "file": "app/views.py",
+      "line": 11,
+      "cls": "command-injection"
+    },
+    {
+      "file": "app/views.py",
+      "line": 15,
+      "cls": "deserialization"
+    },
+    {
+      "file": "app/views.py",
+      "line": 19,
+      "cls": "deserialization"
+    },
+    {
+      "file": "app/views.py",
+      "line": 23,
+      "cls": "sqli"
+    },
+    {
+      "file": "app/views.py",
+      "line": 27,
+      "cls": "tls"
+    },
+    {
+      "file": "app/views.py",
+      "line": 31,
+      "cls": "path-traversal"
+    },
+    {
+      "file": "app/settings.py",
+      "line": 1,
+      "cls": "debug"
+    },
+    {
+      "file": "app/settings.py",
+      "line": 2,
+      "cls": "secret"
+    }
   ],
   "go-vuln": [
-    { "file": "main.go", "line": 12, "cls": "sqli" },
-    { "file": "main.go", "line": 14, "cls": "command-injection" },
-    { "file": "main.go", "line": 19, "cls": "tls" }
+    {
+      "file": "main.go",
+      "line": 12,
+      "cls": "sqli"
+    },
+    {
+      "file": "main.go",
+      "line": 14,
+      "cls": "command-injection"
+    },
+    {
+      "file": "main.go",
+      "line": 19,
+      "cls": "tls"
+    }
   ],
   "clean-js": [],
-  "clean-py": []
+  "clean-py": [],
+  "js-interproc": [
+    {
+      "file": "src/repo.js",
+      "line": 2,
+      "cls": "sqli"
+    }
+  ],
+  "py-interproc": [
+    {
+      "file": "app/db.py",
+      "line": 2,
+      "cls": "sqli"
+    }
+  ]
 }

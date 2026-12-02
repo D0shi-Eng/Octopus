@@ -7,13 +7,15 @@ export interface CliSpec {
   labelAr: string
   labelEn: string
   /** never: نكشفها ولا نختارها كمزوّد جلسة. */
-  selectable: 'when-logged-in' | 'never'
+  selectable: 'when-logged-in' | 'when-configured' | 'never'
   statusArgs: string[] | null
   classify: (exitCode: number | null, output: string) => boolean
   defaultModel: string
   models: string[]
   /** إن وُجدت علامة نموذج موثّقة تُمرَّر في الأمر. */
   passesModel: boolean
+  /** تشغيل في مجلد مؤقت فارغ، فلا تُحمَّل إعدادات أو امتدادات من المشروع المفحوص. */
+  isolatedCwd?: boolean
   promptArgs: (model: string) => { args: string[]; stdin: boolean }
   detailAr: string
   detailEn: string
@@ -34,7 +36,7 @@ export const CLI_SPECS: CliSpec[] = [
     statusArgs: ['auth', 'status'],
     classify: (_code, output) => /"loggedIn"\s*:\s*true/.test(output),
     defaultModel: 'sonnet',
-    models: ['sonnet', 'opus', 'haiku', 'fable', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-sonnet-5', 'claude-opus-5', 'claude-fable-5-1'],
+    models: ['sonnet', 'opus', 'haiku', 'fable', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2', 'claude-sonnet-5', 'claude-opus-5', 'claude-fable-5-1'],
     passesModel: true,
     promptArgs: (model) => ({
       args: ['-p', '--output-format', 'text', '--permission-mode', 'dontAsk', '--max-turns', '2', '--no-session-persistence', '--model', model],
@@ -111,15 +113,17 @@ export const CLI_SPECS: CliSpec[] = [
     binaries: ['gemini'],
     labelAr: 'جيميناي CLI',
     labelEn: 'Gemini CLI',
-    selectable: 'never',
+    selectable: 'when-configured',
     statusArgs: null,
     classify: noLogin,
-    defaultModel: '',
-    models: [],
-    passesModel: false,
-    promptArgs: () => ({ args: ['-p'], stdin: false }),
-    detailAr: 'وصول المستهلك انتقل نحو Antigravity. لا أمر حالة دخول نثق به هنا، لذا لا نختار gemini كجلسة.',
-    detailEn: 'Consumer access moved toward Antigravity. There is no login-status command we trust, so gemini is not a session.',
+    defaultModel: 'gemini-3.5-flash-lite',
+    models: ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-pro-preview'],
+    passesModel: true,
+    // --skip-trust آمن فقط لأن المجلد مؤقت فارغ (isolatedCwd)؛ الموجّه يأتي مباشرة بعد -p
+    isolatedCwd: true,
+    promptArgs: (model) => ({ args: ['--skip-trust', ...(model ? ['-m', model] : []), '-p'], stdin: false }),
+    detailAr: 'تُختار عند وجود نوع مصادقة محفوظ في ~/.gemini/settings.json. قد يرفض المزوّد النموذج بسبب الحصة.',
+    detailEn: 'Selectable when an auth type is saved in ~/.gemini/settings.json. The vendor may still refuse a model on quota.',
     subscriptionAr: 'مفتاح Gemini API يبقى في بطاقة جيميناي.',
     subscriptionEn: 'A Gemini API key stays on the Gemini card.'
   },
@@ -135,8 +139,9 @@ export const CLI_SPECS: CliSpec[] = [
       code === 0 && /model/i.test(output) && !/not logged in|please log in|sign in|unauthorized|login required/i.test(output),
     defaultModel: '',
     models: [],
-    passesModel: false,
-    promptArgs: () => ({ args: ['--print'], stdin: false }),
+    passesModel: true,
+    // --print يأخذ الموجّه وسيطاً تالياً له، لذا يأتي آخراً
+    promptArgs: (model) => ({ args: ['--sandbox', '--print-timeout', '170s', ...(model ? ['--model', model] : []), '--print'], stdin: false }),
     detailAr: 'الوضع غير التفاعلي: --print. الدخول من الطرفية بأمر الأداة نفسها.',
     detailEn: 'Headless mode is --print. Log in from a terminal with the vendor command.',
     subscriptionAr: 'هذه جلسة حساب جوجل عبر الأداة، وليست مفتاح Gemini API.',

@@ -5,7 +5,9 @@ import type { Engine } from '../domain/verification'
 
 export function engineOf(finding: Finding): Engine {
   if (finding.ruleId.startsWith('sem.')) return 'semantic'
+  if (finding.ruleId.startsWith('arch.')) return 'architecture'
   if (finding.agentId === 'semgrep' || finding.ruleId.startsWith('semgrep-')) return 'semgrep'
+  if (finding.agentId === 'sarif' || finding.ruleId.startsWith('sarif-')) return 'sarif'
   if (finding.agentId === 'gitleaks' || finding.ruleId.startsWith('gitleaks-')) return 'gitleaks'
   if (finding.ruleId === 'npm-audit' || finding.ruleId.startsWith('osv-')) return 'dependency'
   if (finding.ruleId === 'registry-newer' || finding.agentId === 'library-registry') return 'registry'
@@ -35,6 +37,14 @@ const DIRECT: Array<[RegExp, string]> = [
   [/^sec\.topic\.debug-endpoint$/, 'debug'],
   [/^(?:npm-audit|osv-.+)$/, 'vulnerable-dependency'],
   [/^sem\.secret\./, 'secret'],
+  // معرّفات CodeQL القياسية (js/…, py/…, go/…) المستوردة عبر SARIF.
+  [/^sarif-\w+\/sql-injection$/, 'sqli'],
+  [/^sarif-\w+\/(?:code-injection|unsafe-code-construction)$/, 'code-injection'],
+  [/^sarif-\w+\/(?:command-line-injection|command-injection|shell-command-injection-from-environment)$/, 'command-injection'],
+  [/^sarif-\w+\/(?:path-injection|zipslip)$/, 'path-traversal'],
+  [/^sarif-\w+\/(?:xss|reflected-xss|reflective-xss|stored-xss|xss-through-dom)$/, 'xss'],
+  [/^sarif-\w+\/unsafe-deserialization$/, 'deserialization'],
+  [/^sarif-\w+\/(?:hardcoded-credentials|hardcoded-credential)$/, 'secret'],
   [/^gitleaks-/, 'secret']
 ]
 
@@ -53,7 +63,8 @@ const SEMANTIC_CLASS: Record<string, string> = {
   'sem.js.eval': 'code-injection', 'sem.py.eval': 'code-injection',
   'sem.py.shell': 'command-injection', 'sem.js.exec': 'command-injection', 'sem.go.shell': 'command-injection',
   'sem.sql.concat': 'sqli', 'sem.js.html': 'xss', 'sem.py.deser': 'deserialization',
-  'sem.py.path': 'path-traversal', 'sem.js.path': 'path-traversal',
+  'sem.py.path': 'path-traversal', 'sem.js.path': 'path-traversal', 'sem.py.pathlib': 'path-traversal', 'sem.go.path': 'path-traversal',
+  'sem.js.send-html': 'xss', 'sem.go.html': 'xss',
   'sem.js.tls': 'tls', 'sem.py.tls': 'tls', 'sem.go.tls': 'tls', 'sem.py.debug': 'debug',
   'sem.docker.root': 'container-root', 'sem.docker.latest': 'image-pin'
 }

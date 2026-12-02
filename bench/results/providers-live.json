@@ -1,0 +1,238 @@
+{
+  "at": "2026-12-02T07:48:04.237Z",
+  "rows": [
+    {
+      "provider": "cli:claude",
+      "model": "sonnet",
+      "check": "analyze",
+      "status": "PASS",
+      "ms": 12088,
+      "detail": "1 finding(s), line 2"
+    },
+    {
+      "provider": "cli:claude",
+      "model": "sonnet",
+      "check": "fix-role",
+      "status": "PASS",
+      "ms": 10289,
+      "detail": "دور الإصلاح: استبدل استدعاء `eval` في `src/a.js:2` بتحليل آمن للبيانات (مثل `JSON.parse` أو جدول دوال مسموح بها)، بحيث ل"
+    },
+    {
+      "provider": "cli:claude",
+      "model": "sonnet",
+      "check": "verify-role",
+      "status": "PASS",
+      "ms": 9918,
+      "detail": "supported with a verbatim quote"
+    },
+    {
+      "provider": "cli:codex",
+      "model": "gpt-6.1-sol",
+      "check": "analyze",
+      "status": "PASS",
+      "ms": 125325,
+      "detail": "1 finding(s), line 2"
+    },
+    {
+      "provider": "cli:codex",
+      "model": "gpt-6.1-sol",
+      "check": "fix-role",
+      "status": "PASS",
+      "ms": 9169,
+      "detail": "دور الإصلاح: At `src/a.js:2`, replace `eval` with `JSON.parse` for JSON data or an explicit allowlist of supported opera"
+    },
+    {
+      "provider": "cli:codex",
+      "model": "gpt-6.1-sol",
+      "check": "verify-role",
+      "status": "PASS",
+      "ms": 6705,
+      "detail": "supported with a verbatim quote"
+    },
+    {
+      "provider": "cli:openai",
+      "model": "-",
+      "check": "session",
+      "status": "NOT_TESTED",
+      "detail": "state=missing, not selectable"
+    },
+    {
+      "provider": "cli:grok",
+      "model": "-",
+      "check": "session",
+      "status": "NOT_TESTED",
+      "detail": "state=missing, not selectable"
+    },
+    {
+      "provider": "cli:gemini",
+      "model": "gemini-3.5-flash-lite",
+      "check": "analyze",
+      "status": "PASS",
+      "ms": 6021,
+      "detail": "1 finding(s), line 2"
+    },
+    {
+      "provider": "cli:gemini",
+      "model": "gemini-3.5-flash-lite",
+      "check": "fix-role",
+      "status": "PASS",
+      "ms": 5016,
+      "detail": "دور الإصلاح: The use of dynamic code evaluation on line 2 of `src/a.js` introduces a severe security vulnerability that "
+    },
+    {
+      "provider": "cli:gemini",
+      "model": "gemini-3.5-flash-lite",
+      "check": "verify-role",
+      "status": "PASS",
+      "ms": 5996,
+      "detail": "supported with a verbatim quote"
+    },
+    {
+      "provider": "cli:antigravity",
+      "model": "gemini-4-hydrogen-high",
+      "check": "analyze",
+      "status": "PASS",
+      "ms": 8108,
+      "detail": "1 finding(s), line 2"
+    },
+    {
+      "provider": "cli:antigravity",
+      "model": "gemini-4-hydrogen-high",
+      "check": "fix-role",
+      "status": "PASS",
+      "ms": 9258,
+      "detail": "دور الإصلاح: Replace the dynamic JavaScript evaluation at that location with a safe data parser or an explicit mapping t"
+    },
+    {
+      "provider": "cli:antigravity",
+      "model": "gemini-4-hydrogen-high",
+      "check": "verify-role",
+      "status": "PASS",
+      "ms": 13522,
+      "detail": "supported with a verbatim quote"
+    },
+    {
+      "provider": "cli:qwen",
+      "model": "-",
+      "check": "session",
+      "status": "NOT_TESTED",
+      "detail": "state=missing, not selectable"
+    },
+    {
+      "provider": "cli:dsh",
+      "model": "-",
+      "check": "session",
+      "status": "NOT_TESTED",
+      "detail": "state=installed, not selectable"
+    },
+    {
+      "provider": "cli:zcode",
+      "model": "-",
+      "check": "session",
+      "status": "NOT_TESTED",
+      "detail": "state=missing, not selectable"
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.2:1b",
+      "check": "analyze",
+      "status": "PASS",
+      "ms": 603,
+      "detail": "1 finding(s), line undefined"
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.2:1b",
+      "check": "fix-role",
+      "status": "PASS",
+      "ms": 134,
+      "detail": "دور الإصلاح: The file is a JavaScript file, and the line `js-eval` is likely a custom function or directive that is not "
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.2:1b",
+      "check": "verify-role",
+      "status": "FAIL",
+      "ms": 136,
+      "detail": "vote dropped (no valid verbatim quote): {\"refuted\":\"Code-injection at src/a.js:2. The code is not a valid JavaScript expression, but rather a string containing "
+    },
+    {
+      "provider": "ollama",
+      "model": "llama3.2:1b",
+      "check": "tool-loop",
+      "status": "FAIL",
+      "ms": 734,
+      "detail": "0 finding(s) via tool loop; tokens in/out 1055/180; The model received the full text in chunks: src/auth.js."
+    },
+    {
+      "provider": "ollama",
+      "model": "no-such-model:0b",
+      "check": "error:bad-model",
+      "status": "PASS",
+      "detail": "error: رد المزوّد 404: {\"error\":{\"message\":\"model 'no-such-model:0b' not found\",\"type\":\"not_found_error\",\"p"
+    },
+    {
+      "provider": "openai-local",
+      "model": "x",
+      "check": "error:connection-refused",
+      "status": "PASS",
+      "detail": "error: fetch failed"
+    },
+    {
+      "provider": "llama-server:8080",
+      "model": "-",
+      "check": "session",
+      "status": "NOT_TESTED",
+      "detail": "not running on this machine"
+    },
+    {
+      "provider": "openai",
+      "model": "-",
+      "check": "api-key",
+      "status": "NOT_TESTED",
+      "detail": "no OPENAI_API_KEY in this environment (app keychain not read by tests)"
+    },
+    {
+      "provider": "anthropic",
+      "model": "-",
+      "check": "api-key",
+      "status": "NOT_TESTED",
+      "detail": "no ANTHROPIC_API_KEY in this environment (app keychain not read by tests)"
+    },
+    {
+      "provider": "gemini",
+      "model": "-",
+      "check": "api-key",
+      "status": "NOT_TESTED",
+      "detail": "no GEMINI_API_KEY in this environment (app keychain not read by tests)"
+    },
+    {
+      "provider": "deepseek",
+      "model": "-",
+      "check": "api-key",
+      "status": "NOT_TESTED",
+      "detail": "no DEEPSEEK_API_KEY in this environment (app keychain not read by tests)"
+    },
+    {
+      "provider": "xai",
+      "model": "-",
+      "check": "api-key",
+      "status": "NOT_TESTED",
+      "detail": "no XAI_API_KEY in this environment (app keychain not read by tests)"
+    },
+    {
+      "provider": "qwen",
+      "model": "-",
+      "check": "api-key",
+      "status": "NOT_TESTED",
+      "detail": "no DASHSCOPE_API_KEY in this environment (app keychain not read by tests)"
+    },
+    {
+      "provider": "zai",
+      "model": "-",
+      "check": "api-key",
+      "status": "NOT_TESTED",
+      "detail": "no ZHIPU_API_KEY in this environment (app keychain not read by tests)"
+    }
+  ]
+}

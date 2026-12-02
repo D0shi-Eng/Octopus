@@ -17,6 +17,15 @@ export function SettingsScreen() {
   const [status, setStatus] = useState<Record<string, { present: boolean; plain: boolean }>>({})
   const [keychain, setKeychain] = useState(true)
   const [message, setMessage] = useState('')
+  // نماذج أعلنها الخادم فعلاً (Ollama ونقاط محلية)، لا قائمة مفترضة.
+  const [discovered, setDiscovered] = useState<Record<string, string[]>>({})
+  const localProvider = draft.providerId === 'ollama' || draft.providerId === 'openai-local'
+  useEffect(() => {
+    if (!localProvider) return
+    void window.octopus?.probeModels(draft.providerId, draft.baseUrl).then((result) => {
+      if (result.discovered?.length) setDiscovered((current) => ({ ...current, [draft.providerId]: result.discovered! }))
+    })
+  }, [draft.providerId, draft.baseUrl, localProvider])
 
   useEffect(() => {
     setDraft(store.settings)
@@ -61,7 +70,7 @@ export function SettingsScreen() {
               <ModelField
                 label={tx('قائمة النماذج', 'Model list')}
                 customLabel={tx('معرّف آخر', 'Other model id')}
-                models={preset?.models ?? []}
+                models={discovered[draft.providerId]?.length ? discovered[draft.providerId] : (preset?.models ?? [])}
                 value={draft.model}
                 onChange={(model) => setDraft(applySharedModel({ ...draft, model }, model))}
               />
@@ -84,7 +93,7 @@ export function SettingsScreen() {
                 }
               })}>{tx('حفظ', 'Save')}</button>
               <button className="btn" type="button" onClick={() => void window.octopus?.testProvider(draft.providerId, draft.model, draft.baseUrl).then((result) => setMessage(result.message))}>{tx('اختبر', 'Test')}</button>
-              <button className="btn" type="button" onClick={() => void window.octopus?.probeModels(draft.providerId, draft.baseUrl).then((result) => setMessage(result.error ? result.error : tx(`مقبول: ${result.accepted.join(', ') || 'لا شيء'} · مرفوض: ${result.rejected.join(', ') || 'لا شيء'}`, `Accepted: ${result.accepted.join(', ') || 'none'} · Rejected: ${result.rejected.join(', ') || 'none'}`)))}>{tx('تحقق من قبول النماذج', 'Check which models the account accepts')}</button>
+              <button className="btn" type="button" onClick={() => void window.octopus?.probeModels(draft.providerId, draft.baseUrl).then((result) => { if (result.discovered?.length) setDiscovered((current) => ({ ...current, [draft.providerId]: result.discovered! })); setMessage(result.error ? result.error : tx(`مقبول: ${result.accepted.join(', ') || 'لا شيء'} · مرفوض: ${result.rejected.join(', ') || 'لا شيء'}`, `Accepted: ${result.accepted.join(', ') || 'none'} · Rejected: ${result.rejected.join(', ') || 'none'}`)) })}>{tx('تحقق من قبول النماذج', 'Check which models the account accepts')}</button>
             </div>
             {message && <p className={message.startsWith('fail') || message.includes('فشل') ? 'error' : 'muted'}>{message}</p>}
             <p className="muted small">{tx('القائمة الثابتة ليست إثباتاً. زر التحقق يسأل الحساب عن المعرّفات المقبولة.', 'The static list is not proof. The check asks the account which ids it accepts.')}</p>
@@ -123,6 +132,16 @@ export function SettingsScreen() {
             <option value="off">{tx('لا تشغّل أوامر المشروع', 'Do not run project commands')}</option>
             <option value="host">{tx('على هذا الجهاز مباشرة — خطر: كود المشروع يعمل بصلاحياتك', 'Directly on this machine — risk: project code runs with your privileges')}</option>
           </select>
+        </label>
+      </details>
+      <details className="card">
+        <summary>CodeQL</summary>
+        <p className="muted" style={{ marginTop: '0.6rem' }}>
+          {tx('محرك ثالث اختياري إن كان codeql مثبتاً. رخصته مجانية للمصادر المفتوحة فقط؛ الشيفرة الخاصة تحتاج ترخيص GitHub Code Security.', 'An optional third engine when codeql is installed. Its licence is free for open-source code only; private code needs a GitHub Code Security licence.')}
+        </p>
+        <label className="row" style={{ gap: '0.5rem' }}>
+          <input type="checkbox" checked={draft.codeqlLicensed} onChange={(event) => setDraft({ ...draft, codeqlLicensed: event.target.checked })} />
+          {tx('أُقر بأن رخصة CodeQL تسمح باستخدامه على مشاريعي', 'I confirm the CodeQL licence permits use on my projects')}
         </label>
       </details>
     </div>

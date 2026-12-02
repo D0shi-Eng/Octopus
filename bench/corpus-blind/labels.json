@@ -1,0 +1,80 @@
+{
+  "blind-express": [
+    {
+      "file": "store.js",
+      "line": 8,
+      "cls": "sqli"
+    },
+    {
+      "file": "system.js",
+      "line": 4,
+      "cls": "command-injection"
+    },
+    {
+      "file": "routes.js",
+      "line": 21,
+      "cls": "xss"
+    }
+  ],
+  "blind-flask": [
+    {
+      "file": "storage.py",
+      "line": 10,
+      "cls": "path-traversal"
+    },
+    {
+      "file": "storage.py",
+      "line": 14,
+      "cls": "deserialization"
+    },
+    {
+      "file": "storage.py",
+      "line": 18,
+      "cls": "deserialization"
+    },
+    {
+      "file": "templates/report.html",
+      "line": 7,
+      "cls": "xss"
+    }
+  ],
+  "blind-go": [
+    {
+      "file": "services.go",
+      "line": 12,
+      "cls": "command-injection"
+    },
+    {
+      "file": "services.go",
+      "line": 16,
+      "cls": "path-traversal"
+    },
+    {
+      "file": "handlers.go",
+      "line": 25,
+      "cls": "xss"
+    }
+  ],
+  "blind-mixed": [
+    {
+      "file": "render.ts",
+      "line": 7,
+      "cls": "xss"
+    },
+    {
+      "file": "transforms.py",
+      "line": 2,
+      "cls": "code-injection"
+    },
+    {
+      "file": "config.py",
+      "line": 1,
+      "cls": "secret"
+    },
+    {
+      "file": "config.py",
+      "line": 2,
+      "cls": "secret"
+    }
+  ]
+}

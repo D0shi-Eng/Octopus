@@ -1,5 +1,8 @@
 /** مزوّد يمرّر النص إلى الأداة الرسمية. الرمز يبقى داخل تلك الأداة. */
 
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { estimateTokensFromText } from '../providers/cost'
 import type { CompletionRequest, LlmProvider, StreamPart } from '../providers/types'
 import { invocationAllowed, runSpec } from './exec'
@@ -25,7 +28,8 @@ async function* completeCli(spec: CliSpec, bin: string, request: CompletionReque
   const model = spec.passesModel ? usableCliModel(spec, request.model) : spec.defaultModel
   const prompt = request.messages.map((message) => `${message.role}: ${message.content}`).join('\n\n')
   const plan = deliverCliPrompt(spec, model || spec.defaultModel, prompt)
-  const result = await runSpec(bin, plan.args, timeoutMs, cwd, plan.stdin)
+  const isolated = spec.isolatedCwd ? await mkdtemp(path.join(tmpdir(), 'octopus-cli-')) : null
+  const result = await runSpec(bin, plan.args, timeoutMs, isolated ?? cwd, plan.stdin).finally(() => (isolated ? rm(isolated, { recursive: true, force: true }) : undefined))
   const stdout = (result.stdout ?? '').trim()
   const stderr = (result.stderr ?? '').trim()
   const answer = stdout || (result.exitCode === 0 ? stderr : '')

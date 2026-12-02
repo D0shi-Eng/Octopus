@@ -2,7 +2,9 @@
 
 import path from 'node:path'
 import { spawnCaptured } from '../tools/spawn-file'
-import { candidateNames } from './locate'
+import { candidateNames, findInPath } from './locate'
+import { cmdArgsSafe, isCmdShim, resolveNpmShim } from './cmd-shim'
+import { accessSync, constants } from 'node:fs'
 import type { CliSpec } from './specs'
 import type { CliRunResult } from './types'
 
@@ -26,7 +28,20 @@ export async function runSpec(bin: string, args: string[], timeoutMs: number, cw
   if (args.some((arg) => /[\0\r\n]/.test(arg)) || (stdin != null && stdin.includes('\0'))) {
     return { exitCode: null, output: 'وسيط غير مقبول', stdout: '', stderr: 'وسيط غير مقبول', timedOut: false }
   }
-  const result = await spawnCaptured(bin, args, { cwd, timeoutMs, env: sanitizedEnv(), stdin })
+  let command = bin
+  let finalArgs = args
+  if (isCmdShim(bin)) {
+    // تجاوز cmd.exe: تشغيل سكربت Node الذي يشير إليه shim مباشرة، فيقتبس Node الوسائط بأمان.
+    const resolved = resolveNpmShim(bin, findNode)
+    if (resolved) {
+      command = resolved.command
+      finalArgs = [...resolved.prefix, ...args]
+    } else if (!cmdArgsSafe(args)) {
+      const message = 'Refused: this CLI is a .cmd script and the prompt contains characters cmd.exe would interpret (" % ! ^ & | < >).'
+      return { exitCode: null, output: message, stdout: '', stderr: message, timedOut: false }
+    }
+  }
+  const result = await spawnCaptured(command, finalArgs, { cwd, timeoutMs, env: sanitizedEnv(), stdin })
   return {
     exitCode: result.exitCode,
     stdout: result.stdout.slice(-12_000),
@@ -34,4 +49,21 @@ export async function runSpec(bin: string, args: string[], timeoutMs: number, cw
     output: `${result.stdout}${result.stderr}`.slice(-12_000),
     timedOut: result.timedOut
   }
+}
+
+function findNode(): string | null {
+  return findInPath({
+    names: ['node'],
+    pathEnv: process.env.PATH ?? '',
+    extraDirs: process.platform === 'win32' ? [path.join(process.env.ProgramFiles ?? 'C:\Program Files', 'nodejs')] : [],
+    platform: process.platform,
+    exists: (full) => {
+      try {
+        accessSync(full, constants.F_OK)
+        return true
+      } catch {
+        return false
+      }
+    }
+  })
 }

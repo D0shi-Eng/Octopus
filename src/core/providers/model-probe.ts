@@ -4,6 +4,8 @@ export interface ModelProbe {
   listed: string[]
   accepted: string[]
   rejected: string[]
+  /** كل ما أعلنه الخادم فعلاً. للمزوّدات المحلية هو القائمة نفسها. */
+  discovered?: string[]
   error?: string
 }
 
@@ -20,9 +22,11 @@ export async function probeModels(options: {
   try {
     const ids = await listIds(options.kind, options.baseUrl.replace(/\/$/, ''), options.apiKey, fetchImpl)
     const known = new Set(ids)
+    // بلا قائمة ثابتة (Ollama ونقاط محلية): المقبول هو ما يعلنه الخادم.
+    if (listed.length === 0) return { listed: ids, accepted: ids, rejected: [], discovered: ids }
     const accepted = listed.filter((item) => known.has(item))
     const rejected = listed.filter((item) => !known.has(item))
-    return { listed, accepted, rejected }
+    return { listed, accepted, rejected, discovered: ids }
   } catch (error) {
     return { listed, accepted: [], rejected: listed, error: error instanceof Error ? error.message : 'تعذّر سؤال المزوّد' }
   }

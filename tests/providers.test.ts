@@ -76,7 +76,10 @@ describe('محوّلات المزوّدين', () => {
       }),
       { maxAttempts: 3, sleep: async () => undefined }
     )
-    await expect(collectCompletion(bad, request)).rejects.toThrow(/400/)
+    // الخطأ حالة صريحة لا استثناء يُسقط الجولة.
+    const failed = await collectCompletion(bad, request)
+    expect(failed.finishReason).toBe('error')
+    expect(failed.text).toMatch(/400/)
     expect(badCalls).toBe(1)
   })
 

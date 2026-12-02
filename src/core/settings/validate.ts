@@ -105,7 +105,9 @@ export function validateSettings(input: unknown, allowed: string[] = knownProvid
       },
       limits: clampLimits(raw.limits),
       // أي قيمة غير معروفة تعود إلى الحاوية المعزولة، لا إلى الجهاز.
-      checksPolicy: raw.checksPolicy === 'host' || raw.checksPolicy === 'off' ? raw.checksPolicy : 'sandbox'
+      checksPolicy: raw.checksPolicy === 'host' || raw.checksPolicy === 'off' ? raw.checksPolicy : 'sandbox',
+      // true صريح فقط؛ أي قيمة أخرى أو إعداد قديم بلا الحقل = غير مُقرّ.
+      codeqlLicensed: raw.codeqlLicensed === true
     }
   }
 }

@@ -20,15 +20,21 @@ export async function collectCompletion(provider: LlmProvider, request: Completi
   let finishReason = 'stop'
   let promptSourceChars: number | undefined
   let promptSentChars: number | undefined
-  for await (const part of provider.complete(request)) {
-    if (part.type === 'text') text += part.text
-    else if (part.type === 'tool_call') toolCalls.push(part.call)
-    else if (part.type === 'usage') usage = part.usage
-    else if (part.type === 'done') {
-      finishReason = part.finishReason
-      promptSourceChars = part.promptSourceChars
-      promptSentChars = part.promptSentChars
+  try {
+    for await (const part of provider.complete(request)) {
+      if (part.type === 'text') text += part.text
+      else if (part.type === 'tool_call') toolCalls.push(part.call)
+      else if (part.type === 'usage') usage = part.usage
+      else if (part.type === 'done') {
+        finishReason = part.finishReason
+        promptSourceChars = part.promptSourceChars
+        promptSentChars = part.promptSentChars
+      }
     }
+  } catch (error) {
+    // خطأ المزوّد (نموذج غير موجود، انقطاع، حصة) حالةٌ صريحة لا استثناء يُسقط جولة الفحص.
+    finishReason = 'error'
+    text = `${text}${text ? ' | ' : ''}${error instanceof Error ? error.message : String(error)}`.slice(0, 2_000)
   }
   return { text, toolCalls, usage, costUsd: estimateCostUsd(request.model, usage), finishReason, promptSourceChars, promptSentChars }
 }

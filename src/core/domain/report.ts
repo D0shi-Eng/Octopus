@@ -84,6 +84,7 @@ export interface VerdictSummary {
   needsValidation: number
   rejected: number
   hardening: number
+  structural: number
 }
 
 export interface CheckResult {

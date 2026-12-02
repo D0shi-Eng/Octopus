@@ -12,6 +12,12 @@ import { isSensitivePath } from './sensitive'
 
 const SKIP_DIRS = new Set(['.git', '.octopus'])
 const DEPENDENCY_DIRS = new Set(['node_modules', 'vendor', 'bower_components', 'venv', '.venv'])
+/**
+ * مخرجات بناء معروفة الأسماء: نسخ مولّدة من المصدر، فحصها يكرر النتائج ويضاعف الضجيج.
+ * تُذكر في التغطية كمتجاهلة بسببها. لا يُعتمد على .gitignore هنا حتى لا يُخفى كود مزروع في مجلد متجاهل.
+ */
+const GENERATED_DIRS = new Set(['out', 'dist', 'release', 'release-next', 'coverage', '.next', '.nuxt', '.svelte-kit', 'target', '__pycache__', '.pytest_cache', '.mypy_cache', '.tox', '.turbo', '.parcel-cache'])
+const GENERATED_FILE = /\.(?:min\.(?:js|css)|bundle\.js|map)$/i
 const BINARY_EXT = new Set([
   'png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'pdf', 'zip', 'wasm', 'woff', 'woff2', 'mp4', 'mp3',
   'exe', 'dll', 'so', 'dylib', 'class', 'jar', 'bin', 'dat', 'msi', 'scr', 'com', 'pyc', 'node'
@@ -121,6 +127,10 @@ async function walk(
     if (!rel) continue
     if (SKIP_DIRS.has(entry.name)) {
       ignored.push(skipReason(rel, entry.name))
+      continue
+    }
+    if ((entry.isDirectory() && GENERATED_DIRS.has(entry.name)) || (entry.isFile() && GENERATED_FILE.test(entry.name))) {
+      ignored.push({ path: rel, reasonAr: 'مخرجات بناء مولّدة، لا مصدر.', reasonEn: 'Generated build output, not source.' })
       continue
     }
     let info

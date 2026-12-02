@@ -2,8 +2,8 @@
 
 import type { Verification } from '@core/domain/verification'
 
-const VERDICT_AR: Record<string, string> = { confirmed: 'مؤكد', needs_validation: 'يحتاج تحقق', rejected: 'مرفوض', hardening: 'تحصين' }
-const VERDICT_EN: Record<string, string> = { confirmed: 'Confirmed', needs_validation: 'Needs validation', rejected: 'Rejected', hardening: 'Hardening' }
+const VERDICT_AR: Record<string, string> = { confirmed: 'مؤكد', needs_validation: 'يحتاج تحقق', rejected: 'مرفوض', hardening: 'تحصين', structural: 'بنيوي' }
+const VERDICT_EN: Record<string, string> = { confirmed: 'Confirmed', needs_validation: 'Needs validation', rejected: 'Rejected', hardening: 'Hardening', structural: 'Structural' }
 const GATE_AR = { source: 'المصدر', flow: 'التدفق', corroboration: 'شاهد مستقل', execution: 'تنفيذ معزول' }
 const GATE_EN = { source: 'Source', flow: 'Flow', corroboration: 'Independent witness', execution: 'Sandboxed execution' }
 

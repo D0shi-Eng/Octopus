@@ -2,6 +2,40 @@
 
 Notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-12-02
+
+### Security
+- **cmd.exe argument injection (confirmed, fixed).** On Windows, npm-installed CLIs are `.cmd` shims; a prompt containing `" & … & "` ran an extra command and `%VAR%` was expanded. Shims are now resolved to `node <script>` so cmd.exe is never involved; an unresolvable shim refuses unsafe arguments.
+- **Gate 4 hardening after an independent Codex review (7 findings, all fixed):** symlinks are not copied into the proof workspace and the harness is created with `wx`; proof results need a per-run random key removed from the environment before target code loads, only requested case keys are accepted, and conflicting records are blocked; timed-out containers are force-removed by name; Python SQLi proof no longer passes on bound parameters; a proof that ran and did not reproduce now blocks confirmation; Tree-sitter trees are freed after each parse; sinks with literal arguments (Go `exec.Command("sh","-c",…)`) are detected again.
+- Gemini CLI runs in an empty temporary folder with `--skip-trust`, so no settings or extensions from the scanned project are loaded.
+- Build toolchain advisories: `tar` (high) and `minimatch` (moderate) fixed with scoped overrides; `npm audit` reports 0.
+
+### Added
+- Gate 4 execution proofs in Docker (no network, no capabilities, read-only): eval, XSS and SQLi for JS; pickle, command injection, path traversal and SQLi for Python.
+- Tree-sitter syntax models (11 grammars) and a cross-file call graph with per-parameter summaries; each sink is classified as reached by a request, a parameter, or constants only.
+- Structural detectors: god files, long functions, dead exports, phantom functions, broken imports, unwired IPC channels and import cycles, reported with the `structural` verdict.
+- Optional CodeQL adapter behind an explicit licence acknowledgement, and a generic SARIF 2.1.0 importer; CodeQL rule ids map to vulnerability classes as an independent engine.
+- Independent blind corpus `bench/corpus-blind` built by Codex CLI (14 vulnerabilities, 22 decoys) and `npm run providers:live` for real provider tests.
+- Semantic rules: HTML template responses (`res.send`), `pathlib` path joins, Go `os.ReadFile(filepath.Join…)` and `fmt.Fprintf` HTML.
+- Dynamic model discovery for Ollama, local OpenAI-compatible servers and Antigravity (`agy models`).
+
+### Changed
+- `scan.ts` and the IPC registry were split into phases and per-domain handlers (no god files).
+- Findings in an unexported function whose callers all pass constants are rejected with that evidence.
+- Generated folders (`out`, `dist`, `release`, `coverage`, `__pycache__`, …) and minified bundles are skipped: self-scan time 66 s → 12–15 s.
+- Sinks are matched only when they start in code, not inside string literals.
+- Gemini CLI is selectable when an auth type is saved in `~/.gemini/settings.json` (only that key is read, never token files).
+
+### Fixed
+- Antigravity CLI failed every request: the prompt did not follow `--print`.
+- CLIs installed through npm failed with `ENOENT` on Windows because the extensionless shell script was picked instead of `.cmd`.
+- A provider error (404, refused connection) threw instead of returning an error result; `provider:test` reported success on an error.
+- gitleaks and osv-scanner reports are read from files (stderr logs corrupted JSON; osv output was truncated at 8 KB).
+- `memory:layers` read audit records from the old in-repository path.
+
+### Removed
+- `gemini-2.5-pro` and `gemini-2.5-flash` (no longer available to new users) and the static Ollama model list.
+
 ## [0.2.0] - 2026-12-01
 
 ### Security

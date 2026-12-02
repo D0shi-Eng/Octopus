@@ -1,6 +1,7 @@
 /** نتيجة بوابات التحقق الأربع لكل نتيجة. لا يُستنتج «مؤكد» إلا منها. */
 
-export type Verdict = 'confirmed' | 'needs_validation' | 'rejected' | 'hardening'
+/** structural: عيب بنيوي بدليل حتمي (ربط ناقص، استيراد مكسور، دالة وهمية…)، ليس ثغرة أمنية. */
+export type Verdict = 'confirmed' | 'needs_validation' | 'rejected' | 'hardening' | 'structural'
 
 export type GateStatus = 'pass' | 'fail' | 'n/a' | 'not_run'
 
@@ -10,13 +11,15 @@ export interface GateResult {
 }
 
 export interface FlowStepView {
+  /** الملف عند عبور التدفق حدود الملف؛ غيابه يعني ملف النتيجة. */
+  file?: string
   line: number
   kind: 'source' | 'propagation' | 'sink'
   name: string
 }
 
 /** المحركات المستقلة التي يمكن أن تشهد على نتيجة. */
-export type Engine = 'catalog' | 'semantic' | 'semgrep' | 'gitleaks' | 'model' | 'model-verifier' | 'dependency' | 'project-rule' | 'binary' | 'registry'
+export type Engine = 'catalog' | 'semantic' | 'architecture' | 'semgrep' | 'gitleaks' | 'model' | 'model-verifier' | 'dependency' | 'project-rule' | 'binary' | 'registry' | 'sarif'
 
 export interface Verification {
   verdict: Verdict
@@ -34,6 +37,8 @@ export interface Verification {
     execution: GateResult
   }
   flow?: FlowStepView[]
+  /** من أين يأتي المدخل: طلب حقيقي، وسيط دالة فقط، أو ثوابت فقط. */
+  reach?: 'request' | 'parameter' | 'constant-only'
   context?: 'test'
   reason: string
 }

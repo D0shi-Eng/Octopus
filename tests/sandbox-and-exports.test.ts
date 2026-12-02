@@ -83,7 +83,7 @@ describe('التصدير', () => {
 
 describe('محوّلات الأدوات الخارجية', () => {
   it('gitleaks: القيمة محجوبة والمسار نسبي', () => {
-    expect(gitleaksArgs('/r')).toContain('--redact')
+    expect(gitleaksArgs('/r', '/tmp/r.json')).toContain('--redact')
     const out = findingsFromGitleaks('[{"RuleID":"generic-api-key","File":"/r/src/a.js","StartLine":3,"Secret":"REDACTED"}]', '/r')
     expect(out?.[0]).toMatchObject({ file: 'src/a.js', line: 3, ruleId: 'gitleaks-generic-api-key' })
     expect(JSON.stringify(out)).not.toContain('REDACTED"')

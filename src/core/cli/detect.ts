@@ -23,9 +23,13 @@ export async function detectClis(probe: CliProbe): Promise<CliReport[]> {
       continue
     }
     let loggedIn = false
+    let models: string[] | undefined
     if (spec.selectable === 'when-logged-in' && spec.statusArgs) {
-      const result = await probe.run(bin, spec.statusArgs, 8_000)
+      const result = await probe.run(bin, spec.statusArgs, 15_000)
       loggedIn = !result.timedOut && spec.classify(result.exitCode, result.output)
+      if (loggedIn && spec.statusArgs[0] === 'models') models = parseModelList(result.output)
+    } else if (spec.selectable === 'when-configured') {
+      loggedIn = (await probe.configured?.(spec.id)) ?? false
     }
     reports.push({
       id: spec.id,
@@ -36,10 +40,20 @@ export async function detectClis(probe: CliProbe): Promise<CliReport[]> {
       path: bin,
       detailAr: loggedIn ? spec.detailAr : `${spec.detailAr} الحالة الآن: مثبتة وغير مؤكدة الدخول.`,
       detailEn: loggedIn ? spec.detailEn : `${spec.detailEn} Current state: installed, login not confirmed.`,
-      selectable: loggedIn && spec.selectable === 'when-logged-in',
+      selectable: loggedIn && spec.selectable !== 'never',
       subscriptionAr: spec.subscriptionAr,
-      subscriptionEn: spec.subscriptionEn
+      subscriptionEn: spec.subscriptionEn,
+      models
     })
   }
   return reports
+}
+
+/** أول عمود من كل سطر يشبه معرّف نموذج (مثل «gemini-4-hydrogen-high<TAB>Gemini 4 …»). */
+export function parseModelList(output: string): string[] {
+  const ids = output
+    .split(/\r?\n/)
+    .map((line) => line.trim().split(/\s+/)[0] ?? '')
+    .filter((id) => /^[a-z0-9][\w.:/-]{2,79}$/i.test(id) && /\d|-/.test(id))
+  return [...new Set(ids)].slice(0, 40)
 }

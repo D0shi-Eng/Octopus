@@ -9,6 +9,7 @@ import path from 'node:path'
 import { findInPath } from '../cli/locate'
 import { sanitizedEnv } from '../cli/exec'
 import { spawnCaptured } from '../tools/spawn-file'
+import { knownToolDirs } from '../tools/tool-dirs'
 import { accessSync, constants } from 'node:fs'
 
 export type ChecksPolicy = 'sandbox' | 'host' | 'off'
@@ -36,7 +37,7 @@ export function dockerBinary(): string | null {
   return findInPath({
     names: ['docker'],
     pathEnv: process.env.PATH ?? '',
-    extraDirs: process.platform === 'win32' ? ['C:\\Program Files\\Docker\\Docker\\resources\\bin'] : [],
+    extraDirs: knownToolDirs(),
     platform: process.platform,
     exists: (full) => {
       try {
@@ -50,9 +51,11 @@ export function dockerBinary(): string | null {
 }
 
 /** وسائط docker run المعزولة. مفصولة لتُختبر دون تشغيل حاوية. */
-export function sandboxArgs(image: string, workDir: string, command: string, args: string[]): string[] {
+export function sandboxArgs(image: string, workDir: string, command: string, args: string[], extra: { name?: string; env?: Record<string, string> } = {}): string[] {
   return [
     'run', '--rm',
+    ...(extra.name ? ['--name', extra.name] : []),
+    ...Object.entries(extra.env ?? {}).flatMap(([key, value]) => ['-e', `${key}=${value}`]),
     '--network', 'none',
     '--cap-drop', 'ALL',
     '--security-opt', 'no-new-privileges',
@@ -71,8 +74,16 @@ export function sandboxArgs(image: string, workDir: string, command: string, arg
   ]
 }
 
+/** بيئة docker: مجلده أولاً في PATH حتى يجد مساعد بيانات الاعتماد (docker-credential-desktop). */
+export function dockerEnv(bin: string): NodeJS.ProcessEnv {
+  const env = sanitizedEnv()
+  const key = Object.keys(env).find((name) => name.toLowerCase() === 'path') ?? 'PATH'
+  env[key] = [path.dirname(bin), env[key] ?? ''].filter(Boolean).join(path.delimiter)
+  return env
+}
+
 export async function dockerReady(bin: string, timeoutMs = 8_000): Promise<boolean> {
-  const result = await spawnCaptured(bin, ['info', '--format', '{{.ServerVersion}}'], { timeoutMs, env: sanitizedEnv() })
+  const result = await spawnCaptured(bin, ['info', '--format', '{{.ServerVersion}}'], { timeoutMs, env: dockerEnv(bin) })
   return result.exitCode === 0
 }
 
@@ -86,7 +97,7 @@ export async function runInSandbox(root: string, command: string, args: string[]
   const work = await mkdtemp(path.join(tmpdir(), 'octopus-sandbox-'))
   try {
     await cp(root, work, { recursive: true, filter: (source) => !SKIP.has(path.basename(source)) })
-    const result = await spawnCaptured(bin, sandboxArgs(image, work, command, args), { timeoutMs, env: sanitizedEnv() })
+    const result = await spawnCaptured(bin, sandboxArgs(image, work, command, args), { timeoutMs, env: dockerEnv(bin) })
     return { exitCode: result.exitCode, timedOut: result.timedOut, output: `${result.stdout}${result.stderr}`.slice(-8_000) }
   } finally {
     await rm(work, { recursive: true, force: true })

@@ -1,0 +1,7 @@
+{
+  "name": "helpdesk-export",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "start": "node app.js" },
+  "dependencies": { "better-sqlite3": "^11.7.0", "express": "^4.21.2" }
+}

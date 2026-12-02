@@ -6,6 +6,9 @@
 
 import type { Finding } from '../domain/finding'
 import type { ScannerStatus } from '../domain/report'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { runAllowed } from '../tools/command'
 import { shortHash } from '../util/hash'
 
@@ -16,9 +19,10 @@ export interface ToolScan {
 
 type Which = (command: string) => Promise<boolean>
 
-export function gitleaksArgs(root: string): string[] {
+export function gitleaksArgs(root: string, reportPath: string): string[] {
   // --redact: القيمة السرية لا تصل إلى ناتج الأداة ولا إلى التقرير.
-  return ['dir', root, '--no-banner', '--redact', '--report-format', 'json', '--report-path', '-', '--exit-code', '0']
+  // التقرير في ملف مستقل لأن stdout يختلط بسجلات الأداة.
+  return ['dir', root, '--no-banner', '--redact', '--report-format', 'json', '--report-path', reportPath, '--exit-code', '0', '--log-level', 'error']
 }
 
 export function findingsFromGitleaks(output: string, root: string): Finding[] | null {
@@ -48,8 +52,22 @@ export function findingsFromGitleaks(output: string, root: string): Finding[] | 
   }
 }
 
-export function osvArgs(root: string): string[] {
-  return ['scan', 'source', '--recursive', '--format', 'json', root]
+export function osvArgs(root: string, reportPath: string): string[] {
+  // الناتج قد يبلغ ميغابايتات، فيُكتب إلى ملف بدل قصّه من stdout.
+  return ['scan', 'source', '--recursive', '--format', 'json', '--output', reportPath, root]
+}
+
+/** يشغّل الأداة بتقرير في مجلد مؤقت خاص ثم يقرأه ويحذف المجلد. */
+async function withReport(run: (reportPath: string) => Promise<{ timedOut: boolean; output: string }>): Promise<{ timedOut: boolean; output: string; report: string | null }> {
+  const dir = await mkdtemp(path.join(tmpdir(), 'octopus-tool-'))
+  const reportPath = path.join(dir, 'report.json')
+  try {
+    const result = await run(reportPath)
+    const report = await readFile(reportPath, 'utf8').catch(() => null)
+    return { ...result, report }
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
 }
 
 interface OsvOutput {
@@ -97,18 +115,19 @@ export function findingsFromOsv(output: string, root: string): Finding[] | null 
 
 export async function runGitleaks(root: string, timeoutMs: number, which: Which): Promise<ToolScan> {
   if (!(await which('gitleaks'))) return { status: { id: 'gitleaks', state: 'unavailable', detail: 'not installed' }, findings: [] }
-  const result = await runAllowed('gitleaks', gitleaksArgs(root), root, timeoutMs)
+  const result = await withReport((report) => runAllowed('gitleaks', gitleaksArgs(root, report), root, timeoutMs))
   if (result.timedOut) return { status: { id: 'gitleaks', state: 'failed', detail: 'timed out' }, findings: [] }
-  const findings = findingsFromGitleaks(result.output, root)
+  const findings = result.report == null ? null : findingsFromGitleaks(result.report, root)
   if (findings == null) return { status: { id: 'gitleaks', state: 'failed', detail: result.output.slice(0, 160) }, findings: [] }
   return { status: { id: 'gitleaks', state: 'ran', detail: `${findings.length} finding(s), values redacted` }, findings }
 }
 
 export async function runOsv(root: string, timeoutMs: number, which: Which): Promise<ToolScan> {
   if (!(await which('osv-scanner'))) return { status: { id: 'osv-scanner', state: 'unavailable', detail: 'not installed' }, findings: [] }
-  const result = await runAllowed('osv-scanner', osvArgs(root), root, timeoutMs)
+  const result = await withReport((report) => runAllowed('osv-scanner', osvArgs(root, report), root, timeoutMs))
   if (result.timedOut) return { status: { id: 'osv-scanner', state: 'failed', detail: 'timed out' }, findings: [] }
-  const findings = findingsFromOsv(result.output, root)
+  // osv-scanner يخرج بـ 1 عند وجود ثغرات؛ الحكم من التقرير لا من رمز الخروج.
+  const findings = result.report == null ? null : result.report.trim() === '' ? [] : findingsFromOsv(result.report, root)
   if (findings == null) return { status: { id: 'osv-scanner', state: 'failed', detail: result.output.slice(0, 160) }, findings: [] }
   return { status: { id: 'osv-scanner', state: 'ran', detail: `${findings.length} advisory match(es)` }, findings }
 }

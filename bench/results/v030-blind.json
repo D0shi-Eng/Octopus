@@ -1,0 +1,218 @@
+{
+  "label": "v030-blind",
+  "catalogSize": 524,
+  "scanMillis": 17102,
+  "metrics": {
+    "all": {
+      "tp": 13,
+      "fp": 23,
+      "fn": 1,
+      "total": 38,
+      "precision": 0.361,
+      "recall": 0.929
+    },
+    "serious": {
+      "tp": 12,
+      "fp": 8,
+      "fn": 2,
+      "total": 20,
+      "precision": 0.6,
+      "recall": 0.857
+    },
+    "claims": {
+      "tp": 12,
+      "fp": 3,
+      "fn": 2,
+      "total": 15,
+      "precision": 0.8,
+      "recall": 0.857
+    },
+    "confirmed": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 4,
+      "total": 10,
+      "precision": 1,
+      "recall": 0.714
+    }
+  },
+  "rows": {
+    "blind-express": {
+      "labels": 3,
+      "all": {
+        "tp": 3,
+        "fp": 4,
+        "fn": 0,
+        "total": 7,
+        "fpList": [
+          "routes.js:4:fw.express.reliability",
+          "store.js:11:lang.javascript.performance",
+          "undefined:undefined:no-tests",
+          "system.js:1:sec.topic.command-injection"
+        ]
+      },
+      "serious": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "total": 3,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "total": 2,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "total": 2,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 0
+    },
+    "blind-flask": {
+      "labels": 4,
+      "all": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 1,
+        "total": 8,
+        "fpList": [
+          "fixtures.py:7:lang.python.security",
+          "undefined:undefined:no-tests",
+          "app.py:10:sec.topic.upload-type",
+          "app.py:38:sec.topic.upload-type",
+          "fixtures.py:6:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 1,
+        "total": 5,
+        "fpList": [
+          "fixtures.py:7:lang.python.security",
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 1,
+        "total": 4,
+        "fpList": [
+          "fixtures.py:7:lang.python.security"
+        ]
+      },
+      "confirmed": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "total": 3,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 1
+    },
+    "blind-go": {
+      "labels": 3,
+      "all": {
+        "tp": 3,
+        "fp": 8,
+        "fn": 0,
+        "total": 13,
+        "fpList": [
+          "services.go:20:lang.go.security",
+          "handlers.go:41:lang.go.errors",
+          "undefined:undefined:no-tests",
+          "handlers.go:12:sec.topic.upload-type",
+          "handlers.go:19:sec.topic.upload-type",
+          "handlers.go:29:sec.topic.upload-type",
+          "handlers.go:36:sec.topic.upload-type",
+          "handlers.go:42:sec.topic.upload-type"
+        ]
+      },
+      "serious": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 0,
+        "total": 5,
+        "fpList": [
+          "services.go:20:lang.go.security",
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "total": 4,
+        "fpList": [
+          "services.go:20:lang.go.security"
+        ]
+      },
+      "confirmed": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "total": 1,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 0
+    },
+    "blind-mixed": {
+      "labels": 4,
+      "all": {
+        "tp": 4,
+        "fp": 6,
+        "fn": 0,
+        "total": 10,
+        "fpList": [
+          "transforms.py:6:lang.python.security",
+          "undefined:undefined:typescript-without-config",
+          "undefined:undefined:no-tests",
+          "server.ts:10:sec.topic.upload-type",
+          "render.ts:2:sec.topic.xml-bomb",
+          "transforms.py:9:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 4,
+        "fp": 3,
+        "fn": 0,
+        "total": 7,
+        "fpList": [
+          "transforms.py:6:lang.python.security",
+          "undefined:undefined:typescript-without-config",
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 0,
+        "total": 5,
+        "fpList": [
+          "transforms.py:6:lang.python.security"
+        ]
+      },
+      "confirmed": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "total": 4,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 1
+    }
+  }
+}

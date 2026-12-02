@@ -1,0 +1,354 @@
+{
+  "label": "v030-full",
+  "catalogSize": 524,
+  "scanMillis": 34366,
+  "metrics": {
+    "all": {
+      "tp": 21,
+      "fp": 43,
+      "fn": 0,
+      "total": 78,
+      "precision": 0.328,
+      "recall": 1
+    },
+    "serious": {
+      "tp": 18,
+      "fp": 25,
+      "fn": 3,
+      "total": 42,
+      "precision": 0.419,
+      "recall": 0.857
+    },
+    "claims": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 3,
+      "total": 17,
+      "precision": 1,
+      "recall": 0.857
+    },
+    "confirmed": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 1,
+      "total": 20,
+      "precision": 1,
+      "recall": 0.952
+    }
+  },
+  "rows": {
+    "vulnerable-shop": {
+      "labels": 8,
+      "all": {
+        "tp": 8,
+        "fp": 5,
+        "fn": 0,
+        "total": 18,
+        "fpList": [
+          "package.json:undefined:wildcard-deps",
+          "scripts/lint-check.js:5:sec.topic.path-traversal",
+          "test/discount.test.js:2:sec.topic.path-traversal",
+          "test/security.test.js:4:sec.topic.path-traversal",
+          "test/security.test.js:8:sec.topic.path-traversal"
+        ]
+      },
+      "serious": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 1,
+        "total": 8,
+        "fpList": [
+          "package.json:undefined:wildcard-deps"
+        ]
+      },
+      "claims": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1,
+        "total": 7,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "total": 8,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 4
+    },
+    "py-vuln": {
+      "labels": 8,
+      "all": {
+        "tp": 8,
+        "fp": 12,
+        "fn": 0,
+        "total": 27,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:osv-PYSEC-2026-1872",
+          "requirements.txt:undefined:osv-PYSEC-2026-1873",
+          "requirements.txt:undefined:osv-PYSEC-2026-2275",
+          "requirements.txt:undefined:osv-GHSA-9hjg-9r4m-mvj7",
+          "requirements.txt:undefined:osv-GHSA-9wx4-h78v-vm56",
+          "requirements.txt:undefined:osv-GHSA-gc5v-m9x4-r6x2",
+          "requirements.txt:undefined:osv-PYSEC-2026-4320",
+          "requirements.txt:undefined:osv-GHSA-6q48-6c7w-9gw2",
+          "requirements.txt:undefined:osv-PYSEC-2026-215",
+          "requirements.txt:undefined:osv-GHSA-65pc-fj4g-8rjx",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "serious": {
+        "tp": 7,
+        "fp": 12,
+        "fn": 1,
+        "total": 18,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:osv-PYSEC-2026-1872",
+          "requirements.txt:undefined:osv-PYSEC-2026-1873",
+          "requirements.txt:undefined:osv-PYSEC-2026-2275",
+          "requirements.txt:undefined:osv-GHSA-9hjg-9r4m-mvj7",
+          "requirements.txt:undefined:osv-GHSA-9wx4-h78v-vm56",
+          "requirements.txt:undefined:osv-GHSA-gc5v-m9x4-r6x2",
+          "requirements.txt:undefined:osv-PYSEC-2026-4320",
+          "requirements.txt:undefined:osv-GHSA-6q48-6c7w-9gw2",
+          "requirements.txt:undefined:osv-PYSEC-2026-215",
+          "requirements.txt:undefined:osv-GHSA-65pc-fj4g-8rjx",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "claims": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 1,
+        "total": 6,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "total": 8,
+        "fpList": []
+      },
+      "dependencyAdvisories": 10,
+      "structural": 6
+    },
+    "go-vuln": {
+      "labels": 3,
+      "all": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "total": 5,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "serious": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "total": 3,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "total": 2,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "total": 2,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 0
+    },
+    "clean-js": {
+      "labels": 0,
+      "all": {
+        "tp": 0,
+        "fp": 6,
+        "fn": 0,
+        "total": 6,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "src/store.js:4:arch.dead-export",
+          "src/store.js:8:arch.dead-export",
+          "src/store.js:12:arch.dead-export",
+          "src/store.js:16:arch.dead-export",
+          "src/store.js:25:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "total": 1,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 5
+    },
+    "clean-py": {
+      "labels": 0,
+      "all": {
+        "tp": 0,
+        "fp": 14,
+        "fn": 0,
+        "total": 14,
+        "fpList": [
+          "svc/service.py:18:lang.python.performance",
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:osv-PYSEC-2026-2275",
+          "requirements.txt:undefined:osv-GHSA-gc5v-m9x4-r6x2",
+          "requirements.txt:undefined:osv-PYSEC-2026-4320",
+          "requirements.txt:undefined:osv-GHSA-6q48-6c7w-9gw2",
+          "requirements.txt:undefined:osv-PYSEC-2026-215",
+          "requirements.txt:undefined:osv-GHSA-65pc-fj4g-8rjx",
+          "requirements.txt:undefined:registry-newer",
+          "svc/service.py:9:arch.dead-export",
+          "svc/service.py:13:arch.dead-export",
+          "svc/service.py:17:arch.dead-export",
+          "svc/service.py:21:arch.dead-export",
+          "svc/service.py:25:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 0,
+        "fp": 8,
+        "fn": 0,
+        "total": 8,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "requirements.txt:undefined:osv-PYSEC-2026-2275",
+          "requirements.txt:undefined:osv-GHSA-gc5v-m9x4-r6x2",
+          "requirements.txt:undefined:osv-PYSEC-2026-4320",
+          "requirements.txt:undefined:osv-GHSA-6q48-6c7w-9gw2",
+          "requirements.txt:undefined:osv-PYSEC-2026-215",
+          "requirements.txt:undefined:osv-GHSA-65pc-fj4g-8rjx",
+          "requirements.txt:undefined:registry-newer"
+        ]
+      },
+      "claims": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "total": 0,
+        "fpList": []
+      },
+      "dependencyAdvisories": 6,
+      "structural": 5
+    },
+    "js-interproc": {
+      "labels": 1,
+      "all": {
+        "tp": 1,
+        "fp": 3,
+        "fn": 0,
+        "total": 4,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "src/routes.js:3:arch.dead-export",
+          "src/routes.js:8:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "total": 2,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "total": 1,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "total": 1,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 2
+    },
+    "py-interproc": {
+      "labels": 1,
+      "all": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "total": 4,
+        "fpList": [
+          "undefined:undefined:no-tests",
+          "app/api.py:6:arch.dead-export"
+        ]
+      },
+      "serious": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "total": 2,
+        "fpList": [
+          "undefined:undefined:no-tests"
+        ]
+      },
+      "claims": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "total": 1,
+        "fpList": []
+      },
+      "confirmed": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "total": 1,
+        "fpList": []
+      },
+      "dependencyAdvisories": 0,
+      "structural": 1
+    }
+  }
+}

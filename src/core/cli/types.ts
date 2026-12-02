@@ -14,6 +14,8 @@ export interface CliReport {
   selectable: boolean
   subscriptionAr?: string
   subscriptionEn?: string
+  /** نماذج أعلنتها الأداة نفسها (مثل agy models)، لا قائمة مفترضة. */
+  models?: string[]
 }
 
 export interface CliRunResult {
@@ -27,4 +29,6 @@ export interface CliRunResult {
 export interface CliProbe {
   locate(binaries: string[]): Promise<string | null>
   run(bin: string, args: string[], timeoutMs: number): Promise<CliRunResult>
+  /** هل للأداة إعداد مصادقة محفوظ؟ يفحص وجود مفتاح الإعداد فقط ولا يقرأ ملفات الرموز. */
+  configured?(id: string): Promise<boolean>
 }

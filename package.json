@@ -1,6 +1,6 @@
 {
   "name": "octopus",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "author": "D0shi-Eng",
   "license": "Apache-2.0",
@@ -22,7 +22,8 @@
     "dist:win": "node scripts/assert-electron-pin.mjs --require-binary && electron-vite build && electron-builder --win nsis",
     "dist:mac": "electron-vite build && electron-builder --mac dmg",
     "dist:linux": "electron-vite build && electron-builder --linux AppImage",
-    "bench": "vitest run --config vitest.bench.config.ts"
+    "bench": "vitest run --config vitest.bench.config.ts bench/precision.bench.ts bench/tokens.bench.ts",
+    "providers:live": "vitest run --config vitest.bench.config.ts bench/providers.live.ts"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.2.5",
@@ -31,6 +32,7 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@radix-ui/react-switch": "^1.2.6",
     "@radix-ui/react-tabs": "^1.1.13",
+    "@vscode/tree-sitter-wasm": "^0.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "ignore": "^7.0.5",
@@ -56,5 +58,17 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/D0shi-Eng/Octopus.git"
+  },
+  "overrides": {
+    "tar": "^8.0.5",
+    "@electron/universal": {
+      "minimatch": "^11.0.10",
+      "dir-compare": {
+        "minimatch": "3.1.5"
+      }
+    },
+    "app-builder-lib": {
+      "minimatch": "^11.0.10"
+    }
   }
 }

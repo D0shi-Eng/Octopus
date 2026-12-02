@@ -1,5 +1,6 @@
 /** أوامر المشروع المسموحة فقط. على ويندوز نحلّ *.cmd بلا shell: true. */
 
+import { knownToolDirs } from './tool-dirs'
 import { constants } from 'node:fs'
 import { accessSync } from 'node:fs'
 import path from 'node:path'
@@ -7,8 +8,8 @@ import { sanitizedEnv } from '../cli/exec'
 import { findInPath } from '../cli/locate'
 import { spawnCaptured } from './spawn-file'
 
-const ALLOWED = new Set(['npm', 'pnpm', 'yarn', 'node', 'python', 'python3', 'pytest', 'go', 'cargo', 'git', 'semgrep', 'clamscan', 'gitleaks', 'osv-scanner'])
-const UNSAFE = /[\0\r\n&|<>^%]/
+const ALLOWED = new Set(['npm', 'pnpm', 'yarn', 'node', 'python', 'python3', 'pytest', 'go', 'cargo', 'git', 'semgrep', 'clamscan', 'gitleaks', 'osv-scanner', 'codeql'])
+const UNSAFE = /[\0\r\n&|<>^%"!]/
 
 export interface CommandResult {
   command: string
@@ -23,7 +24,7 @@ export function resolveAllowedCommand(command: string, pathEnv = process.env.PAT
   return findInPath({
     names: [command],
     pathEnv,
-    extraDirs: [],
+    extraDirs: knownToolDirs(platform),
     platform,
     exists: (full) => {
       try {

@@ -14,3 +14,4 @@ examples/**/.octopus
 graphify-out
 verification-logs
 .graphifyignore
+.serena/

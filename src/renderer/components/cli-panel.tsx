@@ -39,11 +39,11 @@ export function CliPanel(props: {
               <span className="status-pill" data-state={report.state}>{label(report.state, props.ar)}</span>
             </div>
             <p className="muted small">{props.ar ? report.detailAr : report.detailEn}</p>
-            {report.selectable && spec && spec.models.length > 0 ? (
+            {report.selectable && spec && (report.models?.length || spec.models.length) ? (
               <ModelField
                 label={tx('النموذج', 'Model')}
                 customLabel={tx('معرّف آخر', 'Other model id')}
-                models={spec.models}
+                models={report.models?.length ? report.models : spec.models}
                 value={model}
                 onChange={(next) => setPicked((current) => ({ ...current, [report.id]: next }))}
               />

@@ -98,3 +98,13 @@ export function stripComments(text: string, family: LangFamily): string[] {
 export function isTestOrFixturePath(file: string): boolean {
   return /(^|\/)(tests?|__tests__|spec|specs|fixtures?|testdata|examples?|mocks?)(\/|$)|\.(test|spec)\.[a-z]+$|(^|\/)test_[^/]+\.py$|_test\.(go|py)$/i.test(file)
 }
+
+/** يستبدل محتوى النصوص الحرفية بفراغ، فيبقى الكود فقط (لمعرفة هل المصرف كود أم نص). */
+export function stripStrings(line: string): string {
+  return line.replace(/(['"`])(?:\\.|(?!\1)[^\\])*\1/g, '""')
+}
+
+/** مثل stripStrings لكنه يحفظ الطول: محتوى النص يصير مسافات، فتبقى المواضع صالحة. */
+export function blankStrings(line: string): string {
+  return line.replace(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g, (_m, quote: string, body: string) => `${quote}${' '.repeat(body.length)}${quote}`)
+}

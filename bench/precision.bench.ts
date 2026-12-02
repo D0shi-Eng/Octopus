@@ -1,5 +1,6 @@
 /** يقيس Precision/Recall للفحص الحتمي على مجموعة موسومة يدوياً، ويكتب النتيجة في bench/results. */
-import { cp, mkdtemp, readFile, readdir, rm, writeFile, mkdir } from 'node:fs/promises'
+import type { Finding } from '@core/domain/finding'
+import { appendFile, cp, mkdtemp, readFile, readdir, rm, writeFile, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { expect, it } from 'vitest'
@@ -10,7 +11,10 @@ import type { ExternalScan } from '@core/scanners/external'
 interface Label { file: string; line: number; cls: string; modelOnly?: boolean }
 interface Hit { file?: string; line?: number }
 
-const corpus = path.join(process.cwd(), 'bench', 'corpus')
+// BENCH_CORPUS=corpus-blind يقيس على المجموعة العمياء المستقلة (ملصقاتها في مجلدها).
+const corpusName = process.env.BENCH_CORPUS ?? 'corpus'
+const blind = corpusName !== 'corpus'
+const corpus = path.join(process.cwd(), 'bench', corpusName)
 const HARDENING = new Set(['no-tests', 'wildcard-deps', 'typescript-without-config', 'registry-newer'])
 const quiet: ExternalScan = { statuses: [], findings: [] }
 const near = (hit: Hit, label: Label) => hit.file === label.file && Math.abs((hit.line ?? 0) - label.line) <= 1
@@ -49,7 +53,7 @@ function score(hits: Hit[], labels: Label[]) {
 }
 
 it('precision / recall on the labeled corpus', async () => {
-  const labelsAll = JSON.parse(await readFile(path.join(process.cwd(), 'bench', 'labels.json'), 'utf8')) as Record<string, Label[] | string>
+  const labelsAll = JSON.parse(await readFile(blind ? path.join(corpus, 'labels.json') : path.join(process.cwd(), 'bench', 'labels.json'), 'utf8')) as Record<string, Label[] | string>
   const { agents } = await loadCatalog(path.join(process.cwd(), 'catalog', 'agents'))
   const rows: Record<string, unknown> = {}
   const zero = () => ({ tp: 0, fp: 0, fn: 0, total: 0 })
@@ -62,16 +66,21 @@ it('precision / recall on the labeled corpus', async () => {
     const stateDir = await mkdtemp(path.join(tmpdir(), 'oct-bench-state-'))
     await cp(path.join(corpus, project), root, { recursive: true })
     const started = performance.now()
-    const report = await scanProject({ root, catalog: agents, external: process.env.BENCH_EXTERNAL ? undefined : async () => quiet, locale: 'en', stateDir } as Parameters<typeof scanProject>[0])
+    const report = await scanProject({ root, catalog: agents, external: process.env.BENCH_EXTERNAL ? undefined : async () => quiet, locale: 'en', stateDir, poc: Boolean(process.env.BENCH_POC) } as Parameters<typeof scanProject>[0])
     millis += performance.now() - started
     const all = score(report.findings, labels)
     const serious = score(report.findings.filter((f) => f.severity !== 'info'), labels)
     // ادعاءات ثغرات فقط: بلا ملاحظات التحصين على مستوى المشروع (نفس المرشح قبل التطوير وبعده).
-    const claims = score(report.findings.filter((f) => f.severity !== 'info' && !HARDENING.has(f.ruleId)), labels)
-    const verifiedHits = report.findings.filter((f) => f.verification?.verdict === 'confirmed')
+    // الملصقات تغطي ثغرات الكود فقط: البنيوية (arch.*) وتحذيرات الاعتماديات (osv-*) تُعدّ منفصلة
+    // ولا تُحسب صواباً أو خطأً على ملصقات الكود.
+    const codeOnly = (f: Finding) => !f.ruleId.startsWith('arch.') && !f.ruleId.startsWith('osv-')
+    const claims = score(report.findings.filter((f) => f.severity !== 'info' && !HARDENING.has(f.ruleId) && codeOnly(f)), labels)
+    const verifiedHits = report.findings.filter((f) => f.verification?.verdict === 'confirmed' && codeOnly(f))
+    const dependencyAdvisories = report.findings.filter((f) => f.ruleId.startsWith('osv-')).length
+    const structural = report.findings.filter((f) => f.ruleId.startsWith('arch.')).length
     const confirmed = score(report.findings.some((f) => f.verification) ? verifiedHits : await confirmedHits(root, stateDir), labels)
-    if (process.env.BENCH_DEBUG) for (const f of report.findings) console.log(project, f.file, f.line, f.ruleId, f.verification?.verdict, f.verification?.cls, f.verification?.engines?.join('+'), f.verification?.reason)
-    rows[project] = { labels: labels.length, all, serious, claims, confirmed }
+    if (process.env.BENCH_DEBUG) for (const f of report.findings) await appendFile(process.env.BENCH_DEBUG, [project, f.file, f.line, f.ruleId, f.verification?.verdict, f.verification?.cls, f.verification?.engines?.join('+'), f.verification?.reason].join(' ') + '\n')
+    rows[project] = { labels: labels.length, all, serious, claims, confirmed, dependencyAdvisories, structural }
     for (const [key, s] of Object.entries({ all, serious, claims, confirmed })) {
       const target = sum[key as keyof typeof sum]
       target.tp += s.tp; target.fp += s.fp; target.fn += s.fn; target.total += s.total
@@ -88,7 +97,9 @@ it('precision / recall on the labeled corpus', async () => {
   await mkdir(path.join(process.cwd(), 'bench', 'results'), { recursive: true })
   await writeFile(path.join(process.cwd(), 'bench', 'results', `${label}.json`), JSON.stringify({ label, catalogSize: agents.length, scanMillis: Math.round(millis), metrics, rows }, null, 2))
   console.log(JSON.stringify({ label, catalogSize: agents.length, scanMillis: Math.round(millis), metrics }, null, 1))
-  expect(Object.keys(rows).length).toBe(5)
+  expect(Object.keys(rows).length).toBeGreaterThanOrEqual(blind ? 1 : 7)
+  // المجموعة العمياء للقياس والإبلاغ فقط؛ عتبات القبول تخص المجموعة المرجعية.
+  if (blind) return
   // معايير القبول: لا تأكيد كاذب، ودقة الادعاءات وتغطية المؤكد فوق العتبة.
   const m = metrics as Record<string, { fp: number; precision: number | null; recall: number | null }>
   expect(m.confirmed.fp).toBe(0)

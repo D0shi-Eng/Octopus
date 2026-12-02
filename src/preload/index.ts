@@ -26,7 +26,7 @@ const api = {
   testProvider: (providerId: string, model: string, baseUrl: string) =>
     ipcRenderer.invoke('provider:test', providerId, model, baseUrl) as Promise<{ ok: boolean; message: string }>,
   probeModels: (providerId: string, baseUrl: string) =>
-    ipcRenderer.invoke('provider:probe', providerId, baseUrl) as Promise<{ listed: string[]; accepted: string[]; rejected: string[]; error?: string }>,
+    ipcRenderer.invoke('provider:probe', providerId, baseUrl) as Promise<{ listed: string[]; accepted: string[]; rejected: string[]; discovered?: string[]; error?: string }>,
   scan: (root: string) => ipcRenderer.invoke('scan:start', root) as Promise<ScanReport>,
   cancelScan: () => ipcRenderer.invoke('scan:cancel') as Promise<void>,
   onScanEvent: (cb: (event: ScanEvent) => void) => {

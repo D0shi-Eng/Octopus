@@ -52,8 +52,8 @@ export function ReportScreen() {
         {report.verdicts && (
           <p className="muted">
             {tx(
-              `بعد بوابات التحقق: ${report.verdicts.confirmed} مؤكد · ${report.verdicts.needsValidation} يحتاج تحقق · ${report.verdicts.hardening} تحصين · ${report.verdicts.rejected} مرفوض (لا يُعد).`,
-              `After verification gates: ${report.verdicts.confirmed} confirmed · ${report.verdicts.needsValidation} need validation · ${report.verdicts.hardening} hardening · ${report.verdicts.rejected} rejected (not counted).`
+              `بعد بوابات التحقق: ${report.verdicts.confirmed} مؤكد · ${report.verdicts.needsValidation} يحتاج تحقق · ${report.verdicts.hardening} تحصين · ${report.verdicts.structural ?? 0} بنيوي · ${report.verdicts.rejected} مرفوض (لا يُعد).`,
+              `After verification gates: ${report.verdicts.confirmed} confirmed · ${report.verdicts.needsValidation} need validation · ${report.verdicts.hardening} hardening · ${report.verdicts.structural ?? 0} structural · ${report.verdicts.rejected} rejected (not counted).`
             )}
           </p>
         )}

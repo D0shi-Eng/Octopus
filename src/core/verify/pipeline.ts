@@ -4,11 +4,18 @@
  * البوابات تُسقط أو تُبقي «يحتاج تحقق»؛ لا ترفع نتيجة بلا شاهد مستقل.
  */
 
-import { familyOf, isTestOrFixturePath, stripComments } from '../analysis/lexer'
+import { familyOf, isTestOrFixturePath, stripComments, stripStrings } from '../analysis/lexer'
 import { CWE, type SemanticFinding, type VulnClass } from '../analysis/semantic'
 import type { Finding } from '../domain/finding'
 import type { Engine, GateResult, Verification, Verdict } from '../domain/verification'
 import { classFitsFile, classOf, engineOf, FLOW, HARDENING_RULES, LITERAL } from './classify'
+import type { SinkReach } from '../analysis/callgraph'
+
+/** نتيجة البوابة 4 لكل مصرف: PoC نُفِّذ في حاوية معزولة. */
+export interface ExecutionEvidence {
+  status: 'pass' | 'fail' | 'not_run'
+  detail: string
+}
 
 export interface ModelVote {
   file: string
@@ -24,12 +31,16 @@ export interface VerifyInput {
   /** نصوص الملفات كما قرأها الجرد. */
   texts: Map<string, string>
   modelVotes?: ModelVote[]
+  /** وصول المدخل بين الدوال والملفات، بمفتاح ملف:سطر:فئة. */
+  reach?: Map<string, SinkReach>
+  /** أدلة التنفيذ المعزول، بالمفتاح نفسه. */
+  execution?: Map<string, ExecutionEvidence>
 }
 
 export interface VerifyOutput {
   kept: Finding[]
   rejected: Finding[]
-  summary: { confirmed: number; needsValidation: number; rejected: number; hardening: number }
+  summary: { confirmed: number; needsValidation: number; rejected: number; hardening: number; structural: number }
 }
 
 interface Cluster {
@@ -82,7 +93,7 @@ export function verifyFindings(input: VerifyInput): VerifyOutput {
 
   const kept: Finding[] = []
   const rejected: Finding[] = []
-  const summary = { confirmed: 0, needsValidation: 0, rejected: 0, hardening: 0 }
+  const summary = { confirmed: 0, needsValidation: 0, rejected: 0, hardening: 0, structural: 0 }
   for (const cluster of clusters) {
     const verification = judge(cluster, input)
     const representative = pickRepresentative(cluster)
@@ -94,6 +105,7 @@ export function verifyFindings(input: VerifyInput): VerifyOutput {
     }
     if (verification.verdict === 'confirmed') summary.confirmed++
     else if (verification.verdict === 'hardening') summary.hardening++
+    else if (verification.verdict === 'structural') summary.structural++
     else summary.needsValidation++
     kept.push(finding)
   }
@@ -113,9 +125,24 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
   const engines = [...new Set(cluster.members.map((member) => member.engine))]
   const cls = cluster.cls
   const cwe = CWE[cls as VulnClass]
-  const execution: GateResult = { status: 'not_run', detail: 'No payload or proof test was executed against the target.' }
+  const spot = `${cluster.file}:${cluster.line}:${cluster.cls}`
+  const executed = input.execution?.get(spot)
+  const execution: GateResult = executed ?? { status: 'not_run', detail: 'No payload or proof test was executed against the target.' }
+  const reach = input.reach?.get(spot)
   const ruleIds = cluster.members.map((member) => member.finding.ruleId)
 
+  if (ruleIds.every((id) => id.startsWith('arch.'))) {
+    // دليل حتمي من نموذج الشيفرة؛ البوابة 1 تبقى سارية على السطر.
+    const { raw } = lineOf(input.texts, cluster.file, cluster.line)
+    if (cluster.file && cluster.line && raw == null) {
+      return { verdict: 'rejected', cls, engines, gates: { source: fail('The cited line could not be read again.'), flow: na('Structural.'), corroboration: na('Structural.'), execution }, reason: 'Cited line missing.' }
+    }
+    return {
+      verdict: 'structural', cls, engines,
+      gates: { source: pass('Location read from the syntax tree.'), flow: na('Structural finding.'), corroboration: na('Deterministic syntax-tree evidence.'), execution },
+      reason: cluster.members[0].finding.explanation
+    }
+  }
   if (ruleIds.every((id) => HARDENING_RULES.has(id))) {
     return {
       verdict: 'hardening', cls, cwe, engines,
@@ -147,6 +174,7 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
   else if (raw == null) source = fail('The cited file or line could not be read again.')
   else if (cluster.line && code != null && code.trim() === '') source = fail('The cited line is a comment or blank, not code.')
   else if (!classFitsFile(cls, cluster.file)) source = fail(`Class ${cls} does not apply to this file type.`)
+  else if (cluster.line && code != null && sinkOnlyInString(cls, code) && cluster.semantic.length === 0) source = fail('The matched sink appears only inside a string literal, not as code.')
   else source = pass('The cited line exists and is code.')
 
   const context = cluster.file && isTestOrFixturePath(cluster.file) ? 'test' as const : undefined
@@ -160,14 +188,28 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
     }
   }
 
+  // دالة غير مصدّرة وكل مواقع استدعائها ثوابت: لا مدخل خارجي يصل إلى المصرف. يُرفض بالدليل ويبقى في قائمة المرفوض.
+  if (FLOW.has(cls) && reach?.origin === 'constant-only' && execution.status !== 'pass') {
+    return {
+      verdict: 'rejected', cls, cwe, engines,
+      gates: { source, flow: fail(reach.detail), corroboration: na('Skipped after gate 2.'), execution },
+      reach: reach.origin, context,
+      reason: `Unreachable by untrusted input: ${reach.detail}`
+    }
+  }
+
   // البوابة 2: التدفق.
-  const flowEvidence = cluster.semantic.find((item) => item.flow)?.flow ?? null
+  const localFlow = cluster.semantic.find((item) => item.flow)?.flow ?? null
+  const flowEvidence = reach?.origin === 'request' ? reach.trace : localFlow
   let flow: GateResult
   if (LITERAL.has(cls)) flow = na('Literal-value class: the value in source is the evidence.')
-  else if (FLOW.has(cls)) flow = flowEvidence
-    ? pass(`Untrusted value traced from line ${flowEvidence[0].line} (${flowEvidence[0].name}) to the sink.`)
-    : fail('No path from an untrusted source to this sink was traced.')
-  else flow = na('No flow model for this class.')
+  else if (FLOW.has(cls)) {
+    if (reach?.origin === 'constant-only') flow = fail(reach.detail)
+    else if (reach?.origin === 'request') flow = pass(reach.detail)
+    else flow = localFlow
+      ? pass(`Untrusted value traced from line ${localFlow[0].line} (${localFlow[0].name}) to the sink.`)
+      : fail('No path from an untrusted source to this sink was traced.')
+  } else flow = na('No flow model for this class.')
 
   // البوابة 3: شاهدان مستقلان.
   const witnesses = new Set<Engine>(engines)
@@ -187,20 +229,28 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
   let reason = 'Needs validation: '
   if (!known) reason += 'no verification model for this rule class.'
   else if (context === 'test') reason += 'located in a test or fixture path.'
-  else if (corroboration.status !== 'pass') reason += corroboration.detail
   else if (flow.status === 'fail') reason += flow.detail
+  else if (execution.status === 'pass') {
+    verdict = 'confirmed'
+    reason = `Confirmed by execution in an isolated container: ${execution.detail}`
+  } else if (execution.status === 'fail') {
+    // إثبات نُفِّذ ولم يتكرر يغلب الاتفاق الساكن: لا تأكيد متناقض مع دليل تنفيذ سلبي.
+    reason += `proof test ran in an isolated container and did not reproduce: ${execution.detail}`
+  } else if (corroboration.status !== 'pass') reason += corroboration.detail
   else {
     verdict = 'confirmed'
     reason = LITERAL.has(cls)
       ? 'Confirmed by two independent engines on a literal value in source. Target not executed.'
       : 'Confirmed statically: two independent engines and a traced source-to-sink flow. Target not executed.'
   }
+  if (execution.status === 'fail' && !reason.includes('did not reproduce')) reason += ` Proof test ran but did not reproduce: ${execution.detail}`
   if (refuted && verdict === 'needs_validation') reason += ` Model verifier disputes it: ${refuted.reason.slice(0, 160)}`
 
   return {
     verdict, cls, cwe, engines: [...witnesses],
     gates: { source, flow, corroboration, execution },
     flow: flowEvidence ?? undefined,
+    reach: reach?.origin,
     context,
     reason
   }
@@ -245,4 +295,20 @@ const SUGGEST: Record<VulnClass, string> = {
   debug: 'Disable debug mode in production settings.',
   'container-root': 'Run the container as a non-root user.',
   'image-pin': 'Pin the base image to a version or digest.'
+}
+
+/** كلمات المصرف كما تظهر في الكود. SQL مستثنى لأن نصه حرفي بطبيعته. */
+const SINK_CODE: Record<string, RegExp> = {
+  'code-injection': /\beval\s*\(|\bnew\s+Function\b|\bexec\s*\(/,
+  'command-injection': /\b(?:exec|execSync|system|spawn|popen|Popen|call|run|check_output|Command)\b/,
+  xss: /innerHTML|outerHTML|dangerouslySetInnerHTML|document\.write|v-html|\.html\s*\(/,
+  deserialization: /pickle|yaml|unserialize|marshal|ObjectInputStream|BinaryFormatter|Marshal/,
+  'path-traversal': /\b(?:open|readFile\w*|sendFile|createReadStream|join)\b/
+}
+
+/** المصرف يظهر في السطر لكنه يختفي بعد حذف النصوص الحرفية: إذن هو نص لا كود. */
+function sinkOnlyInString(cls: string, code: string): boolean {
+  const pattern = SINK_CODE[cls]
+  if (!pattern) return false
+  return pattern.test(code) && !pattern.test(stripStrings(code))
 }

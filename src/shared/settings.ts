@@ -20,6 +20,8 @@ export interface AppSettings {
   roles: { analyze: RoleChoice; fix: RoleChoice; verify: RoleChoice }
   limits: RunLimits
   checksPolicy: ChecksPolicy
+  /** إقرار المستخدم بأن رخصة CodeQL تنطبق على مشروعه (مجاني للمصادر المفتوحة فقط). افتراضياً false. */
+  codeqlLicensed: boolean
 }
 
 export function defaultSettings(): AppSettings {
@@ -32,6 +34,7 @@ export function defaultSettings(): AppSettings {
     baseUrl: '',
     roles: { analyze: local, fix: { ...local }, verify: { ...local } },
     limits: { ...DEFAULT_LIMITS },
-    checksPolicy: 'sandbox'
+    checksPolicy: 'sandbox',
+    codeqlLicensed: false
   }
 }

@@ -7,7 +7,7 @@
 
 <p align="center">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-8fbfa2">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-e4c27a">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.3.0-e4c27a">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8eb4c4">
   <img alt="SARIF" src="https://img.shields.io/badge/SARIF-2.1.0-93a89c">
   <img alt="SBOM" src="https://img.shields.io/badge/SBOM-CycloneDX%201.5-93a89c">
@@ -44,19 +44,24 @@ A desktop app that reviews code written by AI or by developers **with evidence, 
 
 ## Measured results
 
-Real measurement on a hand-labeled corpus in this repository (`bench/corpus`, `bench/labels.json`): three vulnerable projects in JavaScript, Python and Go, and two clean projects. Command: `npm run bench`.
+Real measurements with `npm run bench` (`BENCH_POC=1` runs gate 4 in Docker). Two corpora:
+- **Reference** `bench/corpus` (7 projects, 21 labeled vulnerabilities, two clean projects and two with cross-file flows).
+- **Independent blind** `bench/corpus-blind`: built by Codex CLI without seeing Octopus rules (4 projects, 14 vulnerabilities and 22 safe look-alike decoys documented in `DECOYS.md`).
 
-| Metric | Before 0.2.0 | After 0.2.0 |
-|---|---|---|
-| Precision of "confirmed" findings | 0.875 (one confirmed false positive: `eval(` inside a comment) | **1.000** |
-| Recall of "confirmed" findings | 0.368 | **0.842** |
-| Precision of vulnerability claims (hardening notes excluded) | 0.875 | **1.000** |
-| Recall of vulnerability claims | 0.737 | **0.842** |
-| Confirmed false positives on the two clean projects | 1 | **0** |
-| Context sent to the model in a multi-language scan | 665,955 chars / 151 calls | **194,841 chars / 50 calls (−70.7%)** |
-| Largest duplication of one pattern across language agents | 40 agents | 10 (the genuinely generic `SELECT *` pattern) |
+| Metric | 0.2.0 (reference) | 0.3.0 reference | 0.3.0 blind |
+|---|---|---|---|
+| Precision of "confirmed" | 1.000 | **1.000** | **1.000** |
+| Recall of "confirmed" | 0.842 | **0.952** | 0.714 |
+| Confirmed false positives | 0 | **0** | **0** |
+| Precision of vulnerability claims | 1.000 | **1.000** | 0.800 |
+| Recall of vulnerability claims | 0.842 | 0.857 | 0.857 |
+| Total scan time (7 / 4 projects, with Docker) | n/a | 26 s | 17 s |
+| Model context, multi-language run | 194,841 chars | 193,868 chars / 49 calls | n/a |
 
-> The corpus is small (19 labeled vulnerabilities). The numbers measure behavior on known cases and do not promise the same accuracy on every project. Raw data in `bench/results/`.
+- With external tools (`BENCH_EXTERNAL=1`: semgrep, gitleaks, osv-scanner) confirmed precision stays 1.000. The 16 OSV advisories on old pinned `requirements.txt` files are real but counted separately, since labels cover code vulnerabilities only.
+- The blind corpus is harder and more honest: 4 of its vulnerabilities stay "needs validation" because only one engine found them, which is the intended gate behavior.
+- Decoys: `transforms.py:6` was actually executed in the container, did not reproduce, and was not confirmed.
+- The numbers describe behavior on known cases and do not promise the same accuracy on every project. Details in `bench/results/v030-*.json`.
 
 ## Architecture
 
@@ -73,12 +78,15 @@ flowchart TB
   subgraph Detect["Detection"]
     Cat["Catalog patterns<br/>524 agents"]
     Sem["analysis/semantic<br/>+ taint"]
-    Ext["scanners: semgrep · gitleaks<br/>osv-scanner · npm audit · AV"]
+    TS["analysis/syntax (Tree-sitter)<br/>+ cross-file callgraph"]
+    Arch["architecture<br/>structural defects"]
+    Ext["scanners: semgrep · gitleaks<br/>osv-scanner · npm audit · AV<br/>CodeQL (optional) · SARIF"]
     LLM["agents/llm-runner<br/>(optional)"]
   end
   Scan --> Detect
   Detect --> Verify["verify/pipeline<br/>4 gates"]
   MV["verify/model-verifier<br/>adversarial"] -.-> Verify
+  PoC["poc: JS/Python harnesses<br/>Docker, no network"] --> Verify
   Verify --> Audit["skills/run-audit<br/>records + schema validators"]
   Verify --> Out["report: md · html · pdf · SARIF · SBOM"]
   FixS --> Sandbox["sandbox/docker<br/>no network · no capabilities"]
@@ -89,7 +97,9 @@ flowchart TB
 | Layer | Path | Responsibility |
 |---|---|---|
 | Domain | `src/core/domain` | Finding, verification, report and limit types. No I/O. |
-| Analysis | `src/core/analysis` | Comment-stripping lexer, intra-function taint tracking, semantic analyzer independent of the catalog. |
+| Analysis | `src/core/analysis` | Lexer, Tree-sitter syntax trees for 11 languages, cross-file call graph with per-parameter summaries, independent semantic analyzer. |
+| Proof | `src/core/poc` | Generated JS and Python proof harnesses run in a network-less container, with a per-run random key that prevents forged results. |
+| Structure | `src/core/architecture` | God files, long functions, dead exports, phantom functions, broken imports, unwired IPC channels, import cycles. |
 | Verification | `src/core/verify` | Claim clustering, the four gates, the adversarial model verifier. |
 | Orchestration | `src/core/orchestrator` | Parallel scan round, fix session and loop. |
 | Adapters | `src/core/scanners` · `providers` · `cli` · `sandbox` | External tools, model providers, official CLIs, Docker. |
@@ -111,7 +121,7 @@ flowchart LR
   G1 -- no --> R[Rejected · not counted]
   G1 -- yes --> G2{"2 · Flow<br/>untrusted source → sink"}
   G2 --> G3{"3 · Two independent engines"}
-  G3 --> G4{"4 · Sandboxed execution"}
+  G3 --> G4{"4 · Execution proof<br/>Docker, no network"}
   G4 --> V[Verdict]
   V --> Rep[Report + SARIF]
   Rep --> Fx[Safe patches you accept]
@@ -121,24 +131,28 @@ flowchart LR
 
 | Verdict | Condition |
 |---|---|
-| **Rejected** | Gate 1 failed: missing line, comment/blank line, or class does not apply to the file type. Shown separately, not counted. |
-| **Confirmed** | Gate 1 passed, not a test path, at least two independent engines, and (literal class **or** traced flow). |
+| **Rejected** | Gate 1 failed (missing line, comment, sink only inside a string literal, class does not fit the file), or the call graph proves the function is unexported and every caller passes constants. Shown separately with the evidence. |
+| **Confirmed** | Gate 1 passed, not a test path, a traced flow (possibly across files), and (execution proof passed in the container **or** two independent engines with no failed proof). A proof that ran and did not reproduce blocks confirmation. |
 | **Needs validation** | Everything else: one engine only, no traced flow, a test path, or a class without a verification model. |
 | **Hardening** | Project-level notes (no tests, unpinned dependencies…). Not vulnerabilities. |
+| **Structural** | An architectural defect (god file, phantom function, IPC channel without a handler…). Not a vulnerability and not part of vulnerability metrics. |
 | **Vulnerable dependency** | Confirmed when an installed version matches an advisory from an authoritative database (npm audit / OSV). Reachability is not analyzed and is stated as such. |
 
 **Anti-hallucination rules:**
 - A model verifier vote is accepted only if it quotes the sink line **verbatim** from the file near the cited line; otherwise it is dropped and counted.
 - A model vote never counts as the second witness when the other witness is also a model.
 - Model findings must name a file from the inventory, have secrets redacted, and always carry low confidence.
-- Gate 4 (execution proof) is reported on every finding as `not_run`; no execution is claimed that did not happen.
+- Gate 4 runs only with the "Docker container" policy; otherwise it stays `not_run` explicitly. The harness prints results with a random key removed from the environment before target code loads, and conflicting records are blocked.
 
 ## Engines, tools, agents and skills
 
 | Component | Kind | What it actually does |
 |---|---|---|
 | Agent catalog (524) | Deterministic + model checklists | 103 language agents with family-specific patterns, 217 checklist-only language agents for the model, 108 framework agents, 88 security-topic agents, 8 core agents. |
-| `analysis/semantic` | Independent engine | 16 rules for JS/TS, Python, Go, Dockerfile and `.env`, with intra-function flow tracking and secret detection by known prefixes and entropy. |
+| `analysis/semantic` | Independent engine | 20 rules for JS/TS, Python, Go, Dockerfile and `.env`, with flow tracking and secret detection by prefixes and entropy; sinks must start in code, not inside strings. |
+| `analysis/callgraph` + Tree-sitter (MIT) | Independent engine | Function, call and import models; each sink is classified as reached by a request, by a function parameter, or by constants only. |
+| `poc` (gate 4) | Isolated execution | eval, XSS and SQLi in JS; pickle, command injection, path traversal and SQLi in Python. yaml is honestly blocked when PyYAML is not available offline. |
+| CodeQL (optional) | External tool | Runs only after the user acknowledges its licence (free for open-source code only); results are imported as SARIF and count as an independent engine. |
 | semgrep (LGPL-2.1, optional) | External tool | 17 local rules in `catalog/semgrep/offline.yml`, offline, metrics off. |
 | gitleaks (MIT, optional) | External tool | Secret detection with `--redact`, so the value never reaches the report. |
 | osv-scanner (Apache-2.0, optional) | External tool | Dependency vulnerabilities for every ecosystem from the OSV database. |
@@ -151,12 +165,29 @@ flowchart LR
 
 External tools are optional: a missing tool shows as `unavailable` in scanner status and is never claimed to have run.
 
+## Providers (live test, 2026-12-02)
+
+`npm run providers:live` tests every available provider through the app's own code (no mocks): analyze, fix and verify roles, plus error handling.
+
+| Provider | Model | Analyze | Fix | Verify |
+|---|---|---|---|---|
+| Claude Code CLI | sonnet | PASS | PASS | PASS |
+| Codex CLI | gpt-6.1-sol | PASS | PASS | PASS |
+| Gemini CLI | gemini-3.5-flash-lite | PASS | PASS | PASS |
+| Antigravity CLI | gemini-4-hydrogen-high | PASS | PASS | PASS |
+| Ollama | llama3.2:1b | PASS | PASS | FAIL (no verbatim quote, so its vote was correctly dropped) |
+| API-key providers | n/a | NOT_TESTED | NOT_TESTED | NOT_TESTED |
+
+- Ollama and local-server models are discovered from the server itself, Antigravity models from `agy models`; no assumed static lists.
+- `gemini-2.5-pro` and `gemini-2.5-flash` were removed: the API answered that they are no longer available to new users.
+- An unknown model (404) and a refused connection return an explicit error, not an empty result.
+
 ## Install
 
 **From releases:** download the Windows installer from the [releases page](https://github.com/D0shi-Eng/Octopus/releases) and verify its hash:
 
 ```powershell
-Get-FileHash .\Octopus-Setup-0.2.0.exe -Algorithm SHA256
+Get-FileHash .\Octopus-Setup-0.3.0.exe -Algorithm SHA256
 ```
 
 Compare the result with `SHA256SUMS.txt` attached to the release. The installer is **not code-signed**, so Windows SmartScreen may warn.
@@ -206,13 +237,14 @@ Adding an agent: edit `scripts/seeds` then `npm run catalog`. Language patterns 
 
 ## Known limits
 
-- **Gate 4 (PoC execution proof) is not implemented yet**: every "confirmed" verdict today is static analysis with two witnesses, and says so.
-- Flow tracking is **intra-function** and approximate; no cross-file call graph or syntax tree yet (Tree-sitter/CodeQL are planned).
-- The semantic analyzer covers JS/TS, Python, Go, Dockerfile and `.env`. Other languages rely on patterns, semgrep and the model.
-- The container has no network, so tests that need to download dependencies fail inside it and their output is shown as is.
-- 6 moderate `npm audit` warnings remain in the build toolchain (`minimatch` under `electron-builder`), not in the shipped app; fixing them requires downgrading `electron-builder` by a major version.
-- The installer is not code-signed.
-- Passing the tests that ran does not mean the project is free of defects.
+- **CodeQL was not run for real**: it is not installed here, and its licence does not allow free use on this private repository. The adapter and SARIF import are covered by unit tests only.
+- Gate 4 covers JS/TS and Python and six classes. Go and other languages stay `not_run`.
+- The call graph is approximate (no dynamic calls or reflection) and capped at 600 files / 400 KB.
+- The semantic analyzer covers JS/TS, Python, Go, Dockerfile and `.env`. Other languages rely on patterns, semgrep, CodeQL and models.
+- Functions that are still long (documented debt): `renderer/state/store.tsx` (221 lines), `skills/run-audit.ts` (129), `poc/harness-py.ts` (125).
+- API-key providers (OpenAI, Anthropic, Gemini, DeepSeek, xAI, Qwen, Z.ai) were not tested live: no keys in the test environment. CLI tools (Claude Code, Codex, Gemini, Antigravity) and Ollama were tested live.
+- The installer is **not code-signed** (no certificate).
+- Passing tests do not mean the project is free of defects.
 
 ## Security and license
 
