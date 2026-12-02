@@ -106,3 +106,15 @@ describe('real-project findings (POLARIS)', () => {
     expect(all.some((item) => item.verification?.gates.source.status === 'fail')).toBe(true)
   })
 })
+
+describe('CI: every local semgrep rule maps to an explicit class', () => {
+  it('no offline rule falls back to an unknown class', async () => {
+    const { readFileSync } = await import('node:fs')
+    const ids = [...readFileSync('catalog/semgrep/offline.yml', 'utf8').matchAll(/^\s*- id:\s*(\S+)/gm)].map((m) => m[1])
+    expect(ids.length).toBeGreaterThan(10)
+    for (const id of ids) {
+      const f = { id: 'sg', agentId: 'semgrep', ruleId: `semgrep-${id}`, severity: 'high', file: 'a.py', line: 1 } as unknown as Finding
+      expect(classOf(f, null), id).not.toMatch(/^rule:/)
+    }
+  })
+})

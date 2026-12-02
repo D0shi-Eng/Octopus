@@ -47,7 +47,15 @@ const DIRECT: Array<[RegExp, string]> = [
   [/^sarif-\w+\/(?:xss|reflected-xss|reflective-xss|stored-xss|xss-through-dom)$/, 'xss'],
   [/^sarif-\w+\/unsafe-deserialization$/, 'deserialization'],
   [/^sarif-\w+\/(?:hardcoded-credentials|hardcoded-credential)$/, 'secret'],
-  [/^gitleaks-/, 'secret']
+  [/^gitleaks-/, 'secret'],
+  // قواعد semgrep المحلية (catalog/semgrep/offline.yml): فئة صريحة لكل قاعدة لا تخمين من نص السطر.
+  [/^semgrep-octopus-(?:eval|new-function|py-eval)$/, 'code-injection'],
+  [/^semgrep-octopus-innerhtml$/, 'xss'],
+  [/^semgrep-octopus-(?:js-tls-off|verify-false|go-insecure-tls)$/, 'tls'],
+  [/^semgrep-octopus-(?:js|go)-sql-concat$|^semgrep-octopus-py-sql-fstring$/, 'sqli'],
+  [/^semgrep-octopus-(?:js-child-exec|py-shell-true|py-os-system|go-shell)$/, 'command-injection'],
+  [/^semgrep-octopus-(?:py-pickle|py-yaml-load)$/, 'deserialization'],
+  [/^semgrep-octopus-py-debug$/, 'debug']
 ]
 
 /** كلمات السطر نفسه لقواعد الكتالوج العامة (lang.*.security مثلاً) التي تغطي أكثر من فئة. */
