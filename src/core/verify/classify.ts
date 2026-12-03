@@ -76,6 +76,7 @@ const SEMANTIC_CLASS: Record<string, string> = {
   'sem.py.path': 'path-traversal', 'sem.js.path': 'path-traversal', 'sem.py.pathlib': 'path-traversal', 'sem.go.path': 'path-traversal',
   'sem.js.send-html': 'xss', 'sem.go.html': 'xss', 'sem.template.raw': 'xss', 'sem.py.flask-return': 'xss', 'sem.js.html-return': 'xss',
   'sem.js.function': 'code-injection', 'sem.sql.exec-var': 'sqli', 'sem.js.exec-alias': 'command-injection',
+  'sem.js.exec-var': 'command-injection', 'sem.js.send-var': 'xss', 'sem.js.unserialize': 'deserialization', 'sem.go.fprint-var': 'xss', 'sem.py.response-html': 'xss',
   'sem.js.path-var': 'path-traversal', 'sem.py.path-var': 'path-traversal', 'sem.go.path-var': 'path-traversal',
   'sem.js.tls': 'tls', 'sem.py.tls': 'tls', 'sem.go.tls': 'tls', 'sem.py.debug': 'debug',
   'sem.java.sql': 'sqli', 'sem.java.exec': 'command-injection', 'sem.java.path': 'path-traversal', 'sem.java.xss': 'xss',

@@ -4,8 +4,9 @@
  */
 
 import { constantOnlyProof } from './constant-proof'
+import { htmlResponse } from './response-type'
 import { blankStrings, familyOf, stripComments, type LangFamily } from './lexer'
-import { traceFlow, type FlowStep } from './taint'
+import { deadSink, traceFlow, type FlowStep } from './taint'
 
 export type VulnClass =
   | 'code-injection' | 'command-injection' | 'sqli' | 'xss' | 'deserialization' | 'path-traversal'
@@ -97,6 +98,37 @@ const sqlReceiver = (lines: string[], index: number) => SQL_RECEIVER.test(lines[
 
 const SQL = /(['"`]|\bf["'])\s*(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\b[^'"`]*\1?/i
 
+const firstIdentifier = (l: string, m: RegExpExecArray) => /^[A-Za-z_$][\w$]*/.exec(tail(l, m))?.[0] ?? null
+/**
+ * exec العاري يطابق RegExp.exec ودوال محلية: يُقبل فقط إن رُبط الاسم نفسه بـ child_process
+ * (import { exec } / const { execSync } = require(...)) ولم يُعرَّف محلياً بقيمة أخرى.
+ * المستقبِل الصريح (child_process.exec، cp.exec حيث cp = require('child_process')) مقبول.
+ */
+function execBoundToChildProcess(code: string[], index: number): boolean {
+  const line = code[index] ?? ''
+  const receiver = /\b([A-Za-z_$][\w$]*)\s*\.\s*exec(?:Sync)?\s*\(/.exec(line)?.[1]
+  const file = code.join('\n')
+  if (receiver) return receiver === 'child_process' || new RegExp(String.raw`\b${receiver}\s*=\s*require\(\s*['"](?:node:)?child_process['"]\s*\)|import\s+(?:\*\s+as\s+)?${receiver}\s+from\s+['"](?:node:)?child_process['"]`).test(file)
+  const name = /(?<![\w$.])(exec(?:Sync)?)\s*\(/.exec(line)?.[1]
+  if (!name) return false
+  const imported = new RegExp(String.raw`(?:\{[^}]*\b${name}\b[^}]*\}\s*=\s*require\(\s*['"](?:node:)?child_process['"]\s*\)|import\s*\{[^}]*\b${name}\b[^}]*\}\s*from\s*['"](?:node:)?child_process['"]|\b${name}\s*=\s*require\(\s*['"](?:node:)?child_process['"]\s*\)\s*\.\s*${name}\b)`).test(file)
+  const shadowed = new RegExp(String.raw`\b(?:const|let|var|function)\s+${name}\b(?!\s*=\s*require\(\s*['"](?:node:)?child_process)`).test(file)
+  return imported && !shadowed
+}
+
+/**
+ * الأسماء العامة execute/query/update تطابق كائنات غير SQL (MessageDigest.update): يُستبعد
+ * المستقبِل فقط إن أُعلن بنوع معروف أنه ليس SQL؛ النوع المجهول يبقى مصرفاً (تحفظ).
+ */
+function notNonSqlReceiver(code: string[], index: number): boolean {
+  const line = code[index] ?? ''
+  if (/\.(?:executeQuery|executeUpdate|executeLargeUpdate|addBatch|prepareStatement|prepareCall|queryFor\w+)\s*\(/.test(line)) return true
+  const receiver = /\b([A-Za-z_]\w*)\s*\.\s*(?:execute|query|update|batchUpdate)\s*\(/.exec(line)?.[1]
+  if (!receiver) return true
+  const declared = code.map((text) => new RegExp(String.raw`([\w.]+)(?:<[^>]*>)?\s+${receiver}\s*[=;]`).exec(text)?.[1]).find(Boolean)
+  return !declared || !/(?:MessageDigest|Mac|Signature|Cipher|Checksum|CRC32|Adler32|Digest|Hasher|KeyAgreement)$/.test(declared)
+}
+
 const RULES: Rule[] = [
   { id: 'sem.js.eval', cls: 'code-injection', families: ['js'], sink: /\beval\s*\(/, severity: 'high', expr: (l, m) => codeArgument(tail(l, m)) },
   { id: 'sem.js.function', cls: 'code-injection', families: ['js'], sink: /\bnew\s+Function\s*\(/, severity: 'high', expr: (l, m) => functionBody(tail(l, m)) },
@@ -108,10 +140,10 @@ const RULES: Rule[] = [
   { id: 'sem.sql.exec-var', cls: 'sqli', families: ['js', 'py', 'go'], sink: /\.(?:execute|executemany|executescript|query|prepare|raw|Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext)\s*\(\s*(?:ctx\s*,\s*)?(?=[A-Za-z_$][\w$]*\s*[,)])/, severity: 'high', expr: (l, m) => /^[A-Za-z_$][\w$]*/.exec(tail(l, m))?.[0] ?? null, requireFlow: true, context: sqlReceiver },
   { id: 'sem.sql.concat', cls: 'sqli', families: ['js', 'py', 'go', 'java'], sink: SQL, severity: 'high', expr: (l, m) => concatenated(l.slice(m.index)) },
   // Java: واجهات JDBC وRuntime وjava.io وServlet القياسية. التدفق يأتي من getParameter وأخواتها.
-  { id: 'sem.java.sql', cls: 'sqli', families: ['java'], sink: /\.(?:executeQuery|executeUpdate|executeLargeUpdate|execute|addBatch|prepareStatement|prepareCall|queryForObject|queryForList|queryForMap|queryForRowSet|query|update|batchUpdate)\s*\(/, severity: 'high', expr: javaArgs, requireFlow: true },
+  { id: 'sem.java.sql', cls: 'sqli', families: ['java'], sink: /\.(?:executeQuery|executeUpdate|executeLargeUpdate|execute|addBatch|prepareStatement|prepareCall|queryForObject|queryForList|queryForMap|queryForRowSet|query|update|batchUpdate)\s*\(/, severity: 'high', expr: javaArgs, requireFlow: true, context: notNonSqlReceiver },
   { id: 'sem.java.exec', cls: 'command-injection', families: ['java'], sink: /\bRuntime\.getRuntime\(\)\s*\.exec\s*\(|\.exec\s*\((?=[^)]*\b(?:cmd|command|args)\b)|\bnew\s+ProcessBuilder\s*\(|\.command\s*\(/, severity: 'high', expr: javaArgs, requireFlow: true },
   { id: 'sem.java.path', cls: 'path-traversal', families: ['java'], sink: /\bnew\s+(?:java\.io\.)?(?:File|FileInputStream|FileOutputStream|FileReader|FileWriter|RandomAccessFile)\s*\(|\b(?:Paths\.get|Path\.of|Files\.(?:newInputStream|newOutputStream|readAllBytes|readAllLines|readString|write|lines|newBufferedReader))\s*\(/, severity: 'medium', expr: javaArgs, requireFlow: true },
-  { id: 'sem.java.xss', cls: 'xss', families: ['java'], sink: /\.getWriter\(\)\s*\.(?:print|println|write|printf|format|append)\s*\(|\b(?:out|writer|pw|printWriter)\.(?:print|println|write|printf|format|append)\s*\(/, severity: 'medium', expr: javaArgs, requireFlow: true },
+  { id: 'sem.java.xss', cls: 'xss', families: ['java'], sink: /\.getWriter\(\)\s*\.(?:print|println|write|printf|format|append)\s*\(|\b(?:out|writer|pw|printWriter)\.(?:print|println|write|printf|format|append)\s*\(/, severity: 'medium', expr: javaArgs, requireFlow: true, context: (code, index) => htmlResponse(code, index, 'java') },
   { id: 'sem.js.html', cls: 'xss', families: ['js'], sink: /\.(?:inner|outer)HTML\s*=(?!=)|\bdocument\.write(?:ln)?\s*\(|dangerouslySetInnerHTML\s*=\s*\{\{\s*__html\s*:/, severity: 'medium', expr: (l, m) => nonConstant(tail(l, m)) },
   { id: 'sem.py.deser', cls: 'deserialization', families: ['py'], sink: /\bpickle\.loads?\s*\(|\bmarshal\.loads?\s*\(|\byaml\.load\s*\((?![^)]*Loader\s*=\s*(?:yaml\.)?(?:Safe|Base)Loader)|\byaml\.unsafe_load\s*\(/, severity: 'high', expr: (l, m) => tail(l, m) },
   { id: 'sem.py.path', cls: 'path-traversal', families: ['py'], sink: /\bopen\s*\(\s*(?=os\.path\.join\(|f["']|[^)]*\+)/, severity: 'medium', expr: (l, m) => tail(l, m) },
@@ -130,7 +162,15 @@ const RULES: Rule[] = [
   // معالج Flask يعيد نصاً ملوّثاً: الاستجابة الافتراضية text/html.
   { id: 'sem.py.flask-return', cls: 'xss', families: ['py'], sink: /^\s*return\s+(?!(?:jsonify|json\.dumps|escape|markupsafe\.escape|html\.escape|Response|make_response|redirect|render_template|abort|send_file|send_from_directory|url_for)\s*\()/, severity: 'medium', expr: (l, m) => nonConstant(tail(l, m)), context: inFlaskRoute, requireFlow: true },
   // كتابة HTML منسّق مباشرة إلى ResponseWriter.
-  { id: 'sem.go.html', cls: 'xss', families: ['go'], sink: /\bfmt\.Fprintf\s*\(\s*\w+\s*,\s*"[^"]*<[a-z][^"]*%[sv]/i, severity: 'medium', expr: (l, m) => tail(l, m) },
+  { id: 'sem.go.html', cls: 'xss', families: ['go'], sink: /\bfmt\.Fprintf\s*\(\s*\w+\s*,\s*"[^"]*<[a-z][^"]*%[sv]/i, severity: 'medium', expr: (l, m) => tail(l, m), context: (code, index) => htmlResponse(code, index, 'go') },
+  // مصارف بمعامل متغير (يُشترط تدفق): الأمر أو الصفحة بُنيا في سطر سابق.
+  { id: 'sem.js.exec-var', cls: 'command-injection', families: ['js'], sink: /(?:\b(?:child_process|cp|childProcess)\.|(?<![\w$.]))exec(?:Sync)?\s*\(\s*(?=[A-Za-z_$][\w$]*\s*[,)])/, severity: 'high', expr: firstIdentifier, requireFlow: true, context: execBoundToChildProcess },
+  // Express: إرسال نص يحمل مدخلاً دون نوع غير HTML صريح (النص الافتراضي text/html).
+  { id: 'sem.js.send-var', cls: 'xss', families: ['js'], sink: /\bres(?:\.(?:status|type|set|header)\([^()]*\))*\.send\s*\(\s*(?=[A-Za-z_$][\w$]*\s*\))/, severity: 'medium', expr: firstIdentifier, requireFlow: true, context: (code, index) => htmlResponse(code, index, 'js') },
+  { id: 'sem.js.unserialize', cls: 'deserialization', families: ['js'], sink: /(?<![\w$])(?:[A-Za-z_$][\w$]*\.)?unserialize\s*\(/, severity: 'high', expr: (l, m) => tail(l, m), requireFlow: true },
+  { id: 'sem.go.fprint-var', cls: 'xss', families: ['go'], sink: /\bfmt\.Fprint(?:ln)?\s*\(\s*(?:w|rw|writer|resp|res|response)\s*,\s*(?=[A-Za-z_]\w*\s*\))|\b(?:w|rw|writer)\.Write\s*\(\s*\[\]byte\s*\(\s*(?=[A-Za-z_]\w*\s*\))/, severity: 'medium', expr: firstIdentifier, requireFlow: true, context: (code, index) => htmlResponse(code, index, 'go') },
+  // استجابة Python بنوع HTML صريح، أو HttpResponse (HTML افتراضياً ما لم يُحدَّد نوع آخر).
+  { id: 'sem.py.response-html', cls: 'xss', families: ['py'], sink: /\bResponse\s*\((?=.*(?:mimetype|content_type)\s*=\s*['"]text\/html)|\bHttpResponse\s*\((?!.*content_type\s*=\s*['"](?!text\/html))/, severity: 'medium', expr: (l, m) => tail(l, m), requireFlow: true },
   { id: 'sem.js.tls', cls: 'tls', families: ['js'], sink: /rejectUnauthorized\s*:\s*false\b|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0/, severity: 'high' },
   { id: 'sem.py.tls', cls: 'tls', families: ['py'], sink: /\bverify\s*=\s*False\b|ssl\._create_unverified_context\s*\(|CERT_NONE\b/, severity: 'high' },
   { id: 'sem.go.tls', cls: 'tls', families: ['go'], sink: /InsecureSkipVerify\s*:\s*true\b/, severity: 'high' },
@@ -218,15 +258,19 @@ export function analyzeFile(file: string, text: string): SemanticFinding[] {
       if (rule.context && !rule.context(code, index)) continue
       const expr = rule.expr ? rule.expr(line, match) : line
       if (expr == null) continue
-      const flow = traceFlow(code, index, expr, family, SANITIZER[rule.cls])
+      // مصرف في فرع لا يُنفَّذ أبداً (شرط ثابت كاذب): لا تدفق، ويُرفض بالدليل.
+      const dead = deadSink(code, index, family)
+      const flow = dead ? null : traceFlow(code, index, expr, family, SANITIZER[rule.cls])
       if (rule.requireFlow && !flow) continue
-      const constantOnly = flow ? null : constantOnlyProof(code, index, expr, family)
+      const constantOnly = dead ? 'The sink is inside a branch whose condition is always false; it never executes.' : flow ? null : constantOnlyProof(code, index, expr, family)
       out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: flow ? rule.severity : 'low', flow, literal: false, ...(constantOnly ? { constantOnly } : {}) })
     }
   })
   // استعلام مُنفَّذ مرّ تدفقه بسطر دمج SQL مُبلَّغ عنه: ثغرة واحدة تُعرض عند سطر الدمج.
-  const concatLines = new Set(out.filter((item) => item.ruleId === 'sem.sql.concat' && item.flow).map((item) => item.line))
-  return dedupe(out.filter((item) => item.ruleId !== 'sem.sql.exec-var' || !item.flow?.some((step) => concatLines.has(step.line))))
+  // استعلام مُنفَّذ مرّ تدفقه بسطر دمج SQL: ثغرة واحدة تُعرض عند سطر التنفيذ (المصرف الفعلي)،
+  // ويبقى سطر الدمج خطوة في مسار التدفق.
+  const throughExec = new Set(out.filter((item) => item.ruleId === 'sem.sql.exec-var' && item.flow).flatMap((item) => item.flow!.map((step) => step.line)))
+  return dedupe(out.filter((item) => item.ruleId !== 'sem.sql.concat' || !item.flow || !throughExec.has(item.line)))
 }
 
 function dedupe(items: SemanticFinding[]): SemanticFinding[] {

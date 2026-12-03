@@ -36,7 +36,7 @@ function plainIdentifiers(expr: string): string[] | null {
 }
 
 /** نهاية الدالة (شاملة) بموازنة الأقواس أو بالبادئة في Python؛ null إن لم تُحدَّد. */
-function functionEnd(lines: string[], head: number, family: LangFamily): number | null {
+export function functionEnd(lines: string[], head: number, family: LangFamily): number | null {
   if (family === 'py') {
     const indent = (line: string) => /^[ \t]*/.exec(line)![0].replace(/\t/g, '    ').length
     const base = indent(lines[head] ?? '')
