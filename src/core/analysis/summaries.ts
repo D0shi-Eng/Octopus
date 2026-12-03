@@ -8,6 +8,7 @@
  */
 
 import { functionEnd } from './constant-proof'
+import { inParameterPosition } from './field-constants'
 import type { LangFamily } from './lexer'
 import type { ProjectIndex } from './project-index'
 import type { FlowStep } from './taint'
@@ -195,6 +196,18 @@ export function resolveLocalCalls(expr: string, lines: string[], family: LangFam
     // طريقة على كائن آخر (param.trim()) ليست الدالة المحلية؛ يُقبل استدعاء مباشر أو عبر this/self/new X().
     // أو مؤهَّل باسم وحدة في المشروع (pages.render(x)، MemberInput.html(x)) فيُلخَّص من ملف تلك الوحدة.
     let target = lines
+    let name = match[1]
+    // دالة مساعدة مستوردة بالاسم (from helpers import clean / import { clean } from './helpers'):
+    // تُلخَّص من ملف وحدتها إن لم تُعرَّف محلياً.
+    const named = !before.endsWith('.') && !/^new\s|^(?:this|self)\s*\./.test(match[0]) ? importedHelper(lines, name, family) : null
+    if (named && !boundLocally(lines, name, family)) {
+      const module = project?.modulePath(named.path, family)
+      // الاسم يُعاد ربطه داخل الوحدة نفسها (clean = lambda v: v بعد def clean): التعريف المقروء قد لا يكون
+      // ما يُستورد فعلاً (مراجعة Codex S6).
+      if (!module || rebinds(module.join('\n'), named.imported, family, false)) continue
+      target = module
+      name = named.imported
+    }
     if (before.endsWith('.') && !/^new\s|^(?:this|self)\s*\./.test(match[0])) {
       const qualifier = /(?<![\w$.])([A-Za-z_$][\w$]*)\s*\.$/.exec(before)?.[1]
       const module = qualifier && boundToModule(lines, qualifier, family) ? project?.module(qualifier, family) : null
@@ -204,7 +217,7 @@ export function resolveLocalCalls(expr: string, lines: string[], family: LangFam
     const open = match.index + match[0].length - 1
     const close = closing(expr, open)
     if (close < 0) continue
-    const summary = summarize(target, match[1], family, sanitizer, trace, project)
+    const summary = summarize(target, name, family, sanitizer, trace, project)
     if (!summary || summary.readsSource) continue
     // new X().m(): الدالة يجب أن تكون معرّفة في الصنف X نفسه.
     const created = /^new\s+([\w.]+)/.exec(match[0])?.[1]?.split('.').pop()
@@ -236,6 +249,72 @@ function boundToModule(lines: string[], qualifier: string, family: LangFamily): 
   if (family === 'py') return new RegExp(String.raw`^\s*(?:import\s+(?:[\w.]+\.)?${q}\b|from\s+[\w.]+\s+import\s+(?:[\w\s,]*,\s*)?${q}\b)`, 'm').test(file) && !new RegExp(String.raw`^\s*${q}\s*=(?!=)`, 'm').test(file)
   if (family === 'java') return /^[A-Z]/.test(qualifier) && !shadowed.test(file)
   return false
+}
+
+/** الوحدة (اسم الملف دون امتداد) والاسم الأصلي لدالة مستوردة بالاسم في JS أو Python؛ وإلا null. */
+/**
+ * مسار الوحدة (lib/helpers) والاسم الأصلي لدالة مستوردة بالاسم في JS أو Python؛ وإلا null.
+ * JS: مسار نسبي فقط (الحزمة الخارجية ليست في المشروع). Python: المسار المنقّط كاملاً (مراجعة Codex R6).
+ * استيرادان للاسم المحلي نفسه = ملتبس.
+ */
+function importedHelper(lines: string[], local: string, family: LangFamily): { path: string; imported: string } | null {
+  const file = lines.join('\n')
+  const found: Array<{ path: string; imported: string }> = []
+  if (family === 'js') {
+    for (const match of file.matchAll(/\bimport\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]|\b(?:const|let|var)\s*\{([^}]*)\}\s*=\s*require\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+      const list = match[1] ?? match[3]
+      const source = match[2] ?? match[4]
+      for (const part of list.split(',')) {
+        const spec = new RegExp(String.raw`^\s*([\w$]+)\s*(?:(?:as|:)\s*([\w$]+))?\s*$`).exec(part)
+        if (!spec || (spec[2] ?? spec[1]) !== local) continue
+        // مسار خارجي أو بصعود (..): لا يُطبَّع دون معرفة موقع الملف المستورِد، فلا يُحل (مراجعة Codex S5).
+        if (!source.startsWith('.') || source.split('/').includes('..')) return null
+        found.push({ path: source.replace(/\.[cm]?[jt]sx?$/, '').split('/').filter((seg) => seg !== '.' && seg !== '..' && seg).join('/'), imported: spec[1] })
+      }
+    }
+  } else if (family === 'py') {
+    for (const match of file.matchAll(/^\s*from\s+([\w.]+)\s+import\s+\(?([^)\n]+)\)?/gm)) {
+      for (const part of match[2].split(',')) {
+        const spec = new RegExp(String.raw`^\s*(\w+)(?:\s+as\s+(\w+))?\s*$`).exec(part)
+        if (spec && (spec[2] ?? spec[1]) === local) found.push({ path: match[1].replace(/^\.+/, '').replace(/\./g, '/'), imported: spec[1] })
+      }
+    }
+  }
+  return found.length === 1 && found[0].path ? found[0] : null
+}
+
+/**
+ * الاسم مربوط محلياً بغير الاستيراد: تعريف دالة، أو معامل، أو إسناد، أو حلقة/with/except/case —
+ * عندها لا يُعرف أن الاستدعاء يصل إلى الدالة المستوردة (مراجعة Codex R5).
+ */
+function boundLocally(lines: string[], name: string, family: LangFamily): boolean {
+  const head = HEAD[family]?.(name)
+  if (head && lines.some((line) => head.test((line ?? '').replace(/\r$/, '')))) return true
+  return rebinds(lines.join('\n'), name, family, true)
+}
+
+/**
+ * ربط للاسم غير سطر الاستيراد: إسناد، معامل (أي موضع معامل، بما فيه طرق TS بنوع إرجاع — S8)،
+ * حلقة، with/except/case، global، أو تعريف ثانٍ. يُستخدم للملف المستورِد ولوحدة الدالة نفسها (S6).
+ */
+function rebinds(rawText: string, name: string, family: LangFamily, importer: boolean): boolean {
+  const n = escape(name)
+  const isImport = (line: string) => /^\s*(?:import\b|from\s+\S+\s+import\b|export\s*\{[^}]*\}\s*from\b)|\brequire\s*\(/.test(line)
+  // في الملف المستورِد سطر الاستيراد هو الربط المتوقع؛ في وحدة الدالة أي استيراد للاسم يستبدل تعريفها (T5).
+  if (!importer && rawText.split('\n').some((line) => isImport(line) && new RegExp(String.raw`(?<![\w$.])${n}(?![\w$])`).test(line))) return true
+  const text = rawText.split('\n').filter((line) => !isImport(line)).join('\n')
+  const heads = HEAD[family]?.(name)
+  if (heads && text.split('\n').filter((line) => heads.test(line.replace(/\r$/, ''))).length > 1) return true
+  const binding = new RegExp([
+    String.raw`(?<![\w$.])${n}\s*(?:[-+*/%|&^]|\*\*|\/\/|>>>|<<|>>|\?\?|\|\||&&)?=(?![=>])`,
+    String.raw`(?<![\w$.])${n}\s*:=`,
+    String.raw`\b(?:const|let|var|class)\s+${n}\b`,
+    String.raw`\b(?:def|function)\b[^(\n]*\([^)]*(?<![\w$.])${n}(?![\w$])`,
+    String.raw`\([^()]*(?<![\w$.])${n}(?![\w$])[^()]*\)\s*=>|(?<![\w$.])${n}\s*=>`,
+    String.raw`\blambda\b[^:\n]*\b${n}\b`,
+    String.raw`\bfor\b[^\n]*(?<![\w$.])${n}(?![\w$])[^\n]*\b(?:in|of)\b|\bas\s+${n}\b|\bcatch\s*\(\s*${n}\b|^\s*case\b[^\n]*\b${n}\b|\b(?:global|nonlocal)\b[^\n]*\b${n}\b`
+  ].join('|'), 'm')
+  return binding.test(text) || inParameterPosition(text, n)
 }
 
 function closing(text: string, open: number): number {

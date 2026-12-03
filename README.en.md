@@ -42,7 +42,7 @@ A desktop app that reviews code written by AI or by developers **with evidence, 
 5. **Proposes small safe patches** you accept or reject, with a snapshot, a git branch and full rollback, then rescans and runs the project's tests **inside an isolated Docker container** by default.
 6. **Writes nothing inside the scanned repository**: memory, snapshots and audit records live in the app's data folder.
 
-## Measured results (0.4.0)
+## Measured results (0.7.0)
 
 Real measurements with class-aware one-to-one scoring (`npm run bench`; external suites in `bench/owasp.bench.ts` and `bench/juliet.bench.ts`). "Confirmed" passed the gates; "claims" is everything not rejected.
 
@@ -53,16 +53,18 @@ Real measurements with class-aware one-to-one scoring (`npm run bench`; external
 | Sealed holdout v2 (outside the repo) | 1.000 / 0.500 | 0.850 / 0.708 | measured once in 0.4.0, now spent |
 | Sealed holdout blind4 (built by Codex, 30 vulnerabilities) | 0.750 / 0.200 | 0.526 / 0.667 | measured once in 0.4.0 and 0.5.0; a dev set in 0.6.0 (claims now 30/13/0) |
 | Sealed holdout blind5 (built by Codex, 24 vulnerabilities, unread before measuring) | 1.000 / 0.208 | 0.529 / 0.750 | measured once: 0.5.0 was 1.000/0.250 and 0.583/0.583 — a mixed result |
+| Sealed holdout blind6 (built by Codex, 18 vulnerabilities, half crossing files/objects) | 1.000 / 0.111 | 0.706 / 0.667 | measured once: 0.6.0 was 1.000/0.111 and 0.667/0.667 — a small gain |
 
 | External suite | Confirmed | Claims |
 |---|---|---|
 | OWASP BenchmarkPython (covered classes) | Youden **0.191** (TPR 0.266, FPR 0.075) | Youden 0.065 |
 | OWASP BenchmarkJava 1.2 (covered classes) | Youden 0.042 (FPR 0.004) | Youden **0.444** (TPR 0.741, FPR 0.297; was 0.105) |
-| Juliet Java 1.3 (7 CWEs, 7,357 cases) | TPR 0.007, FPR 0.003 | TPR 0.337, FPR **0.319** (was 0.431; Youden −0.094 → +0.017) |
+| Juliet Java 1.3 (7 CWEs, 7,357 cases) | TPR 0.007, FPR 0.003 | TPR 0.337, FPR **0.284** (0.431 in 0.4.0, 0.319 in 0.6.0) |
 
 - The confirmed tier is conservative: very few false positives on every suite, limited coverage.
 - 0.6.0: constant-condition path sensitivity, element/key-precise lists and maps, function summaries in the same file and across modules (`Module.fn`), and the response type on the sink's path. False positives did not rise on any dev set or on OWASP.
-- Still open: calls on objects from other files (dependency injection, callbacks) are not followed, Juliet conditions built on fields and helper calls are not evaluated, and "confirmed" still needs two engines or an execution proof.
+- 0.7.0: class-field and module constants in conditions, calls through injected/typed objects and single interface implementations, callbacks, call-site constants, and helpers imported by name. Three Codex reviews (27 defects) fixed with tests.
+- Still open: "confirmed" needs two engines or an execution proof, so its recall stays low without semgrep/CodeQL or a model; reflection, dynamic dispatch with several implementations, and data stored in fields and read in another method are not followed.
 - Numbers measure behavior on known cases and do not promise the same accuracy on every project. Details in `bench/results/`.
 
 ## Architecture
@@ -191,7 +193,7 @@ External tools are optional: a missing tool shows as `unavailable` in scanner st
 **From releases:** download the Windows installer from the [releases page](https://github.com/D0shi-Eng/Octopus/releases) and verify its hash:
 
 ```powershell
-Get-FileHash .\Octopus-Setup-0.6.0.exe -Algorithm SHA256
+Get-FileHash .\Octopus-Setup-0.7.0.exe -Algorithm SHA256
 ```
 
 Compare the result with `SHA256SUMS.txt` attached to the release. The installer is **not code-signed**, so Windows SmartScreen may warn.

@@ -34,6 +34,8 @@ export interface SemanticFinding {
   literal: boolean
   /** برهان أن المصرف لا يتلقى إلا ثوابت داخل دالته (constant-proof). */
   constantOnly?: string
+  /** شاهد رفض فقط (برهان ثوابت لقاعدة تشترط التدفق): يدخل التحقق ولا يُعرض نتيجةً مستقلة. */
+  witnessOnly?: boolean
 }
 
 /** معقِّمات معروفة لكل فئة (أسماء الدوال). */
@@ -263,9 +265,14 @@ export function analyzeFile(file: string, text: string, project?: ProjectIndex):
       // مصرف في فرع لا يُنفَّذ أبداً (شرط ثابت كاذب): لا تدفق، ويُرفض بالدليل.
       const dead = deadSink(code, index, family)
       const flow = dead ? null : traceFlow(code, index, expr, family, SANITIZER[rule.cls], project)
-      if (rule.requireFlow && !flow) continue
-      const constantOnly = dead ? 'The sink is inside a branch whose condition is always false; it never executes.' : flow ? null : constantOnlyProof(code, index, expr, family)
-      out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: flow ? rule.severity : 'low', flow, literal: false, ...(constantOnly ? { constantOnly } : {}) })
+      // التحقق يطابق بالسطر؛ برهان الثوابت يجب أن يصح لكل تطابق للمصرف في السطر، لا للأول فقط (مراجعة Codex S1).
+      // (عدّ التطابقات وحده خاطئ: نمط SQL يطابق عدة كلمات داخل نص حرفي واحد.)
+      const constantOnly = dead ? 'The sink is inside a branch whose condition is always false; it never executes.' : flow ? null : provenForEveryMatch(code, index, line, rule, family)
+      // قاعدة تشترط التدفق: بلا تدفق تبقى صامتة، إلا إذا ثبت أن المصرف لا يحمل إلا ثوابت؛ عندها تُصدر
+      // شاهد رفض فقط (witnessOnly) يصل إلى بوابة التحقق لدحض ادعاء محرك آخر، ولا يصبح نتيجة مستقلة.
+      if (rule.requireFlow && !flow && !constantOnly) continue
+      const witnessOnly = Boolean(rule.requireFlow && !flow)
+      out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: flow ? rule.severity : 'low', flow, literal: false, ...(constantOnly ? { constantOnly } : {}), ...(witnessOnly ? { witnessOnly } : {}) })
     }
   })
   // استعلام مُنفَّذ مرّ تدفقه بسطر دمج SQL مُبلَّغ عنه: ثغرة واحدة تُعرض عند سطر الدمج.
@@ -273,6 +280,27 @@ export function analyzeFile(file: string, text: string, project?: ProjectIndex):
   // سطر الدمج خطوة في المسار؛ شاهد محرك آخر عند سطر الدمج يُضم إليها في التحقق (mergeFlowWitnesses).
   const throughExec = new Set(out.filter((item) => item.ruleId === 'sem.sql.exec-var' && item.flow).flatMap((item) => item.flow!.map((step) => step.line)))
   return dedupe(out.filter((item) => item.ruleId !== 'sem.sql.concat' || !item.flow || !throughExec.has(item.line)))
+}
+
+/** برهان «ثوابت فقط» إن صحّ لتعبير كل تطابق للمصرف في السطر؛ وإلا null. */
+function provenForEveryMatch(code: string[], index: number, line: string, rule: Rule, family: LangFamily): string | null {
+  let proof: string | null = null
+  // تطابقات داخل النص الحرفي نفسه (update … set … where) تمثّل مصرفاً واحداً: يُبرهن على أولها فقط.
+  const strings = [...line.matchAll(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g)].map((s) => [s.index, s.index + s[0].length] as const)
+  const seen = new Set<number>()
+  // تُحفظ أعلام النمط الأصلي (i مثلاً)؛ إسقاطها يغيّر التطابق الأول.
+  for (const match of line.matchAll(new RegExp(rule.sink.source, `${rule.sink.flags.replace('g', '')}g`))) {
+    const literal = strings.findIndex(([from, to]) => match.index >= from && match.index < to)
+    if (literal >= 0) {
+      if (seen.has(literal)) continue
+      seen.add(literal)
+    }
+    const expr = rule.expr ? rule.expr(line, match as RegExpExecArray) : line
+    if (expr == null) continue
+    proof = constantOnlyProof(code, index, expr, family)
+    if (!proof) return null
+  }
+  return proof
 }
 
 function dedupe(items: SemanticFinding[]): SemanticFinding[] {

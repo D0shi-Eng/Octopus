@@ -3,8 +3,9 @@
  * تقريبي ومحافظ: إن لم يُعثر على مسار يبقى الحكم «يحتاج تحقق» ولا يُرفض.
  */
 
-import { branchFacts, chooseTernary, literalIntegers } from './branches'
+import { branchFacts, chooseTernary, literalIntegers, type ConstEnv } from './branches'
 import { CONTAINER_VERBS, ContainerModel } from './container-model'
+import { fileConstants } from './field-constants'
 import type { ProjectIndex } from './project-index'
 import { resolveLocalCalls } from './summaries'
 import type { LangFamily } from './lexer'
@@ -109,11 +110,16 @@ export function withoutSanitizers(expr: string, sanitizer?: RegExp): string {
   return out
 }
 
+/** ثوابت الشروط: ثوابت الملف (حقول/وحدة) ثم محليات الدالة فوقها. */
+function constantsAt(lines: string[], from: number, sinkIndex: number, family: LangFamily): ConstEnv {
+  return new Map([...fileConstants(lines, family), ...literalIntegers(lines, from, Math.min(lines.length - 1, sinkIndex + 300))])
+}
+
 /** المصرف داخل فرع شرطه ثابت كاذب في دالته: لا يُنفَّذ أبداً. */
 export function deadSink(lines: string[], sinkIndex: number, family: LangFamily): boolean {
   const fn = enclosingFunction(lines, sinkIndex, family)
   if (!fn) return false
-  const env = literalIntegers(lines, fn.index, Math.min(lines.length - 1, sinkIndex + 300))
+  const env = constantsAt(lines, fn.index, sinkIndex, family)
   return branchFacts(lines, fn.index, sinkIndex, family, env, bodyIndentOf(lines, fn.index)).dead.has(sinkIndex)
 }
 
@@ -143,7 +149,7 @@ export function traceFlow(lines: string[], sinkIndex: number, rawSinkExpr: strin
   const reads = (expr: string) => withoutLookups(containers.cleanReads(expr), tainted)
   const carries = (expr: string) => Boolean(source?.test(expr)) || [...tainted.keys()].some((name) => word(name).test(reads(expr)))
   // حساسية المسار: الشروط الثابتة تحدد فروعاً ميتة (تُتجاهل) ومؤكدة (إسنادها يقتل التلوث).
-  const env = literalIntegers(lines, start, Math.min(lines.length - 1, sinkIndex + 300))
+  const env = constantsAt(lines, start, sinkIndex, family)
   const facts = branchFacts(lines, start, sinkIndex, family, env, bodyIndent)
   for (let index = start + (fn ? 1 : 0); index < sinkIndex; index++) {
     if (facts.dead.has(index)) continue

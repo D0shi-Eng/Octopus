@@ -272,7 +272,8 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
 
   // البوابة 3: شاهدان مستقلان.
   const witnesses = new Set<Engine>(engines)
-  if (cluster.semantic.length > 0) witnesses.add('semantic')
+  // شاهد الرفض فقط (witnessOnly) لا يُحسب محركاً مؤيِّداً.
+  if (cluster.semantic.some((item) => !item.witnessOnly)) witnesses.add('semantic')
   const votes = (input.modelVotes ?? []).filter((vote) => vote.file === cluster.file && vote.line === cluster.line && vote.cls === cls)
   const supported = votes.find((vote) => vote.verdict === 'supported')
   const refuted = votes.find((vote) => vote.verdict === 'refuted')
@@ -319,6 +320,7 @@ function judge(cluster: Cluster, input: VerifyInput): Verification {
 export function semanticAsFindings(items: SemanticFinding[], existing: Finding[], texts: Map<string, string>): Finding[] {
   const out: Finding[] = []
   for (const item of items) {
+    if (item.witnessOnly) continue
     const claimed = existing.some((finding) => finding.file === item.file && finding.line === item.line &&
       classOf(finding, lineOf(texts, finding.file, finding.line).raw) === item.cls)
     if (claimed) continue

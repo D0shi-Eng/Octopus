@@ -105,6 +105,11 @@ function literalWritesOnly(body: string[], name: string): boolean {
     String.raw`\b(?:scanf|sscanf|fscanf|read|readinto)\s*\([^)]*&?\b${n}\b`,
     // إسناد مُعلَّن النوع (q: str = ...) وتسريب العنوان (&q) كتابتان لا يراهما الإسناد البسيط.
     String.raw`(?<![\w$.])${n}\s*:(?!=)[^=\n]*=(?!=)`,
+    // نمط case في Python يعيد ربط الأسماء الملتقطة، وinstanceof بنمط في Java يعلن اسماً (مراجعة Codex R9).
+    String.raw`^\s*case\b[^\n]*(?<![\w$.'"])${n}(?![\w$'"])`,
+    String.raw`\binstanceof\s+[\w.<>\[\]]+\s+${n}\b`,
+    // استيراد داخل الدالة يعيد ربط الاسم (from inputs import q — مراجعة Codex T2).
+    String.raw`^\s*(?:from\s+\S+\s+)?import\b[^\n]*(?<![\w$.])${n}(?![\w$])`,
     String.raw`(?<![&\w$)\]])&\s*${n}(?![\w$])`
   ].join('|'))
   let writes = 0
@@ -134,6 +139,8 @@ export function constantOnlyProof(lines: string[], sinkIndex: number, sinkExpr: 
   const body = lines.slice(fn.index + 1, end + 1).map((line) => line.replace(/\r$/, ''))
   const depths = braceDepths(lines, fn.index, end).slice(1)
   const sinkOffset = sinkIndex - fn.index - 1
+  // أنماط match/case في Python تلتقط أسماءً وقد تمتد على أسطر؛ لا يُبرهن داخل دالة تحويها (مراجعة Codex S4).
+  if (family === 'py' && names.length > 0 && body.some((line) => /^\s*match\b.*:\s*$/.test(line))) return null
   for (const name of names) {
     if (fn.params.includes(name)) return null
     if (!isLocal(body, depths, sinkOffset, name, family) || !literalWritesOnly(body, name)) return null

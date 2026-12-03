@@ -7,7 +7,8 @@
 
 import type { LangFamily } from './lexer'
 
-type Value = number | boolean
+export type Value = number | boolean
+export type ConstEnv = ReadonlyMap<string, Value>
 
 const TOKEN = /\s*(\d+(?:\.\d+)?|[A-Za-z_$][\w$]*|==|!=|<=|>=|&&|\|\||[-+*/%()<>!])/y
 
@@ -27,7 +28,7 @@ function tokenize(expr: string): string[] | null {
 }
 
 /** يقيّم تعبيراً ثابتاً؛ null إن احتوى ما لا يُعرف قيمته. */
-export function evaluate(expr: string, env: ReadonlyMap<string, number>, family: LangFamily = 'java'): Value | null {
+export function evaluate(expr: string, env: ConstEnv, family: LangFamily = 'java'): Value | null {
   const tokens = tokenize(expr)
   if (!tokens || tokens.length === 0) return null
   let pos = 0
@@ -46,6 +47,11 @@ export function evaluate(expr: string, env: ReadonlyMap<string, number>, family:
     if (/^\d/.test(token)) return Number(token)
     if (token === 'true' || token === 'True') return true
     if (token === 'false' || token === 'False') return false
+    // استدعاء بلا وسائط لدالة ثابتة في الملف (privateReturnsTrue()): يُبحث عنه بمفتاح name().
+    if (/^[A-Za-z_$]/.test(token) && peek() === '(' && tokens?.[pos + 1] === ')') {
+      pos += 2
+      return env.has(`${token}()`) ? env.get(`${token}()`)! : null
+    }
     return env.has(token) ? env.get(token)! : null
   }
   function unary(): Value | null {
@@ -179,7 +185,7 @@ export interface BranchFacts {
 }
 
 /** يحلل بنية if/else في النطاق (لغات الأقواس وPython). */
-export function branchFacts(lines: string[], from: number, to: number, family: LangFamily, env: ReadonlyMap<string, number>, bodyIndent: number): BranchFacts {
+export function branchFacts(lines: string[], from: number, to: number, family: LangFamily, env: ConstEnv, bodyIndent: number): BranchFacts {
   const facts: BranchFacts = { dead: new Set(), definite: new Set(), statement: new Map(), inline: new Set(), depth: new Map() }
   let depth = 0
   // «مؤكد» فقط لشرط في المستوى الأعلى لجسم الدالة؛ داخل فرع غير ثابت يبقى «قد».
@@ -262,7 +268,7 @@ function pyBlock(lines: string[], head: number, indent: number): { end: number; 
 }
 
 /** يختار فرع الشرط الثلاثي إن كان شرطه ثابتاً: c ? a : b، أو a if c else b في Python. */
-export function chooseTernary(rhs: string, env: ReadonlyMap<string, number>, family: LangFamily): string {
+export function chooseTernary(rhs: string, env: ConstEnv, family: LangFamily): string {
   if (family === 'py') {
     const match = /^(.*?)\s+if\s+(.+?)\s+else\s+(.+)$/.exec(rhs)
     if (!match) return rhs

@@ -13,6 +13,8 @@ export interface FunctionInfo {
   startLine: number
   endLine: number
   exported: boolean
+  /** الصنف الحاوي للدالة (طريقة)، أو null لدالة حرة. */
+  owner?: string | null
   /** نص الجسم بلا توقيع، لكشف الوظائف الوهمية. */
   bodyText: string
 }
@@ -95,6 +97,19 @@ function isExported(node: SyntaxNode, name: string, lang: SyntaxLang): boolean {
   return false
 }
 
+const CLASS_TYPES = new Set(['class_declaration', 'class_definition', 'class', 'abstract_class_declaration'])
+
+/** اسم أقرب صنف يحوي العقدة دون المرور بدالة أخرى؛ null لدالة حرة. */
+function ownerClass(node: SyntaxNode): string | null {
+  let current = node.parent
+  while (current) {
+    if (CLASS_TYPES.has(current.type)) return current.childForFieldName('name')?.text ?? null
+    if (FUNCTION_TYPES.has(current.type)) return null
+    current = current.parent
+  }
+  return null
+}
+
 function enclosingFunctionName(node: SyntaxNode): string | null {
   let current = node.parent
   while (current) {
@@ -105,6 +120,12 @@ function enclosingFunctionName(node: SyntaxNode): string | null {
 }
 
 function calleeName(node: SyntaxNode): string {
+  // Java: method_invocation يحمل المستقبِل في الحقل object (this.repo.save، helper.run).
+  if (node.type === 'method_invocation') {
+    const object = node.childForFieldName('object')?.text
+    const name = node.childForFieldName('name')?.text ?? ''
+    return (object ? `${object}.${name}` : name).replace(/\s+/g, '')
+  }
   const fn = node.childForFieldName('function') ?? node.childForFieldName('name') ?? node.namedChildren[0]
   return (fn?.text ?? '').replace(/\s+/g, '')
 }
@@ -186,7 +207,7 @@ function modelFromTree(file: string, text: string, lang: SyntaxLang, root: Synta
         const body = node.childForFieldName('body')
         functions.push({
           file, name, params: paramNames(node), startLine: lineOf(node), endLine: node.endPosition.row + 1,
-          exported: isExported(node, name, lang), bodyText: body?.text ?? ''
+          exported: isExported(node, name, lang), owner: ownerClass(node), bodyText: body?.text ?? ''
         })
       }
     } else if (CALL_TYPES.has(node.type)) {

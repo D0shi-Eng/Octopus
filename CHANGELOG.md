@@ -2,6 +2,30 @@
 
 Notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.7.0] - 2026-12-03
+
+Closes the 0.6.0 limits: objects across files, dependency injection, callbacks, class-field conditions and imported helpers. Every number below is measured on the same machine against 0.6.0 (`e0869b0`).
+
+### Added
+- **Class-field and module constants in path conditions** (`analysis/field-constants`): Java `private`/`final` fields and Python/JS module constants written only at their declaration, and non-overridable zero-argument methods returning a constant (`private boolean returnsTrue()`). Any other write (`this.x =`, `>>>=`, tuple targets, `global`, imports, `def`/`class` with the same name), a parameter with that name, or a Java file with more than one class voids the inference.
+- **Constant-only witness for flow-required rules**: a Java `exec`/SQL sink fed only literals now emits a rejection-only witness (`witnessOnly`), so another engine's claim on it is rejected with evidence. It never becomes a finding of its own and never counts as a corroborating engine. The proof must hold for every sink match on the line.
+- **Calls through objects** (`analysis/receiver-types`, `callgraph`): `this.m()`/`self.m()`, constructor-injected and typed receivers (`constructor(private repo: Repo)`, `Repo repo;`, `self.repo = Repo()`), resolved through the type's import binding, and an interface with exactly one implementation. Aliased or default imports, two implementations, or an untyped parameter stay unresolved.
+- **Callbacks**: `run(data, handler)` where `run(v, fn)` calls `fn(v)` becomes an edge at that call site, with that call's own arguments.
+- **Call-site constants**: an argument that is a local proven constant at the call site counts as constant (Juliet `goodG2BSink(data)` pattern).
+- **Helpers imported by name** (`from pkg.helpers import clean`, `import { clean } from './helpers'`) are summarised from their module, resolved by full module path. Packages, `..` paths, rebinding in either file and duplicate imports stay unresolved.
+
+### Fixed
+- Java `method_invocation` lost its receiver in the syntax model (`obj.m` was recorded as `m`).
+
+### Review
+- Three independent Codex reviews: R1–R10, S1–S12 and a final T1–T5 (27 defects, all soundness or scaling: overridable methods, shadowing, rebinding, scope leaks, merged callback summaries, aliased types, quadratic lookups). All fixed; each has a regression test built from the reviewer's example (`tests/closure-070.test.ts`, 49 tests).
+- A regression the Juliet measurement caught after the S1 fix (rebuilding the sink pattern dropped its `i` flag, so literal multi-keyword SQL lost its proof; SQL FP 1344 → 2144) was fixed with a test before release.
+
+### Measured (0.6.0 → 0.7.0, same machine)
+- **Sealed blind6** (built by Codex without access to Octopus, 6 apps, 18 vulnerabilities, at least half crossing files or objects; measured once per version): claims P 0.667 → **0.706**, R 0.667 → 0.667; confirmed 1.000 / 0.111 → 1.000 / 0.111. A small gain; the code later changed only by the Juliet regression fix, and a post-hoc run (not blind) gives the same numbers.
+- **Juliet Java 1.3** (7 CWE classes): claims FPR 0.319 → **0.284** (FP 2337 → 2080; command injection 432 → 230), TPR unchanged 0.337; confirmed unchanged.
+- OWASP BenchmarkJava and BenchmarkPython: unchanged. Reference corpus and regression set: unchanged (confirmed 1.000 / 0.905 and 1.000 / 1.000).
+
 ## [0.6.0] - 2026-12-03
 
 Semantic analysis now understands constant conditions, containers and calls between functions and files. Every number below is measured on the same machine against 0.5.0 (`ea03c3a`).

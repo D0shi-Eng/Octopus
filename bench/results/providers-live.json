@@ -1,12 +1,12 @@
 {
-  "at": "2026-12-02T23:38:01.214Z",
+  "at": "2026-12-03T03:44:06.062Z",
   "rows": [
     {
       "provider": "cli:claude",
       "model": "sonnet",
       "check": "analyze",
       "status": "PASS",
-      "ms": 6382,
+      "ms": 7890,
       "detail": "1 finding(s), line 2"
     },
     {
@@ -14,7 +14,7 @@
       "model": "sonnet",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 4950,
+      "ms": 5087,
       "detail": "دور الإصلاح: Replacing `eval(code)` with `JSON.parse(code)` in src/a.js removes the code-injection risk, provided the in"
     },
     {
@@ -22,7 +22,7 @@
       "model": "sonnet",
       "check": "verify-role",
       "status": "PASS",
-      "ms": 4308,
+      "ms": 4497,
       "detail": "supported with a verbatim quote"
     },
     {
@@ -30,7 +30,7 @@
       "model": "gpt-6.1-sol",
       "check": "analyze",
       "status": "PASS",
-      "ms": 8079,
+      "ms": 9759,
       "detail": "1 finding(s), line 2"
     },
     {
@@ -38,15 +38,15 @@
       "model": "gpt-6.1-sol",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 6930,
-      "detail": "دور الإصلاح: Replacing eval(code) with JSON.parse(code) prevents JavaScript execution, provided the input is intended to"
+      "ms": 9562,
+      "detail": "دور الإصلاح: Replacing eval with JSON.parse prevents arbitrary code execution if the input is intended to contain only J"
     },
     {
       "provider": "cli:codex",
       "model": "gpt-6.1-sol",
       "check": "verify-role",
       "status": "PASS",
-      "ms": 7776,
+      "ms": 9412,
       "detail": "supported with a verbatim quote"
     },
     {
@@ -68,7 +68,7 @@
       "model": "gemini-3.5-flash-lite",
       "check": "analyze",
       "status": "PASS",
-      "ms": 5811,
+      "ms": 5480,
       "detail": "1 finding(s), line 2"
     },
     {
@@ -76,15 +76,15 @@
       "model": "gemini-3.5-flash-lite",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 4061,
-      "detail": "دور الإصلاح: The reported code injection vulnerability in src/a.js requires replacing the unsafe use of eval with secure"
+      "ms": 5437,
+      "detail": "دور الإصلاح: The use of `eval` in `src/a.js` introduces a code injection vulnerability that should be remediated by repl"
     },
     {
       "provider": "cli:gemini",
       "model": "gemini-3.5-flash-lite",
       "check": "verify-role",
       "status": "PASS",
-      "ms": 5884,
+      "ms": 5821,
       "detail": "supported with a verbatim quote"
     },
     {
@@ -92,7 +92,7 @@
       "model": "gemini-4-hydrogen-high",
       "check": "analyze",
       "status": "PASS",
-      "ms": 8536,
+      "ms": 8019,
       "detail": "1 finding(s), line 2"
     },
     {
@@ -100,15 +100,15 @@
       "model": "gemini-4-hydrogen-high",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 9649,
-      "detail": "دور الإصلاح: Replace dynamic JavaScript evaluation of the input string with safe JSON parsing so untrusted data is decod"
+      "ms": 9686,
+      "detail": "دور الإصلاح: Replace dynamic JavaScript evaluation with strict JSON parsing in the affected file so input is parsed as d"
     },
     {
       "provider": "cli:antigravity",
       "model": "gemini-4-hydrogen-high",
       "check": "verify-role",
       "status": "PASS",
-      "ms": 11468,
+      "ms": 11106,
       "detail": "supported with a verbatim quote"
     },
     {
@@ -137,15 +137,15 @@
       "model": "llama3.2:1b",
       "check": "analyze",
       "status": "PASS",
-      "ms": 554,
-      "detail": "1 finding(s), line undefined"
+      "ms": 2038,
+      "detail": "1 finding(s), line 2"
     },
     {
       "provider": "ollama",
       "model": "llama3.2:1b",
       "check": "fix-role",
       "status": "PASS",
-      "ms": 51,
+      "ms": 60,
       "detail": "دور الإصلاح: I will not take any action."
     },
     {
@@ -153,7 +153,7 @@
       "model": "llama3.2:1b",
       "check": "verify-role",
       "status": "FAIL",
-      "ms": 149,
+      "ms": 147,
       "detail": "vote dropped (no valid verbatim quote): {\"refuted\":\"Code-injection at src/a.js:2. The code is not a valid JavaScript expression, but rather a string containing "
     },
     {
@@ -161,8 +161,8 @@
       "model": "llama3.2:1b",
       "check": "tool-loop",
       "status": "FAIL",
-      "ms": 434,
-      "detail": "0 finding(s) via tool loop; tokens in/out 888/92; The model received the full text in chunks: src/auth.js."
+      "ms": 4887,
+      "detail": "0 finding(s) via tool loop; tokens in/out 884/1237; The model received the full text in chunks: src/auth.js."
     },
     {
       "provider": "ollama",
