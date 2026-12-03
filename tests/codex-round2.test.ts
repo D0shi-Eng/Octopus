@@ -125,3 +125,19 @@ describe('summaries across files (Module.fn(x))', () => {
     expect(analyzeFile('v.py', code, project).some((item) => item.cls === 'xss' && item.flow)).toBe(true)
   })
 })
+
+describe('Codex round 3 (cross-file additions)', () => {
+  it('an unrelated file with the same name does not lend its summary to a local object', async () => {
+    const { buildProjectIndex } = await import('../src/core/analysis/project-index')
+    const project = buildProjectIndex(new Map([['safe.js', 'exports.render = function (v) { return "ok"; };\n']]))
+    const code = ['const safe = { render(v) { return v; } };', 'export function show(req, res) {', '  const body = safe.render(req.query.q);', '  res.send(body);', '}'].join('\n')
+    expect(analyzeFile('route.js', code, project).some((item) => item.cls === 'xss' && item.flow)).toBe(true)
+    // مرتبط فعلاً بالوحدة: يُستخدم الملخص.
+    const bound = ["const safe = require('./safe');", 'export function show(req, res) {', '  const body = safe.render(req.query.q);', '  res.send(body);', '}'].join('\n')
+    expect(analyzeFile('route.js', bound, project).some((item) => item.cls === 'xss' && item.flow)).toBe(false)
+  })
+  it('a possible HTML override in a branch cancels an earlier text/plain', () => {
+    const code = ['class S {', '  void doGet(HttpServletRequest request, HttpServletResponse response) throws Exception {', '    try {', '      response.setContentType("text/plain");', '      if ("html".equals(request.getParameter("mode"))) {', '        response.setContentType("text/html");', '      }', '      response.getWriter().write(request.getParameter("q"));', '    } catch (Exception e) {}', '  }', '}'].join('\n')
+    expect(analyzeFile('S.java', code).some((item) => item.cls === 'xss' && item.flow)).toBe(true)
+  })
+})

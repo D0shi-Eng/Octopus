@@ -1,0 +1,39 @@
+{
+  "label": "octopus-blind4-dev5",
+  "catalogSize": 524,
+  "scanMillis": 22199,
+  "metrics": {
+    "all": {
+      "tp": 30,
+      "fp": 55,
+      "fn": 0,
+      "total": 85,
+      "precision": 0.353,
+      "recall": 1
+    },
+    "serious": {
+      "tp": 30,
+      "fp": 27,
+      "fn": 0,
+      "total": 57,
+      "precision": 0.526,
+      "recall": 1
+    },
+    "claims": {
+      "tp": 30,
+      "fp": 17,
+      "fn": 0,
+      "total": 47,
+      "precision": 0.638,
+      "recall": 1
+    },
+    "confirmed": {
+      "tp": 6,
+      "fp": 2,
+      "fn": 24,
+      "total": 8,
+      "precision": 0.75,
+      "recall": 0.2
+    }
+  }
+}

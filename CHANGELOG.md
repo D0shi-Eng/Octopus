@@ -2,6 +2,38 @@
 
 Notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.6.0] - 2026-12-03
+
+Semantic analysis now understands constant conditions, containers and calls between functions and files. Every number below is measured on the same machine against 0.5.0 (`ea03c3a`).
+
+### Added
+- **Path sensitivity** (`analysis/branches`): conditions built from literals and single-write integer locals are evaluated (language-aware division, no `eval`). Dead branches carry nothing and a sink inside one is rejected with evidence; definite branches kill taint. Nesting comes from braces, not indentation. One-line `if (x) a = b; else …` statements are tracked.
+- **Containers** (`analysis/container-model`): element- and key-precise lists and maps (literal indices, composite keys such as ConfigParser `set(section, key, value)`), per-language removal semantics, aliases, and conservative blurring for operations outside the container's own block. Ambiguous verbs (`update`, `set`, `write`) only taint known containers, so `MessageDigest.update` no longer carries input.
+- **Function summaries** (`analysis/summaries`, `analysis/project-index`): a call carries only the parameters its returns carry after the class sanitizer — same file, and `Module.fn(x)` across files (Java class, Python module, CommonJS exports). Overloads, duplicate module names, recursion, unknown return syntax and functions that read a source themselves stay unknown (call kept).
+- **Response type** (`analysis/response-type`): XSS sinks are suppressed only when a non-HTML `Content-Type` is set on the same response, in a block still open at the sink.
+- New sinks: `execSync(var)` bound to `child_process`, Express `send(var)`, `unserialize`, Go `fmt.Fprint(w, var)`, Python `Response(…, mimetype="text/html")`.
+- Verification: a catalog witness on a step line of a semantic flow (SQL concatenation) joins the sink's finding, so one vulnerability stays one confirmed finding.
+
+### Fixed
+- JS `if (x) {` / `for (…) {` were taken as function heads, cutting flows inside blocks.
+- Java assignments with spaces in generics (`Map<String, String> m = …`) were not parsed.
+- Every semantic rule must map to a vulnerability class (test); five new rules had scored as unknown.
+
+### Review
+- Two independent Codex reviews of this work: 12 false-negative risks in the first (all fixed with tests), and a final review of the cross-file additions (3 issues: unbound module names, an HTML override in a closed branch, merging distinct sinks — all fixed with tests).
+
+### Measured (0.5.0 → 0.6.0, same machine)
+- **Sealed blind5** (built by Codex, 24 vulnerabilities, measured once per version before any change was made for it): claims P 0.583 → 0.529, R 0.583 → **0.750**; confirmed P 1.000 → 1.000, R 0.250 → 0.208. Mixed: more found, more false positives, one confirmation lost. After analysing its misses (now a dev set): claims 17 TP / 9 FP / 7 FN vs 14 / 10 / 10, confirmed 6 = 6.
+- Dev sets: blind4 claims 20 / 18 / 10 → **30 / 13 / 0**; blind2 22 / 17 / 0 → 22 / 15 / 0 and confirmed 10 → 11; blind3 claims FP 3 → 2.
+- OWASP BenchmarkJava: claims TPR 0.593 → **0.741**, FPR 0.489 → **0.297** (Youden 0.105 → **0.444**); confirmed FPR 0.030 → 0.004.
+- OWASP BenchmarkPython: confirmed Youden 0.138 → **0.191** (FPR 0.090 → 0.075); claims FPR 0.611 → 0.609.
+- Reference corpora and Juliet Java: unchanged. Real project (POLARIS, not modified): one more claim (a build-script parameter reaching a file path, visible after the function-head fix), same scan time (~350 s).
+
+### Known limitations
+- Cross-file summaries resolve only direct `Module.fn` calls by file name; instance methods on objects from other files, dependency injection and callbacks are not followed.
+- Juliet's constant conditions use class fields and helper calls (`IO.staticReturnsTrue()`), which are not evaluated.
+- Confirmation still needs two engines or an execution proof; most blind-set vulnerabilities stay "needs validation".
+
 ## [0.5.0] - 2026-12-03
 
 Closes the 0.4.0 known limitations that had a root-cause fix, after one more independent Codex review. Every before/after number was measured on the same machine against 0.4.0 (`3606bf4`).

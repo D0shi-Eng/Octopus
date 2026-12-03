@@ -51,17 +51,18 @@ Real measurements with class-aware one-to-one scoring (`npm run bench`; external
 | Reference `bench/corpus` (21 vulnerabilities) | 1.000 / 0.905 | 0.955 / 1.000 | exposed during development |
 | Regression set `bench/corpus-blind` | — | — | was "blind" in 0.3.0; now exposed by analysis, so it is not evidence of generalization |
 | Sealed holdout v2 (outside the repo) | 1.000 / 0.500 | 0.850 / 0.708 | measured once in 0.4.0, now spent |
-| Sealed holdout blind4 (built by Codex, never read, 30 vulnerabilities) | 0.750 / 0.200 | 0.526 / 0.667 | measured once for 0.4.0 and once for 0.5.0 on the same machine: identical |
+| Sealed holdout blind4 (built by Codex, 30 vulnerabilities) | 0.750 / 0.200 | 0.526 / 0.667 | measured once in 0.4.0 and 0.5.0; a dev set in 0.6.0 (claims now 30/13/0) |
+| Sealed holdout blind5 (built by Codex, 24 vulnerabilities, unread before measuring) | 1.000 / 0.208 | 0.529 / 0.750 | measured once: 0.5.0 was 1.000/0.250 and 0.583/0.583 — a mixed result |
 
 | External suite | Confirmed | Claims |
 |---|---|---|
-| OWASP BenchmarkPython (covered classes) | Youden 0.138 (TPR 0.228, FPR 0.090) | Youden 0.046 |
-| OWASP BenchmarkJava 1.2 (covered classes) | Youden 0.006 | Youden 0.105 (same as 0.4.0 measured on the same machine) |
+| OWASP BenchmarkPython (covered classes) | Youden **0.191** (TPR 0.266, FPR 0.075) | Youden 0.065 |
+| OWASP BenchmarkJava 1.2 (covered classes) | Youden 0.042 (FPR 0.004) | Youden **0.444** (TPR 0.741, FPR 0.297; was 0.105) |
 | Juliet Java 1.3 (7 CWEs, 7,357 cases) | TPR 0.007, FPR 0.003 | TPR 0.337, FPR **0.319** (was 0.431; Youden −0.094 → +0.017) |
 
 - The confirmed tier is conservative: very few false positives on every suite, limited coverage.
-- An intra-function constant-only proof (0.5.0) rejects sinks that receive only literals on every branch, lowering Juliet false positives with no recall loss on any suite.
-- The claims tier still discriminates poorly on OWASP, and blind recall is low: data flowing through helper functions, object fields and collections across files is not traced yet. This is the largest remaining limitation.
+- 0.6.0: constant-condition path sensitivity, element/key-precise lists and maps, function summaries in the same file and across modules (`Module.fn`), and the response type on the sink's path. False positives did not rise on any dev set or on OWASP.
+- Still open: calls on objects from other files (dependency injection, callbacks) are not followed, Juliet conditions built on fields and helper calls are not evaluated, and "confirmed" still needs two engines or an execution proof.
 - Numbers measure behavior on known cases and do not promise the same accuracy on every project. Details in `bench/results/`.
 
 ## Architecture
@@ -78,7 +79,7 @@ flowchart TB
   Main --> FixS["orchestrator/fix-session"]
   subgraph Detect["Detection"]
     Cat["Catalog patterns<br/>524 agents"]
-    Sem["analysis/semantic<br/>+ taint + constant-proof"]
+    Sem["analysis/semantic<br/>+ taint + branches + containers<br/>+ summaries (cross-file)"]
     TS["analysis/syntax (Tree-sitter)<br/>+ cross-file callgraph"]
     Arch["architecture<br/>structural defects"]
     Ext["scanners: semgrep · gitleaks<br/>osv-scanner · npm audit · AV<br/>CodeQL (optional) · SARIF"]
@@ -190,7 +191,7 @@ External tools are optional: a missing tool shows as `unavailable` in scanner st
 **From releases:** download the Windows installer from the [releases page](https://github.com/D0shi-Eng/Octopus/releases) and verify its hash:
 
 ```powershell
-Get-FileHash .\Octopus-Setup-0.5.0.exe -Algorithm SHA256
+Get-FileHash .\Octopus-Setup-0.6.0.exe -Algorithm SHA256
 ```
 
 Compare the result with `SHA256SUMS.txt` attached to the release. The installer is **not code-signed**, so Windows SmartScreen may warn.
@@ -228,7 +229,7 @@ Requirements: Node.js 22 or newer. Optional: Docker Desktop to run project tests
 ## Development and testing
 
 ```bash
-npm test            # 246 unit, integration, security and performance tests
+npm test            # 294 unit, integration, security and performance tests
 npx vitest run --config vitest.bench.config.ts bench/poc.live.ts   # live gate 4 in Docker with forging targets
 npm run typecheck
 npm run bench       # precision/recall + context efficiency

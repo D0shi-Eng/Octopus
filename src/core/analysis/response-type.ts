@@ -58,6 +58,9 @@ export function htmlResponse(code: string[], index: number, family: LangFamily):
     }
   }
   const live = declarations.filter((item) => item.block === null || open.includes(item.block))
-  const declared = live.length ? live[live.length - 1].value : null
-  return declared == null || /html/i.test(declared)
+  const last = live.length ? live[live.length - 1] : null
+  if (!last || /html/i.test(last.value)) return true
+  // إعلان HTML محتمل بعد آخر إعلان مؤكد (ولو في فرع أُغلق) قد يكون نافذاً على مسار ما: لا كبت.
+  const after = declarations.slice(declarations.indexOf(last) + 1)
+  return after.some((item) => /html/i.test(item.value))
 }

@@ -34,3 +34,25 @@ describe('witnesses on two lines of one SQL flow', () => {
     expect(sqli[0].verification?.verdict).toBe('confirmed')
   }, 60_000)
 })
+
+describe('distinct sinks on one flow stay distinct (Codex round 3)', () => {
+  it('insertAdjacentHTML on a propagation line is not merged into document.write', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'oct-merge2-'))
+    roots.push(root)
+    await writeFile(path.join(root, 'package.json'), '{"name":"m","private":true}')
+    await writeFile(path.join(root, 'page.js'), [
+      'export function show(req) {',
+      '  const html = req.query.q',
+      '  const copy = target.insertAdjacentHTML("beforeend", html) || html',
+      '  document.write(copy)',
+      '}'
+    ].join('\n'))
+    const { agents } = await loadCatalog(path.join(process.cwd(), 'catalog', 'agents'))
+    const stateDir = await mkdtemp(path.join(tmpdir(), 'oct-merge2-state-'))
+    roots.push(stateDir)
+    const report = await scanProject({ root, catalog: agents, external: async () => ({ statuses: [], findings: [] }), locale: 'en', stateDir, poc: false } as Parameters<typeof scanProject>[0])
+    const lines = report.findings.filter((finding) => finding.verification?.cls === 'xss').map((finding) => finding.line)
+    expect(lines).toContain(4)
+    if (report.findings.some((finding) => finding.file === 'page.js' && finding.line === 3 && finding.engine !== 'semantic')) expect(lines).toContain(3)
+  }, 60_000)
+})

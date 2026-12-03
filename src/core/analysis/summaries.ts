@@ -197,7 +197,7 @@ export function resolveLocalCalls(expr: string, lines: string[], family: LangFam
     let target = lines
     if (before.endsWith('.') && !/^new\s|^(?:this|self)\s*\./.test(match[0])) {
       const qualifier = /(?<![\w$.])([A-Za-z_$][\w$]*)\s*\.$/.exec(before)?.[1]
-      const module = qualifier ? project?.module(qualifier, family) : null
+      const module = qualifier && boundToModule(lines, qualifier, family) ? project?.module(qualifier, family) : null
       if (!module) continue
       target = module
     }
@@ -219,6 +219,23 @@ export function resolveLocalCalls(expr: string, lines: string[], family: LangFam
     out = out.slice(0, edit.from) + edit.text + out.slice(edit.to)
   }
   return out
+}
+
+/**
+ * المؤهِّل مربوط فعلاً بوحدة بالاسم نفسه: require/import في JS، وimport في Python، واسم صنف
+ * في Java لا يحجبه متغير محلي. ربط غير مثبت يُبقي الاستدعاء حاملاً لوسائطه (مراجعة Codex).
+ */
+function boundToModule(lines: string[], qualifier: string, family: LangFamily): boolean {
+  const q = escape(qualifier)
+  const file = lines.join('\n')
+  const shadowed = new RegExp(String.raw`(?:\b(?:const|let|var|def|class|function)\s+${q}\b|(?<![\w$.])${q}\s*=(?!=)|[\w>\]]\s+${q}\s*[=;,)])`)
+  if (family === 'js') {
+    const path = String.raw`['"][^'"]*\b${q}(?:\.[cm]?[jt]s)?['"]`
+    return new RegExp(String.raw`\b(?:const|let|var)\s+${q}\s*=\s*require\(\s*${path}\s*\)|\bimport\s+(?:\*\s+as\s+)?${q}\s+from\s+${path}`).test(file)
+  }
+  if (family === 'py') return new RegExp(String.raw`^\s*(?:import\s+(?:[\w.]+\.)?${q}\b|from\s+[\w.]+\s+import\s+(?:[\w\s,]*,\s*)?${q}\b)`, 'm').test(file) && !new RegExp(String.raw`^\s*${q}\s*=(?!=)`, 'm').test(file)
+  if (family === 'java') return /^[A-Z]/.test(qualifier) && !shadowed.test(file)
+  return false
 }
 
 function closing(text: string, open: number): number {

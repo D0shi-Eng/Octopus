@@ -1,0 +1,39 @@
+{
+  "label": "blind5-posthoc",
+  "catalogSize": 524,
+  "scanMillis": 21714,
+  "metrics": {
+    "all": {
+      "tp": 17,
+      "fp": 38,
+      "fn": 7,
+      "total": 55,
+      "precision": 0.309,
+      "recall": 0.708
+    },
+    "serious": {
+      "tp": 17,
+      "fp": 20,
+      "fn": 7,
+      "total": 37,
+      "precision": 0.459,
+      "recall": 0.708
+    },
+    "claims": {
+      "tp": 17,
+      "fp": 9,
+      "fn": 7,
+      "total": 26,
+      "precision": 0.654,
+      "recall": 0.708
+    },
+    "confirmed": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 18,
+      "total": 6,
+      "precision": 1,
+      "recall": 0.25
+    }
+  }
+}

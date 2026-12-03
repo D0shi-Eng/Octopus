@@ -81,6 +81,9 @@ function sameSpot(a: Cluster, file: string | undefined, line: number | undefined
 function mergeFlowWitnesses(clusters: Cluster[]): void {
   for (const sink of clusters) {
     for (const item of sink.semantic) {
+      // فقط استعلام بُني في سطر ونُفِّذ في آخر (المعامل نفسه)؛ مصرف مستقل على سطر انتشار في فئة
+      // أخرى (insertAdjacentHTML ثم document.write) يبقى نتيجة منفصلة (مراجعة Codex).
+      if (item.ruleId !== 'sem.sql.exec-var') continue
       const steps = new Set((item.flow ?? []).filter((step) => step.kind !== 'sink' && (step.file ?? item.file) === item.file).map((step) => step.line))
       if (steps.size === 0) continue
       for (let index = clusters.length - 1; index >= 0; index--) {
