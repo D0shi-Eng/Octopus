@@ -73,6 +73,26 @@ function sameSpot(a: Cluster, file: string | undefined, line: number | undefined
   return a.line === line
 }
 
+/**
+ * ثغرة واحدة لها سطران: الدمج (sql = "..." + x) والتنفيذ (db.execute(sql)). الشاهد الدلالي يُبلّغ عند
+ * المصرف، وقد يشير محرك آخر إلى سطر الدمج. عنقود بلا شاهد دلالي يقع سطره على خطوة في مسار تدفق
+ * دلالي من الفئة والملف نفسيهما يُضم إلى عنقود المصرف شاهداً مستقلاً، فلا يُعدّ ثغرتين ولا يضيع التأكيد.
+ */
+function mergeFlowWitnesses(clusters: Cluster[]): void {
+  for (const sink of clusters) {
+    for (const item of sink.semantic) {
+      const steps = new Set((item.flow ?? []).filter((step) => step.kind !== 'sink' && (step.file ?? item.file) === item.file).map((step) => step.line))
+      if (steps.size === 0) continue
+      for (let index = clusters.length - 1; index >= 0; index--) {
+        const other = clusters[index]
+        if (other === sink || other.semantic.length > 0 || other.cls !== sink.cls || other.file !== sink.file || other.line == null || !steps.has(other.line)) continue
+        sink.members.push(...other.members)
+        clusters.splice(index, 1)
+      }
+    }
+  }
+}
+
 /** اسم مصدر طلب صريح (لا معامل دالة). */
 const REQUEST_NAME = /\b(?:req|request|r)\.|\bprocess\.argv|\bsys\.argv|\binput\s*\(|\bos\.Args|location\.|document\.cookie/
 
@@ -94,6 +114,7 @@ export function verifyFindings(input: VerifyInput): VerifyOutput {
     const cluster = clusters.find((entry) => sameSpot(entry, item.file, item.line, item.cls))
     if (cluster) cluster.semantic.push(item)
   }
+  mergeFlowWitnesses(clusters)
 
   const kept: Finding[] = []
   const rejected: Finding[] = []

@@ -43,7 +43,7 @@ describe('flow coverage', () => {
     expect(at('w.ts', code, 3)).toContain('deserialization')
   })
 
-  it('an executed SQL statement is reported at the execute call, with the concatenation as a flow step', () => {
+  it('an executed SQL statement is reported once at the execute call, with the concatenation as a flow step', () => {
     const code = ['def find(selection):', '    name = selection["name"]', "    sql = \"SELECT * FROM t WHERE n = '\" + name + \"'\"", '    with sqlite3.connect("x.db") as connection:', '        return connection.execute(sql).fetchall()'].join('\n')
     const found = analyzeFile('r.py', code).filter((item) => item.cls === 'sqli')
     expect(found.map((item) => item.line)).toEqual([5])

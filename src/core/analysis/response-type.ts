@@ -4,7 +4,6 @@
  * ويحكم آخر إعلان قبل المصرف بالترتيب (ولو تعدد على السطر نفسه). أي شك يُبقي المصرف.
  */
 
-import { braceDelta } from './branches'
 import type { LangFamily } from './lexer'
 import { enclosingFunction } from './taint'
 
@@ -33,23 +32,32 @@ function sinkReceiver(code: string[], head: number, index: number, family: LangF
   return null
 }
 
+const blank = (text: string) => text.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g, '""')
+
 export function htmlResponse(code: string[], index: number, family: LangFamily): boolean {
   const pattern = DECLARATION[family]
   const fn = enclosingFunction(code, index, family)
   if (!pattern || !fn) return true
   const receiver = sinkReceiver(code, fn.index, index, family)
   if (!receiver) return true
-  let declared: string | null = null
-  let depth = 0
+  // يُعتد بالإعلان فقط إن بقيت كتلته مفتوحة عند المصرف (على مسار التنفيذ نفسه)؛ إعلان في كتلة
+  // أُغلقت قبله (فرع شقيق أو if (false)) قد لا يكون نُفِّذ.
+  const open: number[] = []
+  let nextId = 0
+  const declarations: Array<{ block: number | null; value: string }> = []
   for (let at = fn.index; at <= index; at++) {
     const line = code[at] ?? ''
-    // داخل فرع (عمق > 1) قد لا يُنفَّذ الإعلان، فلا يُعتد به.
-    if (depth === 1 || at === fn.index) {
-      for (const match of line.matchAll(pattern)) {
-        if (match[1] === receiver) declared = match.slice(2).find((value) => value != null) ?? declared
-      }
+    for (const match of line.matchAll(pattern)) {
+      const value = match.slice(2).find((item) => item != null)
+      if (match[1] === receiver && value != null) declarations.push({ block: open.length ? open[open.length - 1] : null, value })
     }
-    depth += braceDelta(line)
+    if (at === index) break
+    for (const ch of blank(line)) {
+      if (ch === '{') open.push(nextId++)
+      else if (ch === '}') open.pop()
+    }
   }
+  const live = declarations.filter((item) => item.block === null || open.includes(item.block))
+  const declared = live.length ? live[live.length - 1].value : null
   return declared == null || /html/i.test(declared)
 }

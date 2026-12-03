@@ -5,6 +5,7 @@
 
 import { branchFacts, chooseTernary, literalIntegers } from './branches'
 import { CONTAINER_VERBS, ContainerModel } from './container-model'
+import type { ProjectIndex } from './project-index'
 import { resolveLocalCalls } from './summaries'
 import type { LangFamily } from './lexer'
 
@@ -116,9 +117,9 @@ export function deadSink(lines: string[], sinkIndex: number, family: LangFamily)
   return branchFacts(lines, fn.index, sinkIndex, family, env, bodyIndentOf(lines, fn.index)).dead.has(sinkIndex)
 }
 
-export function traceFlow(lines: string[], sinkIndex: number, rawSinkExpr: string, family: LangFamily, sanitizer?: RegExp): FlowStep[] | null {
+export function traceFlow(lines: string[], sinkIndex: number, rawSinkExpr: string, family: LangFamily, sanitizer?: RegExp, project?: ProjectIndex): FlowStep[] | null {
   // المعقِّم يُزال أولاً، ثم يُستبدل كل استدعاء لدالة محلية بما يحمله ملخصها.
-  const clean = (expr: string) => resolveLocalCalls(withoutSanitizers(expr, sanitizer), lines, family, sanitizer, traceFlow)
+  const clean = (expr: string) => resolveLocalCalls(withoutSanitizers(expr, sanitizer), lines, family, sanitizer, traceFlow, project)
   const sinkExpr = clean(rawSinkExpr)
   const source = REQUEST_SOURCE[family]
   if (source && source.test(sinkExpr)) {

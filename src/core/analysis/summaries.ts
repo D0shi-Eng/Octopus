@@ -9,9 +9,10 @@
 
 import { functionEnd } from './constant-proof'
 import type { LangFamily } from './lexer'
+import type { ProjectIndex } from './project-index'
 import type { FlowStep } from './taint'
 
-export type Tracer = (lines: string[], sinkIndex: number, expr: string, family: LangFamily, sanitizer?: RegExp) => FlowStep[] | null
+export type Tracer = (lines: string[], sinkIndex: number, expr: string, family: LangFamily, sanitizer?: RegExp, project?: ProjectIndex) => FlowStep[] | null
 
 interface Summary {
   /** مواضع المعاملات التي تصل إلى الإرجاع. */
@@ -29,7 +30,7 @@ const escape = (name: string) => name.replace(/\$/g, '\\$')
 const HEAD: Partial<Record<LangFamily, (name: string) => RegExp>> = {
   // يقبل جسماً على سطر الرأس نفسه: String clean(String v) { return v; }
   java: (n) => new RegExp(String.raw`^\s*(?:(?:public|private|protected|static|final|synchronized)\s+)*(?:<[^>]+>\s*)?(?!(?:return|new|throw|else)\b)[\w.<>\[\],?]+(?:\s*<[^=;()]*>)?\s+${escape(n)}\s*\(([^)]*)\)\s*(?:throws\s+[\w.,\s]+)?(?:\{.*)?$`),
-  js: (n) => new RegExp(String.raw`^\s*(?:export\s+)?(?:async\s+)?(?:function\s*\*?\s*${escape(n)}\s*\(([^)]*)\)|(?:const|let|var)\s+${escape(n)}\s*=\s*(?:async\s*)?(?:function\s*\(([^)]*)\)|\(([^)]*)\)\s*=>)|(?:static\s+)?${escape(n)}\s*\(([^)]*)\)\s*\{)`),
+  js: (n) => new RegExp(String.raw`^\s*(?:export\s+)?(?:async\s+)?(?:(?:module\.)?exports\.${escape(n)}\s*=\s*(?:async\s*)?(?:function\s*[\w$]*\s*\(([^)]*)\)|\(([^)]*)\)\s*=>|([\w$]+)\s*=>)|function\s*\*?\s*${escape(n)}\s*\(([^)]*)\)|(?:const|let|var)\s+${escape(n)}\s*=\s*(?:async\s*)?(?:function\s*\(([^)]*)\)|\(([^)]*)\)\s*=>)|(?:static\s+)?${escape(n)}\s*\(([^)]*)\)\s*\{)`),
   py: (n) => new RegExp(String.raw`^\s*(?:async\s+)?def\s+${escape(n)}\s*\(([^)]*)\)`),
   go: (n) => new RegExp(String.raw`^\s*func\s+(?:\([^)]*\)\s*)?${escape(n)}\s*\(([^)]*)\)`)
 }
@@ -68,7 +69,7 @@ function positionalNames(raw: string, family: LangFamily): string[] {
 const cache = new WeakMap<string[], Map<string, Summary | null>>()
 const active = new Set<string>()
 
-function summarize(lines: string[], name: string, family: LangFamily, sanitizer: RegExp | undefined, trace: Tracer): Summary | null {
+function summarize(lines: string[], name: string, family: LangFamily, sanitizer: RegExp | undefined, trace: Tracer, project?: ProjectIndex): Summary | null {
   const head = HEAD[family]?.(name)
   if (!head) return null
   const key = `${name}\u0000${sanitizer?.source ?? ''}`
@@ -82,7 +83,7 @@ function summarize(lines: string[], name: string, family: LangFamily, sanitizer:
   if (heads.length === 1) {
     active.add(key)
     try {
-      summary = build(lines, heads[0], head, family, sanitizer, trace)
+      summary = build(lines, heads[0], head, family, sanitizer, trace, project)
     } finally {
       active.delete(key)
     }
@@ -91,7 +92,7 @@ function summarize(lines: string[], name: string, family: LangFamily, sanitizer:
   return summary
 }
 
-function build(lines: string[], at: number, head: RegExp, family: LangFamily, sanitizer: RegExp | undefined, trace: Tracer): Summary | null {
+function build(lines: string[], at: number, head: RegExp, family: LangFamily, sanitizer: RegExp | undefined, trace: Tracer, project?: ProjectIndex): Summary | null {
   const match = head.exec((lines[at] ?? '').replace(/\r$/, ''))
   const params = positionalNames(match?.slice(1).find((group) => group != null) ?? '', family)
   let end = functionEnd(lines, at, family)
@@ -111,7 +112,7 @@ function build(lines: string[], at: number, head: RegExp, family: LangFamily, sa
     // كل return في السطر، أينما كان: بعد { أو ; أو شرط على السطر نفسه (if (x) return v;).
     for (const expr of returnExpressions(line)) {
       returns++
-      const flow = trace(lines, index, expr, family, sanitizer)
+      const flow = trace(lines, index, expr, family, sanitizer, project)
       const source = flow?.[0]
       if (!source) continue
       if (source.kind === 'source' && params.includes(source.name)) carriesAny = true
@@ -186,17 +187,24 @@ function firstTopLevelSemicolon(text: string): number {
 const CALL = /(?<![\w$])(?:new\s+[\w.]+\s*\([^()]*\)\s*\.\s*|(?:this|self)\s*\.\s*)?([A-Za-z_$][\w$]*)\s*\(/g
 
 /** يستبدل كل استدعاء لدالة معرّفة في الملف بالوسائط التي يحملها ملخصها. */
-export function resolveLocalCalls(expr: string, lines: string[], family: LangFamily, sanitizer: RegExp | undefined, trace: Tracer): string {
+export function resolveLocalCalls(expr: string, lines: string[], family: LangFamily, sanitizer: RegExp | undefined, trace: Tracer, project?: ProjectIndex): string {
   if (!HEAD[family] || !expr.includes('(')) return expr
   const edits: Array<{ from: number; to: number; text: string }> = []
   for (const match of expr.matchAll(CALL)) {
     const before = expr.slice(0, match.index).trimEnd()
     // طريقة على كائن آخر (param.trim()) ليست الدالة المحلية؛ يُقبل استدعاء مباشر أو عبر this/self/new X().
-    if (before.endsWith('.') && !/^new\s|^(?:this|self)\s*\./.test(match[0])) continue
+    // أو مؤهَّل باسم وحدة في المشروع (pages.render(x)، MemberInput.html(x)) فيُلخَّص من ملف تلك الوحدة.
+    let target = lines
+    if (before.endsWith('.') && !/^new\s|^(?:this|self)\s*\./.test(match[0])) {
+      const qualifier = /(?<![\w$.])([A-Za-z_$][\w$]*)\s*\.$/.exec(before)?.[1]
+      const module = qualifier ? project?.module(qualifier, family) : null
+      if (!module) continue
+      target = module
+    }
     const open = match.index + match[0].length - 1
     const close = closing(expr, open)
     if (close < 0) continue
-    const summary = summarize(lines, match[1], family, sanitizer, trace)
+    const summary = summarize(target, match[1], family, sanitizer, trace, project)
     if (!summary || summary.readsSource) continue
     // new X().m(): الدالة يجب أن تكون معرّفة في الصنف X نفسه.
     const created = /^new\s+([\w.]+)/.exec(match[0])?.[1]?.split('.').pop()

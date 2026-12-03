@@ -4,6 +4,7 @@
  */
 
 import { constantOnlyProof } from './constant-proof'
+import type { ProjectIndex } from './project-index'
 import { htmlResponse } from './response-type'
 import { blankStrings, familyOf, stripComments, type LangFamily } from './lexer'
 import { deadSink, traceFlow, type FlowStep } from './taint'
@@ -233,7 +234,8 @@ function aliasRules(code: string[], family: LangFamily): Rule[] {
   return [{ id: 'sem.js.exec-alias', cls: 'command-injection', families: ['js'], sink, severity: 'high', expr: (l, m) => nonConstant(tail(l, m)), requireFlow: true }]
 }
 
-export function analyzeFile(file: string, text: string): SemanticFinding[] {
+/** `project` يتيح ملخصات الدوال المستدعاة من ملفات أخرى (Module.fn(x)). */
+export function analyzeFile(file: string, text: string, project?: ProjectIndex): SemanticFinding[] {
   const family = familyOf(file)
   if (family === 'other' || family === 'sh') return []
   const code = stripComments(text, family)
@@ -260,15 +262,15 @@ export function analyzeFile(file: string, text: string): SemanticFinding[] {
       if (expr == null) continue
       // مصرف في فرع لا يُنفَّذ أبداً (شرط ثابت كاذب): لا تدفق، ويُرفض بالدليل.
       const dead = deadSink(code, index, family)
-      const flow = dead ? null : traceFlow(code, index, expr, family, SANITIZER[rule.cls])
+      const flow = dead ? null : traceFlow(code, index, expr, family, SANITIZER[rule.cls], project)
       if (rule.requireFlow && !flow) continue
       const constantOnly = dead ? 'The sink is inside a branch whose condition is always false; it never executes.' : flow ? null : constantOnlyProof(code, index, expr, family)
       out.push({ cls: rule.cls, cwe: CWE[rule.cls], file, line: index + 1, ruleId: rule.id, severity: flow ? rule.severity : 'low', flow, literal: false, ...(constantOnly ? { constantOnly } : {}) })
     }
   })
   // استعلام مُنفَّذ مرّ تدفقه بسطر دمج SQL مُبلَّغ عنه: ثغرة واحدة تُعرض عند سطر الدمج.
-  // استعلام مُنفَّذ مرّ تدفقه بسطر دمج SQL: ثغرة واحدة تُعرض عند سطر التنفيذ (المصرف الفعلي)،
-  // ويبقى سطر الدمج خطوة في مسار التدفق.
+  // استعلام مُنفَّذ مرّ تدفقه بسطر دمج SQL: ثغرة واحدة تُعرض عند سطر التنفيذ (المصرف الفعلي)، ويبقى
+  // سطر الدمج خطوة في المسار؛ شاهد محرك آخر عند سطر الدمج يُضم إليها في التحقق (mergeFlowWitnesses).
   const throughExec = new Set(out.filter((item) => item.ruleId === 'sem.sql.exec-var' && item.flow).flatMap((item) => item.flow!.map((step) => step.line)))
   return dedupe(out.filter((item) => item.ruleId !== 'sem.sql.concat' || !item.flow || !throughExec.has(item.line)))
 }

@@ -86,3 +86,42 @@ describe('container operations certain relative to their own block', () => {
     expect(analyzeFile('p.py', code).some((item) => item.cls === 'path-traversal' && item.flow)).toBe(true)
   })
 })
+
+describe('response type declared on the path to the sink (blind5 post-hoc)', () => {
+  const servletTail = (body: string[]) => ['class S {', '  void doGet(HttpServletRequest request, HttpServletResponse response) throws Exception {', ...body, '  }', '}'].join('\n')
+  it('text/plain in the same else-if block as the sink suppresses XSS', () => {
+    const code = servletTail(['    String v = request.getParameter("v");', '    if ("/a".equals(v)) {', '      response.setContentType("text/html");', '      response.getWriter().write("<p>ok</p>");', '    } else if ("/b".equals(v)) {', '      response.setContentType("text/plain");', '      response.getWriter().write(v);', '    }'])
+    expect(analyzeFile('S.java', code).filter((item) => item.cls === 'xss' && item.flow)).toEqual([])
+  })
+  it('text/plain inside try before the sink in the same try suppresses XSS', () => {
+    const code = servletTail(['    try {', '      response.setContentType("text/plain");', '      String v = request.getParameter("v");', '      if (v != null) {', '        response.getWriter().write(v);', '      }', '    } catch (Exception e) {}'])
+    expect(analyzeFile('S.java', code).filter((item) => item.cls === 'xss' && item.flow)).toEqual([])
+  })
+  it('text/plain in a sibling block that closed before the sink does not', () => {
+    const code = servletTail(['    String v = request.getParameter("v");', '    if (v.isEmpty()) {', '      response.setContentType("text/plain");', '    }', '    response.getWriter().write(v);'])
+    expect(analyzeFile('S.java', code).some((item) => item.cls === 'xss' && item.flow)).toBe(true)
+  })
+})
+
+describe('summaries across files (Module.fn(x))', () => {
+  it('a helper in another module that escapes clears XSS; one that passes the value through does not', async () => {
+    const { buildProjectIndex } = await import('../src/core/analysis/project-index')
+    const project = buildProjectIndex(new Map([
+      ['src/MemberInput.java', ['public class MemberInput {', '  public static String html(String v) {', '    return org.apache.commons.text.StringEscapeUtils.escapeHtml4(v);', '  }', '  public static String raw(String v) {', '    return v.trim();', '  }', '}'].join('\n')]
+    ]))
+    const servlet = (call: string) => ['class S {', '  void doGet(HttpServletRequest request, HttpServletResponse response) throws Exception {', '    String v = request.getParameter("v");', `    response.getWriter().write("<p>" + MemberInput.${call}(v) + "</p>");`, '  }', '}'].join('\n')
+    expect(analyzeFile('S.java', servlet('html'), project).filter((item) => item.cls === 'xss' && item.flow)).toEqual([])
+    expect(analyzeFile('S.java', servlet('raw'), project).some((item) => item.cls === 'xss' && item.flow)).toBe(true)
+    // بلا فهرس يبقى السلوك المحافظ (الاستدعاء يحمل وسيطه).
+    expect(analyzeFile('S.java', servlet('html')).some((item) => item.cls === 'xss' && item.flow)).toBe(true)
+  })
+  it('a module name shared by two files is ambiguous and stays conservative', async () => {
+    const { buildProjectIndex } = await import('../src/core/analysis/project-index')
+    const project = buildProjectIndex(new Map([
+      ['a/pages.py', 'import html\ndef render(v):\n    return html.escape(v)\n'],
+      ['b/pages.py', 'def render(v):\n    return v\n']
+    ]))
+    const code = ['from flask import Response', 'def show(form):', '    return Response(pages.render(form["t"]), mimetype="text/html")'].join('\n')
+    expect(analyzeFile('v.py', code, project).some((item) => item.cls === 'xss' && item.flow)).toBe(true)
+  })
+})
