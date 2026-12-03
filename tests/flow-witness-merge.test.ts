@@ -53,6 +53,6 @@ describe('distinct sinks on one flow stay distinct (Codex round 3)', () => {
     const report = await scanProject({ root, catalog: agents, external: async () => ({ statuses: [], findings: [] }), locale: 'en', stateDir, poc: false } as Parameters<typeof scanProject>[0])
     const lines = report.findings.filter((finding) => finding.verification?.cls === 'xss').map((finding) => finding.line)
     expect(lines).toContain(4)
-    if (report.findings.some((finding) => finding.file === 'page.js' && finding.line === 3 && finding.engine !== 'semantic')) expect(lines).toContain(3)
+    if (report.findings.some((finding) => finding.file === 'page.js' && finding.line === 3 && !finding.ruleId.startsWith('sem.'))) expect(lines).toContain(3)
   }, 60_000)
 })
